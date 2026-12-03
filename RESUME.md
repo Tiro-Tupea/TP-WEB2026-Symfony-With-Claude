@@ -22,6 +22,7 @@
 | `/resume` | Reprend une ancienne conversation |
 | `/rewind` | Revient en arrière (code et conversation) à un point précédent |
 | `/usage` | Consommation de votre forfait |
+| `/diff` | Affiche les modifications non commitées et le diff de chaque tour de Claude |
 | `/doctor` | Vérifie l'installation et la configuration |
 | `/status` | État de la session ; liste aussi les agents, skills et commandes mal formés, les règles de permission ignorées et les hooks dont le matcher ne correspond jamais |
 | `/tasks` | Tâches en arrière-plan : shells, sous-agents, tâches planifiées, réveils de `/loop` |
