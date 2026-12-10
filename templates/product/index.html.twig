@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ category ? category.name : 'Catalogue' }}{% endblock %}
+
+{% block body %}
+    <h1>{{ category ? category.name : 'Catalogue' }}</h1>
+    {% if category and category.description %}<p>{{ category.description }}</p>{% endif %}
+    {% if category %}<p><a href="{{ path('app_product_index') }}">Voir tout le catalogue</a></p>{% endif %}
+
+    {% if page.items is empty %}
+        <p>Aucun produit à afficher.</p>
+    {% else %}
+        <p class="result-count">{{ page.total }} produit{{ page.total > 1 ? 's' : '' }}</p>
+        <div class="product-grid">
+            {% for product in page.items %}
+                {{ include('_partials/product_card.html.twig') }}
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    {% if page.pageCount > 1 %}
+        {% set params = category ? {categorie: category.slug} : {} %}
+        <nav class="pagination" aria-label="Pagination">
+            {% if page.hasPrevious %}
+                <a href="{{ path('app_product_index', params|merge({page: page.page - 1})) }}" rel="prev">&laquo; Précédente</a>
+            {% endif %}
+            <span>Page {{ page.page }} sur {{ page.pageCount }}</span>
+            {% if page.hasNext %}
+                <a href="{{ path('app_product_index', params|merge({page: page.page + 1})) }}" rel="next">Suivante &raquo;</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+{% endblock %}

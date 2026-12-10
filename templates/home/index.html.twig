@@ -1,0 +1,33 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Instruments à vent{% endblock %}
+
+{% block body %}
+    <section class="hero">
+        <h1>Souffle &amp; Anche</h1>
+        <p>Flûtes, clarinettes, saxophones, cuivres et accessoires : le matériel des passionnés d'instruments à vent, livré partout en Belgique.</p>
+        <a class="button" href="{{ path('app_product_index') }}">Parcourir le catalogue</a>
+    </section>
+
+    <section>
+        <h2>Nos catégories</h2>
+        <ul class="category-list">
+            {% for category in categories %}
+                <li><a href="{{ path('app_product_index', {categorie: category.slug}) }}">{{ category.name }}</a></li>
+            {% endfor %}
+        </ul>
+    </section>
+
+    <section>
+        <h2>Nouveautés</h2>
+        {% if products is empty %}
+            <p>Aucun produit pour le moment.</p>
+        {% else %}
+            <div class="product-grid">
+                {% for product in products %}
+                    {{ include('_partials/product_card.html.twig') }}
+                {% endfor %}
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}

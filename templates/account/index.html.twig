@@ -1,0 +1,16 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Mon compte{% endblock %}
+
+{% block body %}
+    <h1>Mon compte</h1>
+
+    <dl class="account-details">
+        <dt>Prénom</dt><dd>{{ app.user.firstName }}</dd>
+        <dt>Nom</dt><dd>{{ app.user.lastName }}</dd>
+        <dt>Email</dt><dd>{{ app.user.email }}</dd>
+        <dt>Compte créé le</dt><dd>{{ app.user.createdAt|date('d/m/Y') }}</dd>
+    </dl>
+
+    <p>L'historique de vos commandes sera bientôt disponible.</p>
+{% endblock %}

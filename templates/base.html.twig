@@ -1,24 +1,56 @@
 <!DOCTYPE html>
-<html>
+<html lang="fr">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>{% block title %}Accueil{% endblock %} · Souffle &amp; Anche</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.1em%22 font-size=%2290%22>🎷</text></svg>">
         {% block stylesheets %}
         {% endblock %}
 
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
-
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
     </head>
     <body>
-        {% block body %}{% endblock %}
+        <header class="site-header">
+            <div class="container header-inner">
+                <a class="brand" href="{{ path('app_home') }}">Souffle &amp; Anche</a>
+                <nav class="main-nav" aria-label="Navigation principale">
+                    <a href="{{ path('app_home') }}">Accueil</a>
+                    <a href="{{ path('app_product_index') }}">Catalogue</a>
+                    {% for category in nav_categories() %}
+                        <a class="nav-category" href="{{ path('app_product_index', {categorie: category.slug}) }}">{{ category.name }}</a>
+                    {% endfor %}
+                </nav>
+                <nav class="user-nav" aria-label="Compte">
+                    {% if is_granted('IS_AUTHENTICATED') %}
+                        <a href="{{ path('app_account') }}">Mon compte</a>
+                        <form method="post" action="{{ path('app_logout') }}" class="logout-form">
+                            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
+                            <button type="submit" class="link-button">Déconnexion</button>
+                        </form>
+                    {% else %}
+                        <a href="{{ path('app_login') }}">Connexion</a>
+                        <a href="{{ path('app_register') }}">Inscription</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </header>
+
+        <main class="container">
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <p class="flash flash-{{ type }}">{{ message }}</p>
+                {% endfor %}
+            {% endfor %}
+            {% block body %}{% endblock %}
+        </main>
+
+        <footer class="site-footer">
+            <div class="container">
+                <p>Souffle &amp; Anche, instruments à vent pour passionnés. Boutique de démonstration : aucun paiement réel. Livraison en Belgique, prix TTC.</p>
+            </div>
+        </footer>
     </body>
 </html>

@@ -43,6 +43,8 @@ services:
       - "3306:3306"
     volumes:
       - database_data:/var/lib/mysql
+      # Scripts d'init (base de test), exécutés uniquement sur un volume neuf
+      - ./docker/mariadb/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s

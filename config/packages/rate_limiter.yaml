@@ -1,0 +1,7 @@
+framework:
+    rate_limiter:
+        # Inscriptions : 5 tentatives (POST) par IP et par fenêtre de 15 minutes.
+        registration:
+            policy: 'sliding_window'
+            limit: 5
+            interval: '15 minutes'
