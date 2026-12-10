@@ -4,15 +4,13 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-10** — Branche `features/06-data`. Étapes 0 à 3 committées. Étape 4 faite (non committée) : entités `User`, `Category`, `Brand`, `Product`, `Order` (`customer_order`), `OrderItem`, embeddable `Address`, enums `OrderStatus` et `VatRate`, `App\Pricing\Vat` ; migration initiale unique `Version20261210125720` appliquée et réversible ; schéma documenté (`docs/architecture/database-schema.md`, ADR 0001 et 0002). Lints et `schema:validate` OK ; aucun test PHPUnit encore. Poste macOS : CLI Docker dans `~/.docker/bin` (absente du `PATH` des sessions Claude Code : préfixer les commandes). Prochaine étape : étape 5 (données de démo Foundry, avec marques et catégories d'instruments à vent).
+- **2026-12-10** — Branche `feature/03-docker`. Étapes 0 et 1 de `PLAN.md` terminées. Stack Docker de dev en place et vérifiée (`compose.yaml`, `docker/php/`, `docker/nginx/`) : 5 services up, PHP 8.5.13 (intl, pdo_mysql, gd, zip, OPcache intégré), Composer 2, conteneur `php` sous l'utilisateur non-root `app`, connexion PDO vers MariaDB 11.4 OK. Pièges notés : ne pas installer `opcache` via `docker-php-ext-install` (intégré à PHP 8.5) ; sur le poste macOS, `docker` est dans `~/.docker/bin` (pas dans le PATH par défaut). Pas encore de squelette Symfony (port 8000 → 404 attendu), donc `verificateur` « non exécutable ». Prochaine étape : étape 2 (squelette Symfony 7.4 `--webapp` dans le conteneur `php`, agent `dev-symfony`), puis revérifier la stack avec `verificateur`.
 
 ## À faire
 
 - [x] Créer la stack Docker de dev (`compose.yaml` : `nginx`, `php` 8.5-fpm, `database` MariaDB 11.4, `phpmyadmin`, `mailer` Mailpit) — agent `devops`
-- [x] Générer le squelette Symfony 7.4 LTS `--webapp` — agent `dev-symfony`
-- [x] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, fixtures + Foundry)
-- [x] Concevoir et implémenter le modèle de données (étape 4)
-- [ ] Écrire les tests du modèle (Vat, Order, OrderItem, Address, intégration Doctrine) — agent `testeur` (cas listés dans l'ADR 0002)
+- [ ] Générer le squelette Symfony 7.4 LTS `--webapp` — agent `dev-symfony`
+- [ ] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, fixtures + Foundry)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
@@ -21,18 +19,10 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Fixtures de démo : `doctrine/doctrine-fixtures-bundle` + `zenstruck/foundry` (2026-11-26).
 - Poste de dev : PHP 8.4 minimum, Composer et Symfony CLI aussi installés dans WSL pour l'outillage local ; le projet s'exécute toujours dans Docker (commandes via `docker compose exec php`, pas de `symfony serve`) (2026-11-27).
 - Traçabilité : la session principale (jamais un sous-agent) rédige une fiche `documentation-dev/` par action ou enchaînement, selon `_modele.md`, à partir des comptes rendus « Fin de mission » normalisés des agents ; `redacteur-docs` se limite à `docs/` et `README.md` (2026-11-30).
-- Recette Docker de Flex désactivée (`extra.symfony.docker: false`) : `compose.yaml` et `docker/` maintenus à la main font foi. `APP_SECRET` vide dans `.env`, placeholder de dev dans `.env.dev`, vraie valeur par variable d'environnement ou secrets Symfony hors dev (2026-12-10).
-- Famille d'instruments : **instruments à vent** ; public cible : **passionnés d'instruments à vent** ; langue de traduction : **anglais** (2026-12-10).
-- LiipImagine : driver `gd` (imagick absent de l'image PHP) (2026-12-10).
-- Modèle de données (ADR 0001, `docs/architecture/database-schema.md`) : entités `User`, `Category` (ManyToOne obligatoire depuis `Product`, `RESTRICT`), `Product`, `Order` (table `customer_order`), `OrderItem` ; UUIDv7 sur toutes les entités, généré dans le constructeur ; montants `int` en centimes `UNSIGNED` (2026-12-10).
-- Statut de commande : propriété `status` (`OrderStatus`, `enumType`), sans `setStatus()` ; écriture uniquement par le workflow via `getMarking()`/`setMarking(OrderStatus, array)` `@internal` (marking store `method`, `property: marking`) + test de garde (2026-12-10).
-- `OrderItem` : snapshot sans setter, créé par `Order::addItem()` (état `cart` seulement) ; `product_id` nullable `ON DELETE SET NULL` ; commandes non supprimables par cascade (`customer` en `RESTRICT`) (2026-12-10).
-- Choix produit (utilisateur, 2026-12-10) : pays de référence **Belgique** ; marque/fabricant (facultative), TVA, adresse de livraison et frais de port **à modéliser** ; compte client **non obligatoire** (commande en invité possible) (2026-12-10).
-- ADR 0002 : entité `Brand` (`Product.brand` nullable `RESTRICT`, nom copié dans `OrderItem.productBrand`) ; prix **TTC**, taux de TVA par produit en points de base (enum `VatRate: int` aux taux **belges** 2100/1200/600/0, défaut 2100), TVA extraite **par ligne** en entier, arrondi au centime demi supérieur (`App\Pricing\Vat`), taux et TVA stockés sur `OrderItem`, totaux HT/TVA/TTC stockés sur `Order` (2026-12-10).
-- ADR 0002 : adresse de livraison = embeddable `Address` (`shipping_*`) fourni au constructeur de `Order` ; livraison **BE uniquement** (`countryCode` défaut `BE`) ; port = forfait 990 TTC, gratuit dès 30000, TVA port 2100 (`app.shipping.*`, `ShippingCostCalculator` étape 9), snapshot via `Order::applyShipping()` ; `Order.customer` nullable `SET NULL` (remplace le `RESTRICT` de l'ADR 0001), email/prénom/nom toujours copiés sur la commande (2026-12-10).
+- Famille d'instruments de musique : instruments à vent (2026-12-10).
+- Public cible : passionnés de musique et d'instruments à vent (2026-12-10).
+- Langues étrangères de la future traduction : anglais (2026-12-10).
 
 ## Points ouverts
 
-- Accès d'un invité à sa commande (référence + email ou URL signée) : à concevoir à l'étape 9.
-- TVA du port à taux unique 21 % : simplification (en droit belge, le port suit le régime du bien livré).
-- Index `IDX_3B1CE6A39395C3F3` sur `customer_order.customer_id` redondant avec `idx_order_customer_created` (généré par Doctrine, laissé tel quel).
+- Aucun.
