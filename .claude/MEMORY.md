@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-10** — Branche `features/07-demo`. Étapes 0 à 4 committées. Étape 5 faite (non committée) : factories Foundry (`src/Factory/`), `AppStory` chargée par `AppFixtures` (`doctrine:fixtures:load -n`), 13 images de démo dans `public/uploads/products/demo/` ; comptes `admin@example.com` / `client@example.com`, mot de passe `demo1234`. Vérification OK ; aucun test PHPUnit encore. Poste macOS : CLI Docker dans `~/.docker/bin` (absente du `PATH` des sessions Claude Code : préfixer les commandes). Prochaine étape : étape 6 (catalogue, front public).
+- **2026-12-10** — Branche `featurs/08-front`. Étapes 0 à 5 committées. Étape 6 faite (non committée) : catalogue public (`/`, `/catalogue` paginé + filtre `?categorie=<slug>`, `/catalogue/{uuid}`), miniatures Liip `product_thumbnail` / `product_detail`, filtre Twig `|price`, boutique « Souffle & Anche ». Premiers tests PHPUnit (21 verts) sur la base `app_test`. Poste macOS : CLI Docker dans `~/.docker/bin` (absente du `PATH` des sessions Claude Code : préfixer les commandes). Prochaine étape : étape 7 (authentification).
 
 ## À faire
 
@@ -13,9 +13,10 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, fixtures + Foundry)
 - [x] Concevoir et implémenter le modèle de données (étape 4)
 - [x] Données de démo Foundry (étape 5)
+- [x] Catalogue public (étape 6)
 - [ ] Enrichir `AppStory` avec des commandes payées / expédiées / annulées une fois le workflow `order_process` en place
 - [ ] Écrire les tests du modèle (Vat, Order, OrderItem, Address, intégration Doctrine) — agent `testeur` (cas listés dans l'ADR 0002)
-- [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`
+- [ ] Rédiger `docs/devops/docker-setup.md` (y documenter le script d'init `docker/mariadb/init/` et le `GRANT` manuel sur un volume existant) et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
 ## Décisions
@@ -33,6 +34,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - ADR 0002 : entité `Brand` (`Product.brand` nullable `RESTRICT`, nom copié dans `OrderItem.productBrand`) ; prix **TTC**, taux de TVA par produit en points de base (enum `VatRate: int` aux taux **belges** 2100/1200/600/0, défaut 2100), TVA extraite **par ligne** en entier, arrondi au centime demi supérieur (`App\Pricing\Vat`), taux et TVA stockés sur `OrderItem`, totaux HT/TVA/TTC stockés sur `Order` (2026-12-10).
 - ADR 0002 : adresse de livraison = embeddable `Address` (`shipping_*`) fourni au constructeur de `Order` ; livraison **BE uniquement** (`countryCode` défaut `BE`) ; port = forfait 990 TTC, gratuit dès 30000, TVA port 2100 (`app.shipping.*`, `ShippingCostCalculator` étape 9), snapshot via `Order::applyShipping()` ; `Order.customer` nullable `SET NULL` (remplace le `RESTRICT` de l'ADR 0001), email/prénom/nom toujours copiés sur la commande (2026-12-10).
 - Images de démo : `imageFilename` = `demo/<slug-categorie>.png`, dossier `public/uploads/products/demo/` versionné (exception `.gitignore`), uploads réels ignorés ; `AppFixtures` délègue à `AppStory` (`doctrine:fixtures:load` ignore `#[AsFixture]`) (2026-12-10).
+- Tests : base `app_test` (`dbname_suffix: _test`) ; droits de `app` donnés par `docker/mariadb/init/01-test-database.sql` sur un volume neuf, par `GRANT` root manuel sur un volume existant ; tests Foundry 2 = entités non proxifiées, `static::createClient()` avant toute factory (2026-12-10).
+- Front : CSS maison via AssetMapper, sans framework CSS ni CDN ; prix formatés par le filtre Twig `|price` en arithmétique entière (2026-12-10).
 
 ## Points ouverts
 
@@ -42,3 +45,6 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Accès d'un invité à sa commande (référence + email ou URL signée) : à concevoir à l'étape 9.
 - TVA du port à taux unique 21 % : simplification (en droit belge, le port suit le régime du bien livré).
 - Index `IDX_3B1CE6A39395C3F3` sur `customer_order.customer_id` redondant avec `idx_order_customer_created` (généré par Doctrine, laissé tel quel).
+- `framework.default_locale` encore `en` : passer en `fr` / `fr_BE` (au plus tard avec la traduction).
+- Catalogue : une page au-delà de la dernière répond 200 « Aucun produit à afficher » (pas de 404).
+- Nom de branche `featurs/08-front` (coquille, numérotation) : à renommer éventuellement par l'humain.

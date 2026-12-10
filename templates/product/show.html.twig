@@ -1,0 +1,39 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }}{% endblock %}
+
+{% block body %}
+    <p><a href="{{ path('app_product_index', {categorie: product.category.slug}) }}">&laquo; {{ product.category.name }}</a></p>
+    <article class="product-detail">
+        <div class="product-detail-image">
+            {% if product.imageFilename %}
+                <img src="{{ ('uploads/products/' ~ product.imageFilename)|imagine_filter('product_detail') }}" alt="{{ product.name }}">
+            {% else %}
+                <div class="no-image" role="img" aria-label="Pas d'image">Pas d'image</div>
+            {% endif %}
+        </div>
+        <div class="product-detail-info">
+            <h1>{{ product.name }}</h1>
+            <p class="product-meta">
+                {{ product.category.name }}{% if product.brand %} · Marque : {{ product.brand.name }}{% endif %}
+            </p>
+            <p class="product-price product-price-large">{{ product.priceInCents|price }}</p>
+            <p class="vat-note">TTC, dont TVA {{ product.vatRate.label }}</p>
+
+            {% if product.stock == 0 %}
+                <p class="stock stock-out">Rupture de stock</p>
+            {% elseif product.stock <= 3 %}
+                <p class="stock stock-low">Dernières pièces disponibles</p>
+            {% else %}
+                <p class="stock stock-in">En stock</p>
+            {% endif %}
+
+            {# Étape 8 : emplacement du bouton « Ajouter au panier » (AddToCartButtonComponent). #}
+
+            {% if product.description %}
+                <h2>Description</h2>
+                <p>{{ product.description|nl2br }}</p>
+            {% endif %}
+        </div>
+    </article>
+{% endblock %}
