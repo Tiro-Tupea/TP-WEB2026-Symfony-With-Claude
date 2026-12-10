@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-10** — Branche `featutes/04-symfony`. Étapes 1 et 2 de `PLAN.md` faites (non committées) : stack Docker (`compose.yaml`, `docker/` : nginx, php 8.5.13-fpm, MariaDB 11.4.14, phpMyAdmin, Mailpit) et squelette Symfony 7.4.25 LTS `webapp` (`.env` : MariaDB + Mailpit). Lints OK, aucun test. Poste macOS : Docker Desktop, CLI dans `~/.docker/bin` (à ajouter au `PATH`). Une autre stack `ecommerce-sandbox` (autre copie du projet) utilise les mêmes ports : elle a été arrêtée (`docker compose -p ecommerce-sandbox start` pour la relancer). Prochaine étape : étape 3 (bundles) ; l'étape 0 (famille d'instruments, public cible) reste à trancher avant l'étape 4.
+- **2026-12-10** — Branche `featutes/04-symfony`. Étapes 1 et 2 de `PLAN.md` faites (non committées) : stack Docker (`compose.yaml`, `docker/` : nginx, php 8.5.13-fpm, MariaDB 11.4.14, phpMyAdmin, Mailpit) et squelette Symfony 7.4.25 LTS `webapp` (`.env` : MariaDB + Mailpit). Lints OK, aucun test. Poste macOS : Docker Desktop, CLI dans `~/.docker/bin`, ajoutée au `PATH` via `~/.zshrc`. Une autre stack `ecommerce-sandbox` (autre copie du projet) utilise les mêmes ports : elle a été arrêtée (`docker compose -p ecommerce-sandbox start` pour la relancer). Prochaine étape : étape 3 (bundles) ; l'étape 0 (famille d'instruments, public cible) reste à trancher avant l'étape 4.
 
 ## À faire
 
