@@ -4,11 +4,11 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-10** — Branche `feature/03-docker`. Étape 0 de `PLAN.md` terminée : famille d'instruments (instruments à vent), public cible (passionnés de musique et d'instruments à vent) et langue de traduction (anglais) décidés et reportés dans « Décisions » ; `README.md` complété. Dépôt toujours en pré-installation : documentation et configuration uniquement (`README.md`, `CLAUDE.md`, `PLAN.md`, `RESUME.md`, `PREREQUIS.md`, `.gitattributes`, `.gitignore`, `.claude/`, `documentation-dev/`). Aucun squelette Symfony, aucun `compose.yaml`, aucun test. Prochaine étape : étape 1 (stack Docker, agent `devops`) de `PLAN.md`.
+- **2026-12-10** — Branche `feature/03-docker`. Étapes 0 et 1 de `PLAN.md` terminées. Stack Docker de dev en place et vérifiée (`compose.yaml`, `docker/php/`, `docker/nginx/`) : 5 services up, PHP 8.5.13 (intl, pdo_mysql, gd, zip, OPcache intégré), Composer 2, conteneur `php` sous l'utilisateur non-root `app`, connexion PDO vers MariaDB 11.4 OK. Pièges notés : ne pas installer `opcache` via `docker-php-ext-install` (intégré à PHP 8.5) ; sur le poste macOS, `docker` est dans `~/.docker/bin` (pas dans le PATH par défaut). Pas encore de squelette Symfony (port 8000 → 404 attendu), donc `verificateur` « non exécutable ». Prochaine étape : étape 2 (squelette Symfony 7.4 `--webapp` dans le conteneur `php`, agent `dev-symfony`), puis revérifier la stack avec `verificateur`.
 
 ## À faire
 
-- [ ] Créer la stack Docker de dev (`compose.yaml` : `nginx`, `php` 8.5-fpm, `database` MariaDB 11.4, `phpmyadmin`, `mailer` Mailpit) — agent `devops`
+- [x] Créer la stack Docker de dev (`compose.yaml` : `nginx`, `php` 8.5-fpm, `database` MariaDB 11.4, `phpmyadmin`, `mailer` Mailpit) — agent `devops`
 - [ ] Générer le squelette Symfony 7.4 LTS `--webapp` — agent `dev-symfony`
 - [ ] Installer les bundles de la stack (Vich, Liip, EasyAdmin 5, Symfony UX, fixtures + Foundry)
 - [ ] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` — agent `redacteur-docs`

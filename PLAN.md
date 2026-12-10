@@ -29,12 +29,12 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 **Agent :** `devops` (Sonnet)
 
-- [ ] `compose.yaml` avec les 5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit).
-- [ ] Dossier `docker/` : `Dockerfile` PHP (extensions `intl`, `pdo_mysql`, `gd`/`imagick` pour Liip, `opcache`, Composer), configuration Nginx.
-- [ ] Volumes persistants pour la base, healthcheck MariaDB.
-- [ ] Ports : site `8000`, phpMyAdmin `8080`, Mailpit `8025`.
-- [ ] Attention WSL : travailler dans le système de fichiers Linux (`/home/...`), pas dans `/mnt/c/...` (performances et droits).
-- [ ] Vérification : `docker compose up -d --build` puis `docker compose ps` (tous les services `healthy` / `running`).
+- [x] `compose.yaml` avec les 5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit).
+- [x] Dossier `docker/` : `Dockerfile` PHP (extensions `intl`, `pdo_mysql`, `gd` pour Liip, Composer ; OPcache est intégré à PHP 8.5), configuration Nginx.
+- [x] Volumes persistants pour la base, healthcheck MariaDB.
+- [x] Ports : site `8000`, phpMyAdmin `8080`, Mailpit `8025`.
+- [ ] Attention WSL : travailler dans le système de fichiers Linux (`/home/...`), pas dans `/mnt/c/...` (performances et droits). *(Consigne pour les postes Windows.)*
+- [x] Vérification : `docker compose up -d --build` puis `docker compose ps` (tous les services `healthy` / `running`).
 
 ## Étape 2 — Squelette Symfony 7.4 LTS
 
