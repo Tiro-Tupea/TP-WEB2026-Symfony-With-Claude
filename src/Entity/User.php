@@ -57,7 +57,7 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function __construct(string $email = '')
     {
         $this->id = Uuid::v7();
-        $this->email = $email;
+        $this->email = self::normaliserEmail($email);
         $this->createdAt = new \DateTimeImmutable();
     }
 
@@ -71,9 +71,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
         return $this->email;
     }
 
+    /** Forme canonique d'un email : sans espaces autour, en minuscules. */
+    public static function normaliserEmail(string $email): string
+    {
+        return mb_strtolower(trim($email));
+    }
+
     public function setEmail(string $email): static
     {
-        $this->email = $email;
+        $this->email = self::normaliserEmail($email);
 
         return $this;
     }
