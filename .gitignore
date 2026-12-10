@@ -17,6 +17,8 @@
 !/public/uploads/products/
 /public/uploads/products/*
 !/public/uploads/products/.gitkeep
+# Images de démo (fixtures), versionnées dans un sous-dossier dédié
+!/public/uploads/products/demo/
 /public/media/
 
 # PHPUnit
