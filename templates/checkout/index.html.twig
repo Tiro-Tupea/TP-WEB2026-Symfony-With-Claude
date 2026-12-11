@@ -1,0 +1,49 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Validation de la commande{% endblock %}
+
+{% block body %}
+    <h1>Valider ma commande</h1>
+
+    <div class="checkout-layout">
+        <section>
+            {{ form_start(form, {attr: {class: 'form-stack', novalidate: 'novalidate'}}) }}
+                {% if form.email is defined %}
+                    <h2>Vos coordonnées</h2>
+                    {{ form_row(form.firstName) }}
+                    {{ form_row(form.lastName) }}
+                    {{ form_row(form.email) }}
+                {% else %}
+                    <p>Commande au nom de {{ app.user.firstName }} {{ app.user.lastName }} ({{ app.user.email }}).</p>
+                {% endif %}
+
+                <h2>Adresse de livraison</h2>
+                {{ form_row(form.recipientName) }}
+                {{ form_row(form.line1) }}
+                {{ form_row(form.line2) }}
+                {{ form_row(form.postalCode) }}
+                {{ form_row(form.city) }}
+                <p>Pays : Belgique</p>
+                {{ form_row(form.phone) }}
+                {{ form_rest(form) }}
+
+                <button type="submit" class="button">Confirmer la commande</button>
+            {{ form_end(form) }}
+        </section>
+
+        <aside class="checkout-summary">
+            <h2>Récapitulatif</h2>
+            <ul class="summary-lines">
+                {% for line in summary.lines %}
+                    <li>{{ line.quantity }} × {{ line.product.name }} <span>{{ line.lineTotalInCents|price }}</span></li>
+                {% endfor %}
+            </ul>
+            <dl class="cart-totals">
+                <dt>Sous-total</dt><dd>{{ summary.subtotalInCents|price }}</dd>
+                <dt>Livraison</dt><dd>{{ summary.shipping.isFree ? 'offerte' : summary.shipping.feeInCents|price }}</dd>
+                <dt class="cart-total-label">Total TTC</dt><dd class="cart-total-value">{{ summary.totalInCents|price }}</dd>
+            </dl>
+            <p><a href="{{ path('app_cart') }}">Modifier mon panier</a></p>
+        </aside>
+    </div>
+{% endblock %}

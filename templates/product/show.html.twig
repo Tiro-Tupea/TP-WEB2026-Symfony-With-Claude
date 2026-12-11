@@ -28,7 +28,7 @@
                 <p class="stock stock-in">En stock</p>
             {% endif %}
 
-            {# Étape 8 : emplacement du bouton « Ajouter au panier » (AddToCartButtonComponent). #}
+            <twig:AddToCartButtonComponent :product="product" />
 
             {% if product.description %}
                 <h2>Description</h2>

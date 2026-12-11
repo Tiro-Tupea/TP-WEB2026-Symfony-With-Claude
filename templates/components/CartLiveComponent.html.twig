@@ -1,0 +1,77 @@
+{% set summary = this.summary %}
+<div{{ attributes }}>
+    {% for notice in summary.notices %}
+        <p class="flash flash-warning" role="status">{{ notice }}</p>
+    {% endfor %}
+    {% if error %}
+        <p class="flash flash-error" role="alert">{{ error }}</p>
+    {% endif %}
+
+    {% if summary.empty %}
+        <p>Votre panier est vide.</p>
+        <p><a class="button" href="{{ path('app_product_index') }}">Parcourir le catalogue</a></p>
+    {% else %}
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th scope="col">Produit</th>
+                    <th scope="col">Prix</th>
+                    <th scope="col">Quantité</th>
+                    <th scope="col">Total</th>
+                    <th scope="col"><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in summary.lines %}
+                    {% set id = line.product.id.toRfc4122 %}
+                    <tr>
+                        <td class="cart-product">
+                            {% if line.product.imageFilename %}
+                                <img src="{{ ('uploads/products/' ~ line.product.imageFilename)|imagine_filter('product_thumbnail') }}" alt="" width="64" height="64" loading="lazy">
+                            {% endif %}
+                            <a href="{{ path('app_product_show', {id: id}) }}">{{ line.product.name }}</a>
+                        </td>
+                        <td>{{ line.unitPriceInCents|price }}</td>
+                        <td class="cart-qty">
+                            <button type="button" class="qty-button" aria-label="Diminuer la quantité"
+                                    data-action="live#action" data-live-action-param="decrement" data-live-product-id-param="{{ id }}"
+                                    {{ line.quantity <= 1 ? 'disabled' }}>−</button>
+                            <span>{{ line.quantity }}</span>
+                            <button type="button" class="qty-button" aria-label="Augmenter la quantité"
+                                    data-action="live#action" data-live-action-param="increment" data-live-product-id-param="{{ id }}"
+                                    {{ line.quantity >= line.maxQuantity ? 'disabled' }}>+</button>
+                        </td>
+                        <td>{{ line.lineTotalInCents|price }}</td>
+                        <td>
+                            <button type="button" class="link-button" data-action="live#action"
+                                    data-live-action-param="remove" data-live-product-id-param="{{ id }}">Retirer</button>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <dl class="cart-totals">
+            <dt>Sous-total ({{ summary.itemCount }} article{{ summary.itemCount > 1 ? 's' }})</dt>
+            <dd>{{ summary.subtotalInCents|price }}</dd>
+            <dt>Livraison (Belgique)</dt>
+            <dd>
+                {% if summary.shipping.isFree %}
+                    offerte
+                {% else %}
+                    {{ summary.shipping.feeInCents|price }}
+                    {% if summary.shipping.remainingForFreeShippingInCents is not null %}
+                        <small>(plus que {{ summary.shipping.remainingForFreeShippingInCents|price }} pour la livraison offerte)</small>
+                    {% endif %}
+                {% endif %}
+            </dd>
+            <dt class="cart-total-label">Total TTC</dt>
+            <dd class="cart-total-value">{{ summary.totalInCents|price }}</dd>
+        </dl>
+
+        <p class="cart-actions">
+            <button type="button" class="link-button" data-action="live#action" data-live-action-param="clear">Vider le panier</button>
+            <a class="button" href="{{ path('app_checkout') }}">Commander</a>
+        </p>
+    {% endif %}
+</div>

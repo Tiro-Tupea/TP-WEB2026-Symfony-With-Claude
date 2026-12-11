@@ -56,4 +56,25 @@ final class ProductRepositoryTest extends KernelTestCase
 
         $this->assertCount(3, $produits);
     }
+
+    public function testFindActiveByIdsIndexeParUuidEtExclutLesInactifs(): void
+    {
+        $actif = ProductFactory::createOne(['isActive' => true]);
+        $autreActif = ProductFactory::createOne(['isActive' => true]);
+        $inactif = ProductFactory::createOne(['isActive' => false]);
+        ProductFactory::createOne();
+        $repository = self::getContainer()->get(ProductRepository::class);
+
+        $trouves = $repository->findActiveByIds([$actif->getId(), $inactif->getId(), $autreActif->getId(), \Symfony\Component\Uid\Uuid::v7()]);
+
+        $this->assertCount(2, $trouves, 'Seuls les produits actifs et existants sont retournés.');
+        $this->assertEqualsCanonicalizing([$actif->getId()->toRfc4122(), $autreActif->getId()->toRfc4122()], array_keys($trouves));
+        $this->assertArrayNotHasKey($inactif->getId()->toRfc4122(), $trouves);
+        $this->assertSame($actif->getId()->toRfc4122(), $trouves[$actif->getId()->toRfc4122()]->getId()->toRfc4122());
+    }
+
+    public function testFindActiveByIdsAvecListeVideRetourneUnTableauVide(): void
+    {
+        $this->assertSame([], self::getContainer()->get(ProductRepository::class)->findActiveByIds([]));
+    }
 }

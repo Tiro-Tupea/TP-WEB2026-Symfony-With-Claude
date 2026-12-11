@@ -7,10 +7,12 @@ namespace App\Repository;
 use App\Dto\ProductPage;
 use App\Entity\Category;
 use App\Entity\Product;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
+use Symfony\Component\Uid\Uuid;
 
 /**
  * @extends ServiceEntityRepository<Product>
@@ -56,6 +58,34 @@ class ProductRepository extends ServiceEntityRepository
         $paginator = new Paginator($qb, false);
 
         return new ProductPage(iterator_to_array($paginator, false), $page, $perPage, count($paginator));
+    }
+
+    /**
+     * Produits actifs parmi les identifiants donnés, indexés par UUID RFC 4122 (1 requête).
+     *
+     * @param list<Uuid> $ids
+     *
+     * @return array<string, Product>
+     */
+    public function findActiveByIds(array $ids): array
+    {
+        if ([] === $ids) {
+            return [];
+        }
+
+        /** @var list<Product> $products */
+        $products = $this->activeWithRelations()
+            ->andWhere('p.id IN (:ids)')
+            ->setParameter('ids', array_map(static fn (Uuid $id): string => $id->toBinary(), $ids), ArrayParameterType::BINARY)
+            ->getQuery()
+            ->getResult();
+
+        $indexed = [];
+        foreach ($products as $product) {
+            $indexed[$product->getId()->toRfc4122()] = $product;
+        }
+
+        return $indexed;
     }
 
     private function activeWithRelations(): QueryBuilder

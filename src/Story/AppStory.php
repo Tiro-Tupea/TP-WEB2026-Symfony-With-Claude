@@ -149,16 +149,17 @@ final class AppStory extends Story
             'imageFilename' => 'demo/saxophones.png',
         ]);
 
-        // Commandes de démo : toutes à l'état initial `cart` (le workflow `order_process` n'existe pas encore).
-        OrderFactory::new()->pour($client)->avecLignes([[$produits[26], 2], [$produits[34], 1]])->create();
-        OrderFactory::new()->pour($client)->avecLignes([[$produits[4], 1], [$produits[27], 2]])->create();
-        OrderFactory::new()->avecLignes([[$produits[9], 1]])->create(); // invité, port offert
+        // Commandes de démo : soumises par le workflow `order_process` (états payée / expédiée / remboursée : étape 10).
+        OrderFactory::new()->pour($client)->avecLignes([[$produits[26], 2], [$produits[34], 1]])->soumise()->create();
+        OrderFactory::new()->pour($client)->avecLignes([[$produits[4], 1], [$produits[27], 2]])->soumise()->create();
+        OrderFactory::new()->avecLignes([[$produits[9], 1]])->soumise()->create(); // invité, port offert
+        OrderFactory::new()->avecLignes([[$produits[16], 1]])->annulee()->create(); // invité, annulée
         foreach ($autresClients as $autre) {
             $choisis = array_map(
                 static fn (Product $produit): array => [$produit, random_int(1, 2)],
                 ProductFactory::randomSet(random_int(1, 3), ['isActive' => true]),
             );
-            OrderFactory::new()->pour($autre)->avecLignes($choisis)->create();
+            OrderFactory::new()->pour($autre)->avecLignes($choisis)->soumise()->create();
         }
     }
 }
