@@ -1,0 +1,19 @@
+Bonne nouvelle, {{ order.customerFirstName }} : votre commande est expédiée !
+
+Votre commande {{ order.reference }} vient de quitter notre entrepôt.
+
+{% for item in order.items -%}
+- {{ item.quantity }} x {{ item.productName }}
+{% endfor %}
+{% set address = order.shippingAddress -%}
+Livraison à :
+{{ address.recipientName }}
+{{ address.line1 }}
+{% if address.line2 %}{{ address.line2 }}
+{% endif -%}
+{{ address.postalCode }} {{ address.city }}
+Belgique
+{% if trackingUrl %}
+Suivre votre commande (lien valable 7 jours) : {{ trackingUrl }}
+{% endif %}
+Commande de démonstration. Boutique de démonstration : aucun colis réel n'est envoyé.

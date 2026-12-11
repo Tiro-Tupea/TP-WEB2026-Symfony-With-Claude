@@ -1,0 +1,48 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block content_title %}Tableau de bord{% endblock %}
+
+{% block main %}
+    {% set orders_url = ea_url().setController('App\\Controller\\Admin\\OrderCrudController').setAction('index') %}
+    <div class="row">
+        <div class="col-md-6"><div class="card"><div class="card-body">
+            <h3>Commandes à expédier</h3>
+            <p class="fs-1" data-stat="to-ship">{{ toShip }}</p>
+        </div></div></div>
+        <div class="col-md-6"><div class="card"><div class="card-body">
+            <h3>En attente de paiement</h3>
+            <p class="fs-1" data-stat="pending-payment">{{ pendingPayment }}</p>
+        </div></div></div>
+    </div>
+
+    <h3 class="mt-4">Stock bas (≤ {{ lowStockThreshold }})</h3>
+    {% if lowStockProducts is empty %}
+        <p>Aucun produit actif en stock bas.</p>
+    {% else %}
+        <ul data-stat="low-stock">
+            {% for product in lowStockProducts %}
+                <li><a href="{{ ea_url().setController('App\\Controller\\Admin\\ProductCrudController').setAction('detail').setEntityId(product.id) }}">{{ product.name }}</a> : {{ product.stock }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <h3 class="mt-4">Dernières commandes</h3>
+    {% if latestOrders is empty %}
+        <p>Aucune commande.</p>
+    {% else %}
+        <table class="table" data-stat="latest-orders">
+            <thead><tr><th>Référence</th><th>Client</th><th>Statut</th><th class="text-end">Total TTC</th></tr></thead>
+            <tbody>
+                {% for order in latestOrders %}
+                    <tr>
+                        <td><a href="{{ ea_url().setController('App\\Controller\\Admin\\OrderCrudController').setAction('detail').setEntityId(order.id) }}">{{ order.reference }}</a></td>
+                        <td>{{ order.customerFirstName }} {{ order.customerLastName }}</td>
+                        <td>{{ order.status.label }}</td>
+                        <td class="text-end">{{ order.totalInCents|price }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
+    <p><a href="{{ orders_url }}">Toutes les commandes</a></p>
+{% endblock %}

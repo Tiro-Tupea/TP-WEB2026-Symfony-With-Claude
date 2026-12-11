@@ -1,0 +1,8 @@
+{% set address = field.value %}
+<address>
+    {{ address.recipientName }}<br>
+    {{ address.line1 }}<br>
+    {% if address.line2 %}{{ address.line2 }}<br>{% endif %}
+    {{ address.postalCode }} {{ address.city }}<br>
+    {{ address.countryCode }}{% if address.phone %} · {{ address.phone }}{% endif %}
+</address>

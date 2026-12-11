@@ -1,0 +1,8 @@
+{# Action de transition de commande : formulaire POST avec jeton CSRF de session et confirmation. #}
+<form method="post" action="{{ action.linkUrl }}" class="d-inline"
+      onsubmit="return confirm({{ action.htmlAttributes['data-confirmation']|default('Confirmer ?')|json_encode|e('html_attr') }});">
+    <input type="hidden" name="_token" value="{{ csrf_token('admin-order-transition') }}">
+    <button type="submit" class="btn btn-{{ action.name == 'ship' ? 'primary' : 'secondary' }}">
+        {% if action.icon %}<i class="{{ action.icon }}"></i> {% endif %}{{ action.label|trans }}
+    </button>
+</form>

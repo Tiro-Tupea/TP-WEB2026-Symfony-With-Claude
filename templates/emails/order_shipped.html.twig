@@ -1,0 +1,24 @@
+<h1>Bonne nouvelle, {{ order.customerFirstName }} : votre commande est expédiée !</h1>
+<p>Votre commande <strong>{{ order.reference }}</strong> vient de quitter notre entrepôt.</p>
+
+<ul>
+    {% for item in order.items %}
+        <li>{{ item.quantity }} x {{ item.productName }}{% if item.productBrand %} ({{ item.productBrand }}){% endif %}</li>
+    {% endfor %}
+</ul>
+
+{% set address = order.shippingAddress %}
+<p>
+    <strong>Livraison à :</strong><br>
+    {{ address.recipientName }}<br>
+    {{ address.line1 }}<br>
+    {% if address.line2 %}{{ address.line2 }}<br>{% endif %}
+    {{ address.postalCode }} {{ address.city }}<br>
+    Belgique
+</p>
+
+{% if trackingUrl %}
+    <p>Suivre votre commande (lien valable 7 jours) : <a href="{{ trackingUrl }}">{{ trackingUrl }}</a></p>
+{% endif %}
+
+<p><strong>Commande de démonstration.</strong> Boutique de démonstration : aucun colis réel n'est envoyé.</p>

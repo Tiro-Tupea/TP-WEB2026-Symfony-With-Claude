@@ -1,0 +1,4 @@
+# Surcharges des messages d'authentification (domaine « security »), alignées sur le libellé historique du site.
+"Too many failed login attempts, please try again in %minutes% minute.": "Trop de tentatives de connexion échouées, réessayez dans %minutes% minute."
+"Too many failed login attempts, please try again in %minutes% minutes.": "Trop de tentatives de connexion échouées, réessayez dans %minutes% minutes."
+"Too many failed login attempts, please try again later.": "Trop de tentatives de connexion échouées, réessayez plus tard."
