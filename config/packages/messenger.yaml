@@ -10,7 +10,7 @@ framework:
                     max_retries: 3
                     multiplier: 2
             failed: 'doctrine://default?queue_name=failed'
-            # sync: 'sync://'
+            sync: 'sync://'
 
         default_bus: messenger.bus.default
 
@@ -24,3 +24,22 @@ framework:
 
             # Route your messages to the transports
             # 'App\Message\YourMessage': async
+
+# Dev et test : emails envoyés immédiatement (visibles tout de suite dans Mailpit), sans worker.
+# Choix assumé (décision utilisateur) : l'envoi synchrone a lieu dans la requête, donc dans la transaction
+# de paiement. Hors dev/test (préproduction / production), garder le routage `async` vers le transport
+# Doctrine : le message est alors écrit dans la même transaction que le changement de statut (effet
+# « outbox » atomique : pas d'email si le paiement est annulé, pas de commande payée sans email), et
+# consommé par un worker supervisé (`php bin/console messenger:consume async`). Un transport non Doctrine
+# (AMQP, Redis...) enverrait le message avant le commit : à éviter pour cet usage.
+when@dev:
+    framework:
+        messenger:
+            routing:
+                Symfony\Component\Mailer\Messenger\SendEmailMessage: sync
+
+when@test:
+    framework:
+        messenger:
+            routing:
+                Symfony\Component\Mailer\Messenger\SendEmailMessage: sync

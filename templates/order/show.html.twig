@@ -7,11 +7,14 @@
     <p>Passée le {{ order.createdAt|date('d/m/Y à H:i', 'Europe/Brussels') }} · Statut : <strong>{{ order.status.label }}</strong></p>
 
     {% if order.status.value == 'pending_payment' %}
-        <p class="flash flash-warning">En attente de paiement : le paiement sera disponible à l'étape suivante du projet.</p>
+        <p class="flash flash-warning">En attente de paiement.</p>
+        {% if is_granted('ORDER_PAY', order) %}
+            <p><a class="button" href="{{ path('app_order_pay', {id: order.id.toRfc4122}) }}">Payer {{ order.totalInCents|price }}</a></p>
+        {% endif %}
     {% endif %}
 
     {% if trackingUrl %}
-        <p>Conservez ce lien pour suivre votre commande (valable 30 jours) : <a href="{{ trackingUrl }}">{{ trackingUrl }}</a></p>
+        <p>Conservez ce lien pour suivre votre commande (valable 7 jours) : <a href="{{ trackingUrl }}">{{ trackingUrl }}</a></p>
     {% endif %}
 
     <table class="cart-table">

@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\UriSigner;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /**
- * Lien de suivi signé (valable 30 jours) permettant à un invité de retrouver sa commande.
+ * Lien de suivi signé (valable 7 jours) permettant à un invité de retrouver sa commande.
  */
 final class OrderTrackingUrlGenerator
 {
@@ -23,6 +23,6 @@ final class OrderTrackingUrlGenerator
     {
         $url = $this->urlGenerator->generate('app_order_track', ['id' => $order->getId()->toRfc4122()], UrlGeneratorInterface::ABSOLUTE_URL);
 
-        return $this->uriSigner->sign($url, new \DateInterval('P30D'));
+        return $this->uriSigner->sign($url, new \DateInterval('P7D'));
     }
 }

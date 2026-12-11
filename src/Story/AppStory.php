@@ -149,10 +149,13 @@ final class AppStory extends Story
             'imageFilename' => 'demo/saxophones.png',
         ]);
 
-        // Commandes de démo : soumises par le workflow `order_process` (états payée / expédiée / remboursée : étape 10).
+        // Commandes de démo : soumises par le workflow `order_process` (payer déclenche l'abonné : stock décrémenté, email de confirmation ; pas de commande remboursée, politique de stock à décider).
         OrderFactory::new()->pour($client)->avecLignes([[$produits[26], 2], [$produits[34], 1]])->soumise()->create();
         OrderFactory::new()->pour($client)->avecLignes([[$produits[4], 1], [$produits[27], 2]])->soumise()->create();
         OrderFactory::new()->avecLignes([[$produits[9], 1]])->soumise()->create(); // invité, port offert
+        OrderFactory::new()->pour($client)->avecLignes([[$produits[25], 1], [$produits[28], 3]])->payee()->create();
+        OrderFactory::new()->avecLignes([[$produits[5], 1]])->payee()->create(); // invité, payée
+        OrderFactory::new()->pour($client)->avecLignes([[$produits[31], 1], [$produits[33], 2]])->expediee()->create();
         OrderFactory::new()->avecLignes([[$produits[16], 1]])->annulee()->create(); // invité, annulée
         foreach ($autresClients as $autre) {
             $choisis = array_map(

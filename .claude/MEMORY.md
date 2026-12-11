@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-11** — Branche `features/11-comm`. Étapes 0 à 7 committées. Étapes 8 (panier Live) et 9 (checkout `/commander`, workflow `order_process`, page `/commande/{id}`, suivi invité signé, commandes dans `/compte`) faites ensemble (non committées), selon l'ADR 0003 ; 258 tests verts (3 skips `/admin`). Identifiants de démo : `admin@example.com` / `client@example.com`, mot de passe `demo1234`. Poste macOS : CLI Docker dans `~/.docker/bin` (absente du `PATH` des sessions Claude Code : préfixer les commandes) ; utiliser `docker compose exec -T php ... </dev/null` (sans `-T`, certaines commandes bloquent). Prochaine étape : étape 10 (paiement factice).
+- **2026-12-11** — Branche `features/12-paiment`. Étapes 0 à 9 committées. Étape 10 faite (non committée) : paiement factice (`PaymentGatewayInterface`, `FakePaymentController` `/paiement/{id}`, `PaymentProcessor`, abonné `completed.pay` stock + email), correctifs d'audit (0 critique/haute) ; 305 tests verts (3 skips `/admin`). Identifiants de démo : `admin@example.com` / `client@example.com`, mot de passe `demo1234`. Poste macOS : CLI Docker dans `~/.docker/bin` (absente du `PATH` des sessions Claude Code : préfixer les commandes) ; utiliser `docker compose exec -T php ... </dev/null` (sans `-T`, certaines commandes bloquent). Prochaine étape : étape 11 (back-office EasyAdmin).
 
 ## À faire
 
@@ -16,7 +16,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Catalogue public (étape 6)
 - [x] Authentification (étape 7)
 - [x] Panier (étape 8) et commande + workflow `order_process` (étape 9)
-- [ ] Enrichir `AppStory` avec des commandes payées / expédiées / remboursées (étape 10 : dépend de l'abonné `completed.pay`) ; soumises et annulée déjà présentes
+- [x] Paiement factice (étape 10)
+- [ ] Commandes `refunded` dans `AppStory` (après décision sur la remise en stock au remboursement)
 - [ ] Écrire les tests du modèle (Vat, Order, OrderItem, Address, intégration Doctrine) — agent `testeur` (cas listés dans l'ADR 0002)
 - [ ] Rédiger `docs/devops/docker-setup.md` (y documenter le script d'init `docker/mariadb/init/` et le `GRANT` manuel sur un volume existant) et `docs/architecture/overview.md` — agent `redacteur-docs`
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
@@ -43,13 +44,21 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - ADR 0003 (étapes 8-9) : `CartService` en session (clés UUID RFC 4122, quantité 1..min(10, stock), 30 lignes max, plafonnement silencieux, `CartException` si indisponible, purge/normalisation dans `getSummary()`, aucune session démarrée en simple lecture) ; DTO `CartLine`/`CartSummary` ; composants Live `AddToCartButtonComponent`, `CartLiveComponent`, `CartBadgeComponent` (header) reliés par `emit('cart:updated')` + `#[LiveListener]`, pas de CSRF Live (UX 3 : en-têtes obligatoires) ; `ShippingCostCalculator::quote()/applyTo()` + `ShippingQuote` (2026-12-11).
 - ADR 0003 : workflow `order_process` en `state_machine`, places `App\Enum\OrderStatus::*`, `!php/enum` ; `submit` (cart→pending_payment, garde `is_valid(subject, ['Default','checkout'])`), `pay`, `ship`, `cancel` (cart|pending_payment), `refund` (paid|shipped) ; entité `Order` inchangée (`MethodMarkingStore` 7.4 gère les `BackedEnum`) ; aucune migration (2026-12-11).
 - ADR 0003 : checkout `/commander` par formulaire Data Mapper sur `CheckoutData` readonly (contact en groupe `guest`, code postal belge, pays forcé `BE`), limiteur 10/15 min/IP ; `OrderPlacer` vérifie le stock hors transaction **sans verrou ni décrémentation** (verrou pessimiste reporté au `pay`, étape 10), puis `wrapInTransaction` (snapshot, port, `submit`) et vide le panier après commit ; référence `OrderReferenceGenerator` (alphabet 32 symboles, `Randomizer`, horloge `Europe/Brussels`) (2026-12-11).
+- Étape 10 (2026-12-11) : emails routés en `sync` en dev/test (**choix utilisateur**, pas de service worker) ; `PaymentGatewayInterface::startPayment(Order): string` + `FakePaymentGateway` (`#[AsAlias]`) ; `PaymentProcessor` : succès = transaction, verrous `PESSIMISTIC_WRITE` commande puis produits triés par id, contrôle statut + stock, `apply('pay')` ; échec = aucune transition, retour à la page commande ; abandon = `cancel` ; abonné `completed.pay` : décrément du stock + `TemplatedEmail` ; après checkout, redirection vers `/paiement/{id}`. Correctifs d'audit : `trusted_hosts` (`TRUSTED_HOSTS`), `ORDER_PAY` (propriétaire ou session invité, `pending_payment`, pas l'admin), limiteur checkout par email (3/h), noms restreints (lettres, espaces, `'’-.`), accès invité vidé à la connexion, lien de suivi 7 jours.
 - ADR 0003 : accès à une commande `/commande/{id}` par `OrderVoter` (`ORDER_VIEW` : admin, propriétaire, ou id en session via `GuestOrderAccess`), refus en 404 ; suivi invité par URL signée `/commande/{id}/suivi` (`#[IsSignatureValid]`, 30 jours) ; fixtures : port via `ShippingCostCalculator`, commandes soumises/annulées dès l'étape 9, `paid`/`shipped`/`refunded` à l'étape 10 (2026-12-11).
 
 ## Points ouverts
 
 - Vich `delete_on_remove` : supprimer depuis l'admin un produit de démo effacerait son image partagée dans `demo/`.
 
-- Étape 10 : verrou pessimiste sur le stock à la transition `pay` ; remise en stock ou non au remboursement (choix produit) ; fixtures `paid`/`shipped` via l'abonné ou non.
+- Remboursement (`refund`) : remettre ou non le stock (choix produit) ; aucun abonné `refund` pour l'instant.
+- Passerelle factice active dans tous les environnements (sandbox voulue, bandeau « Mode démonstration ») : à désactiver ou conditionner par configuration avant toute mise en production réelle (audit M2).
+- Préproduction : définir `TRUSTED_HOSTS` et `DEFAULT_URI` avec le vrai domaine ; nginx : `server_name` / bloc par défaut rejetant les Host inconnus (`devops`) ; garder le transport Messenger Doctrine `async` + worker `messenger:consume async` supervisé (outbox atomique pour l'email de paiement).
+- Commandes `pending_payment` sans expiration (audit I2) : `cancel` planifié (ex. 48 h) à envisager.
+- Paiement d'un produit désactivé après le checkout accepté (audit I3) : choix métier à confirmer.
+- Étape 11 : aucune action EasyAdmin « changer le statut » hors transitions ; édition du stock sans *lost update* face à `decreaseStock` (`#[Version]` sur `Product` ou ajustement relatif) (audit I4).
+- `PaymentException` levée dans `wrapInTransaction` ferme l'EntityManager : ne pas toucher Doctrine après le `catch` (audit I1).
+- Un invité qui se connecte perd l'accès de session à sa commande invitée (effet du correctif B2) ; il garde le lien signé de l'email une fois payée.
 - Checkout : le limiteur (10/15 min/IP) n'est consommé qu'après un formulaire valide.
 - TVA du port à taux unique 21 % : simplification (en droit belge, le port suit le régime du bien livré).
 - Index `IDX_3B1CE6A39395C3F3` sur `customer_order.customer_id` redondant avec `idx_order_customer_created` (généré par Doctrine, laissé tel quel).

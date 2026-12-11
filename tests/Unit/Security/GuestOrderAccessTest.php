@@ -80,4 +80,15 @@ final class GuestOrderAccessTest extends TestCase
         $this->assertFalse($acces->isGranted($this->commande()));
         $this->assertFalse($this->session->isStarted());
     }
+
+    public function testClearOublieToutesLesCommandesAccordees(): void
+    {
+        $acces = $this->acces();
+        $commande = $this->commande();
+        $acces->grant($commande);
+
+        $acces->clear();
+
+        $this->assertFalse($acces->isGranted($commande));
+    }
 }

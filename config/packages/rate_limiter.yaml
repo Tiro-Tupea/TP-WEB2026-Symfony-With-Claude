@@ -10,3 +10,9 @@ framework:
             policy: 'sliding_window'
             limit: 10
             interval: '15 minutes'
+        # Validation de commande : 3 commandes par adresse email et par heure (empêche d'utiliser
+        # la boutique pour inonder une adresse tierce d'emails, même en changeant d'IP).
+        checkout_email:
+            policy: 'sliding_window'
+            limit: 3
+            interval: '1 hour'

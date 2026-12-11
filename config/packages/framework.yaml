@@ -2,6 +2,10 @@
 framework:
     secret: '%env(APP_SECRET)%'
 
+    # Hôtes acceptés (regex PCRE) : empêche l'empoisonnement de l'en-tête Host, qui servirait
+    # à forger les liens absolus (ex. lien de suivi signé de l'email). Voir TRUSTED_HOSTS dans .env.
+    trusted_hosts: '%env(TRUSTED_HOSTS)%'
+
     # Note that the session will be started ONLY if you read or write from it.
     session: true
 

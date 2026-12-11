@@ -33,6 +33,12 @@ final class GuestOrderAccess
         $session->set(self::SESSION_KEY, array_slice($ids, -self::MAX_ORDERS));
     }
 
+    /** Oublie les commandes accordées à cette session (ex. à la connexion d'un autre compte). */
+    public function clear(): void
+    {
+        $this->requestStack->getSession()->remove(self::SESSION_KEY);
+    }
+
     public function isGranted(Order $order): bool
     {
         $request = $this->requestStack->getCurrentRequest();
