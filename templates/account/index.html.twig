@@ -12,5 +12,24 @@
         <dt>Compte créé le</dt><dd>{{ app.user.createdAt|date('d/m/Y') }}</dd>
     </dl>
 
-    <p>L'historique de vos commandes sera bientôt disponible.</p>
+    <h2>Mes commandes</h2>
+    {% if orders is empty %}
+        <p>Vous n'avez pas encore passé de commande.</p>
+    {% else %}
+        <table class="cart-table">
+            <thead>
+                <tr><th scope="col">Référence</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col">Total TTC</th></tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                    <tr>
+                        <td><a href="{{ path('app_order_show', {id: order.id.toRfc4122}) }}">{{ order.reference }}</a></td>
+                        <td>{{ order.createdAt|date('d/m/Y', 'Europe/Brussels') }}</td>
+                        <td>{{ order.status.label }}</td>
+                        <td>{{ order.totalInCents|price }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% endif %}
 {% endblock %}

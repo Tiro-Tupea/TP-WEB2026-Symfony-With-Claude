@@ -24,6 +24,7 @@
                     {% endfor %}
                 </nav>
                 <nav class="user-nav" aria-label="Compte">
+                    <a class="cart-link" href="{{ path('app_cart') }}">Panier <twig:CartBadgeComponent /></a>
                     {% if is_granted('IS_AUTHENTICATED') %}
                         <a href="{{ path('app_account') }}">Mon compte</a>
                         <form method="post" action="{{ path('app_logout') }}" class="logout-form">

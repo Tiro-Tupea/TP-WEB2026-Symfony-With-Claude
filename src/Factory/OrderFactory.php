@@ -8,11 +8,16 @@ use App\Entity\Embeddable\Address;
 use App\Entity\Order;
 use App\Entity\Product;
 use App\Entity\User;
+use App\Service\Checkout\OrderReferenceGenerator;
+use App\Service\ShippingCostCalculator;
+use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\Workflow\WorkflowInterface;
 use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 
 /**
  * Construit une commande via son constructeur et `Order::addItem()` (les lignes sont des snapshots).
- * Le statut n'est jamais forcé : la commande reste à l'état initial `cart`.
+ * Le statut n'est jamais forcé : il évolue uniquement par les transitions du workflow `order_process`
+(états `soumise()` et `annulee()`). Nécessite un noyau Symfony démarré (services injectés).
  *
  * Attributs spécifiques : `customer` (?User, null = invité) et `items` (liste de paires [Product, quantité]).
  *
@@ -20,12 +25,14 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
  */
 final class OrderFactory extends PersistentObjectFactory
 {
-    /** Frais de port TTC par défaut, en centimes (cf. ADR 0002). */
-    public const FRAIS_PORT_FORFAIT = 990;
-    /** Sous-total TTC (centimes) à partir duquel le port est offert. */
-    public const SEUIL_PORT_GRATUIT = 30000;
-    /** TVA du port, en points de base. */
-    public const TVA_PORT = 2100;
+    public function __construct(
+        private readonly ShippingCostCalculator $shipping,
+        private readonly OrderReferenceGenerator $references,
+        #[Target('order_process')]
+        private readonly WorkflowInterface $orderProcess,
+    ) {
+        parent::__construct();
+    }
 
     public static function class(): string
     {
@@ -59,9 +66,26 @@ final class OrderFactory extends PersistentObjectFactory
         return $this->with(['customer' => $client]);
     }
 
+    /** Commande soumise : transition `submit` (état `pending_payment`). */
+    public function soumise(): static
+    {
+        return $this->afterInstantiate(function (Order $commande): void {
+            $this->orderProcess->apply($commande, 'submit');
+        });
+    }
+
+    /** Commande soumise puis annulée : transitions `submit` puis `cancel`. */
+    public function annulee(): static
+    {
+        return $this->afterInstantiate(function (Order $commande): void {
+            $this->orderProcess->apply($commande, 'submit');
+            $this->orderProcess->apply($commande, 'cancel');
+        });
+    }
+
     protected function initialize(): static
     {
-        return $this->instantiateWith(static function (array $attributs): Order {
+        return $this->instantiateWith(function (array $attributs): Order {
             $faker = self::faker();
             /** @var User|null $client */
             $client = $attributs['customer'];
@@ -77,8 +101,7 @@ final class OrderFactory extends PersistentObjectFactory
                 'BE',
                 '+32 4'.$faker->numerify('## ## ## ##'),
             );
-            $reference = sprintf('CMD-%s-%s', (new \DateTimeImmutable())->format('Ymd'), strtoupper($faker->unique()->bothify('??????')));
-            $reference = strtoupper(preg_replace('/[^A-Z0-9-]/i', '0', $reference));
+            $reference = $this->references->generate();
 
             $commande = null === $client
                 ? new Order($reference, $attributs['email'], $prenom, $nom, $adresse)
@@ -88,9 +111,7 @@ final class OrderFactory extends PersistentObjectFactory
                 $commande->addItem($produit, $quantite);
             }
 
-            // Règle de port simplifiée (en attendant ShippingCostCalculator, étape 9).
-            $port = $commande->getSubtotalInCents() >= self::SEUIL_PORT_GRATUIT ? 0 : self::FRAIS_PORT_FORFAIT;
-            $commande->applyShipping($port, self::TVA_PORT);
+            $this->shipping->applyTo($commande);
 
             return $commande;
         });

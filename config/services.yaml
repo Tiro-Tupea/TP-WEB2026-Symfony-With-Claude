@@ -7,6 +7,10 @@
 # Put parameters here that don't need to change on each machine where the app is deployed
 # https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
 parameters:
+    # Frais de port (TTC, en centimes) : forfait, seuil de gratuité (null = pas de seuil), taux de TVA en points de base.
+    app.shipping.flat_fee_in_cents: 990
+    app.shipping.free_threshold_in_cents: 30000
+    app.shipping.vat_rate_basis_points: 2100
 
 services:
     # default configuration for services in *this* file

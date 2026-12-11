@@ -1,0 +1,57 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Commande {{ order.reference }}{% endblock %}
+
+{% block body %}
+    <h1>Commande {{ order.reference }}</h1>
+    <p>Passée le {{ order.createdAt|date('d/m/Y à H:i', 'Europe/Brussels') }} · Statut : <strong>{{ order.status.label }}</strong></p>
+
+    {% if order.status.value == 'pending_payment' %}
+        <p class="flash flash-warning">En attente de paiement : le paiement sera disponible à l'étape suivante du projet.</p>
+    {% endif %}
+
+    {% if trackingUrl %}
+        <p>Conservez ce lien pour suivre votre commande (valable 30 jours) : <a href="{{ trackingUrl }}">{{ trackingUrl }}</a></p>
+    {% endif %}
+
+    <table class="cart-table">
+        <thead>
+            <tr><th scope="col">Produit</th><th scope="col">Prix unitaire</th><th scope="col">Quantité</th><th scope="col">Total</th></tr>
+        </thead>
+        <tbody>
+            {% for item in order.items %}
+                <tr>
+                    <td class="cart-product">
+                        {% if item.productImage %}
+                            <img src="{{ ('uploads/products/' ~ item.productImage)|imagine_filter('product_thumbnail') }}" alt="" width="64" height="64" loading="lazy">
+                        {% endif %}
+                        <span>{{ item.productName }}{% if item.productBrand %} <small>({{ item.productBrand }})</small>{% endif %}</span>
+                    </td>
+                    <td>{{ item.unitPriceInCents|price }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>{{ item.lineTotalInCents|price }}</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <dl class="cart-totals">
+        <dt>Sous-total TTC</dt><dd>{{ order.subtotalInCents|price }}</dd>
+        <dt>Livraison</dt><dd>{{ order.shippingInCents == 0 ? 'offerte' : order.shippingInCents|price }}</dd>
+        <dt>Total HT</dt><dd>{{ order.totalExclTaxInCents|price }}</dd>
+        <dt>TVA</dt><dd>{{ order.totalTaxInCents|price }}</dd>
+        <dt class="cart-total-label">Total TTC</dt><dd class="cart-total-value">{{ order.totalInCents|price }}</dd>
+    </dl>
+
+    {% set address = order.shippingAddress %}
+    <h2>Adresse de livraison</h2>
+    <address>
+        {{ address.recipientName }}<br>
+        {{ address.line1 }}<br>
+        {% if address.line2 %}{{ address.line2 }}<br>{% endif %}
+        {{ address.postalCode }} {{ address.city }}<br>
+        Belgique
+        {% if address.phone %}<br>{{ address.phone }}{% endif %}
+    </address>
+    <p>Confirmation envoyée à {{ order.customerEmail }}.</p>
+{% endblock %}

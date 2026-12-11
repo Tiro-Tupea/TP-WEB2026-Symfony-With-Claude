@@ -1,0 +1,5 @@
+<span{{ attributes.defaults({class: 'cart-badge-wrapper'}) }}>
+    {% if this.count > 0 %}
+        <span class="cart-badge" aria-label="{{ this.count }} article(s) dans le panier">{{ this.count }}</span>
+    {% endif %}
+</span>
