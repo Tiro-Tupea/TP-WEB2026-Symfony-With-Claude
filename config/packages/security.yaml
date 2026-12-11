@@ -59,3 +59,11 @@ when@test:
                 cost: 4 # Lowest possible value for bcrypt
                 time_cost: 3 # Lowest possible value for argon
                 memory_cost: 10 # Lowest possible value for argon
+
+# Cookie « se souvenir de moi » envoyé uniquement en HTTPS en préproduction / production.
+when@prod:
+    security:
+        firewalls:
+            main:
+                remember_me:
+                    secure: true

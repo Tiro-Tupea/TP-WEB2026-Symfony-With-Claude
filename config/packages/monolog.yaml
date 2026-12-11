@@ -42,7 +42,11 @@ when@prod:
             nested:
                 type: stream
                 path: php://stderr
-                level: debug
+                # `info` et non `debug` : à chaque erreur, le tampon fingers_crossed est vidé dans ce handler ;
+                # en `debug`, il emporterait les requêtes SQL avec leurs paramètres (emails, hachages) et le
+                # détail des événements internes. `info` conserve les événements de sécurité (échecs de
+                # connexion, canal `security`), utiles à l'audit.
+                level: info
                 formatter: monolog.formatter.json
             console:
                 type: console

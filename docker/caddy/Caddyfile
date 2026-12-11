@@ -1,0 +1,44 @@
+# Reverse proxy HTTPS (Caddy) : certificat Let's Encrypt automatique, redirection HTTP -> HTTPS
+# automatique, HSTS. Variables fournies par compose.prod.yaml (depuis .env.prod.local).
+#
+# HSTS posé ICI et pas dans nginx : Caddy termine le TLS et sait qu'il répond en HTTPS ;
+# nginx ne voit que du HTTP interne (un en-tête HSTS y serait inutile, voire trompeur).
+{
+	email {$ACME_EMAIL}
+	acme_ca {$ACME_CA:https://acme-v02.api.letsencrypt.org/directory}
+}
+
+# Tout autre nom d'hôte en HTTP (scanners, accès par IP) : connexion coupée sans réponse.
+# (Le domaine de l'application, lui, est redirigé automatiquement vers HTTPS.)
+http:// {
+	abort
+}
+
+{$APP_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age={$HSTS_MAX_AGE:300}"
+		-Server
+	}
+
+	# Caddy ajoute X-Forwarded-For / -Proto / -Host et réécrit ceux envoyés par le client.
+	reverse_proxy nginx:80 {
+		# Le Host d'origine est transmis tel quel : nginx (server_name) et Symfony (TRUSTED_HOSTS) le vérifient.
+		# Sonde de santé de nginx (bloc par défaut, Host = nginx).
+		health_uri /healthz
+		health_interval 30s
+	}
+
+	# Journal d'accès JSON sur stderr. Le paramètre `_hash` des URL signées (lien de suivi de commande
+	# invité) est effacé : un lien encore valide ne doit pas traîner dans les journaux.
+	log {
+		output stderr
+		format filter {
+			wrap json
+			request>uri query {
+				delete _hash
+			}
+		}
+	}
+}

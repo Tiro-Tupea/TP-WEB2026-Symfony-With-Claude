@@ -1,0 +1,172 @@
+# Intégration continue (environnement de préproduction) :
+# installation, contrôles statiques, migrations sur base éphémère et tests.
+# Documentation : docs/devops/github-actions.md
+name: CI
+
+on:
+  # Chaque push, toutes branches confondues
+  push:
+  # Chaque pull request vers main
+  pull_request:
+    branches: [main]
+
+# Annule l'exécution précédente de la même branche (ou de la même PR)
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Droits minimaux du GITHUB_TOKEN
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Lint, migrations et tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    env:
+      APP_ENV: test
+      # Base éphémère du service ci-dessous. Doctrine ajoute le suffixe « _test »
+      # (dbname_suffix) : l'application utilise donc la base « app_test ».
+      # Identifiants jetables, propres au service du runner : aucun secret.
+      DATABASE_URL: mysql://app:app@127.0.0.1:3306/app?serverVersion=11.4.14-MariaDB&charset=utf8mb4
+
+    services:
+      database:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          # Créée directement sous son nom final : « app » + suffixe « _test ».
+          # L'utilisateur « app » reçoit tous les droits sur cette base.
+          MARIADB_DATABASE: app_test
+          MARIADB_USER: app
+          MARIADB_PASSWORD: app
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_mysql, gd, zip, ctype, iconv
+          coverage: none
+          tools: composer:v2
+          ini-values: memory_limit=1G, date.timezone=Europe/Brussels
+
+      - name: Calculer le répertoire du cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Restaurer le cache Composer
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-${{ runner.os }}-
+
+      - name: Installer les dépendances
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      # --no-check-publish : le projet n'est pas un paquet publié, les champs
+      # « name » et « description » (exigés seulement pour Packagist) sont ignorés.
+      - name: Valider composer.json
+        run: composer validate --strict --no-check-publish
+
+      - name: Auditer les dépendances (failles connues)
+        run: composer audit
+
+      - name: Linter le conteneur
+        run: php bin/console lint:container
+
+      - name: Linter Twig
+        run: php bin/console lint:twig templates/
+
+      - name: Linter YAML
+        run: php bin/console lint:yaml config/ translations/
+
+      # PHPStan lit le conteneur Symfony de dev (var/cache/dev/...xml) : on le génère.
+      - name: Générer le conteneur de dev pour PHPStan
+        run: php bin/console cache:warmup --env=dev
+        env:
+          APP_ENV: dev
+
+      - name: Analyse statique (PHPStan)
+        run: composer phpstan
+        env:
+          APP_ENV: dev
+
+      - name: Style du code (PHP CS Fixer, lecture seule)
+        run: composer cs
+
+      - name: Appliquer les migrations sur la base de test
+        run: php bin/console doctrine:migrations:migrate -n --env=test
+
+      - name: Valider le schéma Doctrine
+        run: php bin/console doctrine:schema:validate --env=test
+
+      - name: Vérifier les droits d'écriture des uploads
+        run: |
+          mkdir -p public/uploads/products
+          test -w public/uploads/products
+
+      - name: Lancer les tests (PHPUnit)
+        run: php bin/phpunit
+
+  # Vérifie que l'application démarre en prod avec les dépendances de prod seules (--no-dev) :
+  # aucune classe de dev (Foundry, fixtures, profiler) ne doit être requise par le conteneur.
+  prod:
+    name: Démarrage en prod (--no-dev)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      APP_ENV: prod
+      APP_DEBUG: '0'
+      # Valeurs factices et jetables : rien ne s'y connecte (ni base, ni SMTP), aucun secret.
+      APP_SECRET: ci-prod-secret-factice-non-sensible
+      DATABASE_URL: mysql://app:app@127.0.0.1:3306/app?serverVersion=11.4.14-MariaDB&charset=utf8mb4
+      TRUSTED_HOSTS: '^localhost$'
+      TRUSTED_PROXIES: private_ranges
+      DEFAULT_URI: https://localhost
+      MAILER_DSN: null://null
+
+    steps:
+      - name: Récupérer le code
+        uses: actions/checkout@v4
+
+      - name: Installer PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: intl, pdo_mysql, gd, zip, ctype, iconv
+          coverage: none
+          tools: composer:v2
+          ini-values: memory_limit=1G, date.timezone=Europe/Brussels
+
+      - name: Installer les dépendances de production
+        run: composer install --no-dev --no-interaction --no-progress --prefer-dist --optimize-autoloader --classmap-authoritative
+
+      - name: Préchauffer le cache de prod
+        run: php bin/console cache:warmup
+
+      - name: Linter le conteneur (prod)
+        run: php bin/console lint:container
+
+      - name: Vérifier l'absence des routes de développement
+        run: |
+          php bin/console debug:router --format=txt > routes.txt
+          if grep -E '_profiler|_wdt' routes.txt; then
+            echo "::error::Des routes de développement (_profiler, _wdt) existent en prod."
+            exit 1
+          fi
+          echo "Aucune route _profiler ni _wdt en prod."

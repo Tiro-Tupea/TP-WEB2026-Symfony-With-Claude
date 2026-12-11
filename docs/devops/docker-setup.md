@@ -8,7 +8,7 @@ Vue d'ensemble de l'application : [overview.md](../architecture/overview.md).
 
 | Service | Image | Ports (hôte) | Volumes | Rôle |
 |---|---|---|---|---|
-| `nginx` | `nginx:1.27-alpine` | `8000` → 80 (toutes interfaces) | `.` → `/var/www/app` (lecture seule), `docker/nginx/default.conf` | Sert `public/`, relaie le PHP à `php:9000`, sert directement `/uploads/products/`. Taille max des requêtes : 12 Mo |
+| `nginx` | `nginx:1.28-alpine` | `8000` → 80 (toutes interfaces) | `.` → `/var/www/app` (lecture seule), `docker/nginx/default.conf` | Sert `public/`, relaie le PHP à `php:9000`, sert directement `/uploads/products/`. Taille max des requêtes : 12 Mo |
 | `php` | build `docker/php` (`php:8.5-fpm`) | aucun (port 9000 interne) | `.` → `/var/www/app` | PHP-FPM, Composer, console Symfony. Extensions `intl`, `pdo_mysql`, `gd`, `zip`, opcache. `php.ini` de dev : `memory_limit` 512M, upload 10M, fuseau `Europe/Paris` |
 | `database` | `mariadb:11.4` | `127.0.0.1:3306` (`DB_PORT`) | volume `database_data` → `/var/lib/mysql` ; `docker/mariadb/init` → `/docker-entrypoint-initdb.d` (lecture seule) | Base `app`, utilisateur `app` |
 | `phpmyadmin` | `phpmyadmin:5` | `127.0.0.1:8080` (`PMA_PORT`) | aucun | Interface d'administration SQL, connectée à `database`, **sans auto-login** : connexion par formulaire |
@@ -70,11 +70,13 @@ Points d'attention :
 
 Application : `docker compose up -d --build` recrée `nginx`, `php` (php.ini copié dans l'image), `database`, `phpmyadmin` et `mailer`.
 
-## À faire à l'étape 13 (préproduction)
+## Préproduction (VPS)
 
-- HSTS (`Strict-Transport-Security`) une fois le HTTPS en place.
-- Bloquer `/_profiler` (et `/_wdt`) côté nginx, et exécuter avec `APP_ENV=prod` / `APP_DEBUG=0`.
-- `server_name` / bloc par défaut rejetant les Host inconnus, `TRUSTED_HOSTS`, `DEFAULT_URI` et `trusted_proxies`.
+Le dev (`compose.yaml`) et la préproduction (`compose.prod.yaml`) sont deux stacks distinctes : en préproduction, le code est copié dans l'image (pas de volume), il n'y a ni phpMyAdmin ni Mailpit, un reverse proxy Caddy fournit le HTTPS et un worker Messenger consomme les emails. Fichiers : `docker/php/Dockerfile.prod`, `docker/php/php.prod.ini`, `docker/php/fpm-prod.conf`, `docker/nginx/prod.conf`, `docker/caddy/Caddyfile`, `.dockerignore`, `.env.prod`, `.env.prod.local.dist`, `bin/deploy-preprod.sh`.
+
+Guide complet (VPS, DNS, durcissement, déploiement, sauvegarde, retour arrière, checklist) : [vps-preprod.md](vps-preprod.md).
+
+Le build de dev n'est pas modifié (`docker/php/Dockerfile` et `compose.yaml` restent ceux de ce document).
 
 ## Exécuter les commandes
 

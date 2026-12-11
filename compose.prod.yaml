@@ -1,0 +1,208 @@
+# Stack de préproduction (VPS) : Caddy (HTTPS) -> nginx -> php-fpm -> MariaDB, plus un worker Messenger.
+#
+# Fichier AUTONOME (et non une surcharge de compose.yaml) : le dev monte le code en volume, publie des ports,
+# embarque phpMyAdmin et Mailpit ; une surcharge devrait tout retirer (`!reset`) et resterait fragile.
+# Ici, rien à voir avec le dev : code copié dans l'image, aucun port hors Caddy (80/443).
+#
+# Variables : fichier `.env.prod.local` (non versionné, modèle `.env.prod.local.dist`), passé avec
+#   docker compose --env-file .env.prod.local -f compose.prod.yaml <commande>
+# (le script bin/deploy-preprod.sh le fait). Voir docs/devops/vps-preprod.md.
+name: souffle-preprod
+
+x-php-build: &php-build
+  context: .
+  dockerfile: docker/php/Dockerfile.prod
+  target: php
+  args:
+    APP_UID: "1000"
+    APP_GID: "1000"
+
+# Variables d'environnement de l'application (php, worker, outils). ${VAR:?} : échec explicite si absente.
+x-app-env: &app-env
+  APP_ENV: prod
+  APP_DEBUG: "0"
+  APP_SECRET: ${APP_SECRET:?APP_SECRET manquant dans .env.prod.local}
+  DATABASE_URL: mysql://app:${DB_PASSWORD:?DB_PASSWORD manquant}@database:3306/app?serverVersion=11.4.14-MariaDB&charset=utf8mb4
+  MAILER_DSN: ${MAILER_DSN:-null://null}
+  TRUSTED_HOSTS: ${TRUSTED_HOSTS:?TRUSTED_HOSTS manquant}
+  TRUSTED_PROXIES: ${TRUSTED_PROXIES:-private_ranges}
+  DEFAULT_URI: ${DEFAULT_URI:?DEFAULT_URI manquant}
+  APP_FAKE_PAYMENT_ENABLED: ${APP_FAKE_PAYMENT_ENABLED:?APP_FAKE_PAYMENT_ENABLED manquant (true en préproduction sandbox)}
+
+services:
+  # Tâche d'initialisation (s'exécute puis s'arrête) : donne à l'utilisateur `app` la propriété des volumes
+  # d'écriture. Sans elle, le propriétaire d'un volume neuf dépendrait du premier conteneur qui le monte
+  # (nginx, en root) et php ne pourrait pas écrire les uploads ni les miniatures. Le premier montage
+  # copie aussi dans `uploads` les images de démo embarquées dans l'image.
+  init:
+    build: *php-build
+    user: root
+    restart: "no"
+    command: ["sh", "-c", "chown -R app:app /var/www/app/public/uploads/products /var/www/app/public/media /var/www/app/var/sessions"]
+    volumes:
+      - uploads:/var/www/app/public/uploads/products
+      - media_cache:/var/www/app/public/media
+      - sessions:/var/www/app/var/sessions
+    network_mode: none   # aucun besoin de réseau
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"   # HTTP/3
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN manquant}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manquant}
+      ACME_CA: ${ACME_CA:-https://acme-v02.api.letsencrypt.org/directory}
+      HSTS_MAX_AGE: ${HSTS_MAX_AGE:-300}
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data        # certificats : à conserver (limites de débit Let's Encrypt)
+      - caddy_config:/config
+    depends_on:
+      nginx:
+        condition: service_healthy
+    networks: [edge]
+
+  nginx:
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile.prod
+      target: nginx
+    restart: unless-stopped
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?APP_DOMAIN manquant}
+      # Seule APP_DOMAIN est substituée dans le modèle (les $uri, $args... de nginx restent intacts)
+      NGINX_ENVSUBST_FILTER: ^APP_DOMAIN$$
+    volumes:
+      # Uploads et miniatures (écrits par php, servis par nginx en lecture seule)
+      - uploads:/var/www/app/public/uploads/products:ro
+      - media_cache:/var/www/app/public/media:ro
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      php:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/healthz"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks: [edge, internal]
+
+  php:
+    build: *php-build
+    restart: unless-stopped
+    environment: *app-env
+    volumes:
+      - uploads:/var/www/app/public/uploads/products
+      - media_cache:/var/www/app/public/media
+      - sessions:/var/www/app/var/sessions
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      database:
+        condition: service_healthy
+    healthcheck:
+      # php-fpm écoute-t-il sur 9000 ?
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 9000) ? 0 : 1);"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks: [internal, db]
+
+  # Consomme le transport Doctrine `async` (emails de paiement / expédition). Redémarré à l'expiration
+  # de --time-limit (propre) ou si la mémoire dépasse --memory-limit.
+  worker:
+    build: *php-build
+    restart: unless-stopped
+    environment: *app-env
+    command: ["php", "bin/console", "messenger:consume", "async", "--time-limit=3600", "--memory-limit=256M", "-vv"]
+    volumes:
+      - uploads:/var/www/app/public/uploads/products
+    depends_on:
+      init:
+        condition: service_completed_successfully
+      database:
+        condition: service_healthy
+    networks: [internal, db]
+
+  database:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: app
+      MARIADB_USER: app
+      MARIADB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD manquant}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD manquant}
+      # root n'est joignable que depuis le conteneur lui-même (sauvegardes via `exec`) ; l'application
+      # utilise l'utilisateur `app` (DATABASE_URL), jamais root.
+      MARIADB_ROOT_HOST: localhost
+    # AUCUN port publié : la base n'est joignable que depuis le réseau `internal`.
+    volumes:
+      - database_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks: [db]
+
+  # OUTIL ponctuel, jamais lancé par `up` (profil `tools`) : charge les fixtures de démo.
+  # DESTRUCTIF : vide les tables. Voir docs/devops/vps-preprod.md avant de l'utiliser.
+  fixtures:
+    profiles: ["tools"]
+    build:
+      context: .
+      dockerfile: docker/php/Dockerfile.prod
+      target: tools
+      args:
+        APP_UID: "1000"
+        APP_GID: "1000"
+    restart: "no"
+    environment:
+      <<: *app-env
+      APP_ENV: dev
+      CONFIRMER_FIXTURES: ${CONFIRMER_FIXTURES:-non}
+      # Mot de passe des comptes de démo (remplace `demo1234`, public) : OBLIGATOIRE (contrôlé ci-dessous).
+      # `${VAR:?}` est impossible ici : Compose interpole aussi les services de profil inactif, ce qui
+      # ferait échouer TOUTES les commandes quand la variable est absente.
+      DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
+    volumes:
+      - uploads:/var/www/app/public/uploads/products
+    command:
+      - sh
+      - -c
+      - |
+        if [ "$$CONFIRMER_FIXTURES" != "oui" ]; then
+          echo "Refus : ceci VIDE la base. Relancer avec CONFIRMER_FIXTURES=oui pour confirmer." >&2
+          exit 1
+        fi
+        if [ "$${#DEMO_ADMIN_PASSWORD}" -lt 12 ]; then
+          echo "Refus : DEMO_ADMIN_PASSWORD (dans .env.prod.local) est obligatoire, 12 caractères minimum." >&2
+          exit 1
+        fi
+        php bin/console doctrine:fixtures:load -n
+    depends_on:
+      database:
+        condition: service_healthy
+    networks: [db]
+
+networks:
+  edge:       # Caddy <-> nginx
+  internal:   # nginx <-> php, worker (a une sortie Internet : SMTP)
+  db:         # base de données : réseau interne Docker, SANS sortie vers Internet
+    internal: true
+
+volumes:
+  database_data:
+  uploads:
+  media_cache:
+  sessions:
+  caddy_data:
+  caddy_config:

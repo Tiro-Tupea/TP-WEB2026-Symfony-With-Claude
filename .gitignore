@@ -37,3 +37,7 @@
 /.php-cs-fixer.php
 /.php-cs-fixer.cache
 ###< friendsofphp/php-cs-fixer ###
+
+# Sauvegardes de la base et verrou de déploiement (VPS)
+/backups/
+/.deploy.lock

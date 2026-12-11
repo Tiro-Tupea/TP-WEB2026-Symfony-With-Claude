@@ -19,7 +19,7 @@ use Zenstruck\Foundry\Story;
 /**
  * Jeu de données de démo : boutique d'instruments à vent (prix TTC en centimes, TVA belge).
  *
- * Comptes : admin@example.com (ROLE_ADMIN) et client@example.com, mot de passe « demo1234 ».
+ * Comptes : admin@example.com (ROLE_ADMIN) et client@example.com, mot de passe « demo1234 » (ou DEMO_ADMIN_PASSWORD si défini).
  * Les images sont des visuels génériques versionnés dans public/uploads/products/demo/.
  */
 #[AsFixture(name: 'main')]

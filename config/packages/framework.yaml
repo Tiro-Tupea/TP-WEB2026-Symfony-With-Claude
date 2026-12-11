@@ -17,3 +17,18 @@ when@test:
         test: true
         session:
             storage_factory_id: session.storage.factory.mock_file
+
+# Préproduction / production : l'application est derrière Caddy (TLS) puis nginx.
+when@prod:
+    framework:
+        # Proxys de confiance : PHP voit l'adresse de nginx, lui-même derrière Caddy (le premier saut, qui
+        # pose X-Forwarded-*) ; tous deux sont sur le réseau Docker privé. Liste séparée par des virgules,
+        # ou `private_ranges`. Sans cela, l'IP cliente (limiteurs)
+        # et le schéma HTTPS (liens absolus, cookies Secure) seraient faux derrière le proxy.
+        trusted_proxies: '%env(TRUSTED_PROXIES)%'
+        trusted_headers: ['x-forwarded-for', 'x-forwarded-host', 'x-forwarded-proto']
+        session:
+            # Cookie de session envoyé uniquement en HTTPS.
+            cookie_secure: true
+            # Sessions sur un volume persistant (var/sessions) : paniers conservés d'un déploiement à l'autre.
+            save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'

@@ -1,3 +1,5 @@
+[![CI](https://github.com/Tiro-Tupea/TP-WEB2026-Symfony-With-Claude/actions/workflows/ci.yml/badge.svg)](https://github.com/Tiro-Tupea/TP-WEB2026-Symfony-With-Claude/actions/workflows/ci.yml)
+
 # Souffle & Anche — E-Commerce Sandbox (Symfony 7.4 LTS)
 
 Plateforme e-commerce factice, sur le thème des **instruments à vent**, réalisée dans le cadre des cours Webdev 2026. C'est un démonstrateur technique : la logique métier (panier, commande, stock, TVA, workflow) suit les règles d'un code de production, tandis que le paiement, l'expédition et l'envoi d'emails sont simulés.
