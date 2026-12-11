@@ -22,6 +22,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 /**
  * Comptes : pas de création (inscription publique), aucun mot de passe manipulé.
  */
+/**
+ * @extends AbstractCrudController<User>
+ */
 #[IsGranted('ROLE_ADMIN')]
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 final class UserCrudController extends AbstractCrudController
@@ -71,6 +74,9 @@ final class UserCrudController extends AbstractCrudController
         yield DateTimeField::new('createdAt', 'Inscrit le')->hideOnForm();
     }
 
+    /**
+     * @param User $entityInstance
+     */
     public function updateEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
         $actor = $this->getUser();
@@ -83,7 +89,7 @@ final class UserCrudController extends AbstractCrudController
         // Contrôle « dernier administrateur » et écriture dans la même transaction, lignes admin verrouillées.
         try {
             $entityManager->wrapInTransaction(function () use ($entityManager, $entityInstance): void {
-                $this->userGuard->assertAdminRemains($entityInstance, in_array('ROLE_ADMIN', $entityInstance->getRoles(), true));
+                $this->userGuard->assertAdminRemains($entityInstance, \in_array('ROLE_ADMIN', $entityInstance->getRoles(), true));
                 parent::updateEntity($entityManager, $entityInstance);
             });
         } catch (\DomainException $e) {
@@ -91,6 +97,9 @@ final class UserCrudController extends AbstractCrudController
         }
     }
 
+    /**
+     * @param User $entityInstance
+     */
     public function deleteEntity(EntityManagerInterface $entityManager, $entityInstance): void
     {
         try {

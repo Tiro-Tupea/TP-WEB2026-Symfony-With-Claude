@@ -18,9 +18,11 @@ final readonly class RegistrationData
         public string $email = '',
         #[Assert\NotBlank(message: 'Le prénom est obligatoire.')]
         #[Assert\Length(max: 100)]
+        #[Assert\Regex(InputRules::NAME_PATTERN, message: InputRules::NAME_MESSAGE)]
         public string $firstName = '',
         #[Assert\NotBlank(message: 'Le nom est obligatoire.')]
         #[Assert\Length(max: 100)]
+        #[Assert\Regex(InputRules::NAME_PATTERN, message: InputRules::NAME_MESSAGE)]
         public string $lastName = '',
         #[Assert\NotBlank(message: 'Le mot de passe est obligatoire.')]
         #[Assert\Length(min: 12, max: 4096, minMessage: 'Le mot de passe doit contenir au moins {{ limit }} caractères.')]

@@ -32,6 +32,9 @@ use Symfony\Component\Workflow\WorkflowInterface;
  * Commandes : consultation et transitions de workflow (liste blanche ship, cancel, refund) uniquement.
  * Aucune création, édition ni suppression ; le statut n'est jamais éditable.
  */
+/**
+ * @extends AbstractCrudController<Order>
+ */
 #[IsGranted('ROLE_ADMIN')]
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 final class OrderCrudController extends AbstractCrudController
@@ -130,7 +133,7 @@ final class OrderCrudController extends AbstractCrudController
         // Après une exception, l'EntityManager est fermé : on ne touche plus à Doctrine (flash + redirection seulement).
         try {
             $order = $this->transitioner->apply(Uuid::fromString($entityId), $transition);
-            $this->addFlash('success', sprintf('Commande %s : transition « %s » appliquée (statut : %s).', $order->getReference(), $transition, $order->getStatus()->label()));
+            $this->addFlash('success', \sprintf('Commande %s : transition « %s » appliquée (statut : %s).', $order->getReference(), $transition, $order->getStatus()->label()));
         } catch (AdminOrderTransitionException $e) {
             $this->addFlash('danger', $e->getMessage());
         }

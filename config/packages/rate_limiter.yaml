@@ -16,3 +16,18 @@ framework:
             policy: 'sliding_window'
             limit: 3
             interval: '1 hour'
+
+        # Connexion (service App\Security\LoginRateLimiter, option `login_throttling.limiter`) :
+        # 25 essais/min par IP, 5/min par identifiant + IP, 20/heure par identifiant (toutes IP).
+        login_ip:
+            policy: 'fixed_window'
+            limit: 25
+            interval: '1 minute'
+        login_account_ip:
+            policy: 'fixed_window'
+            limit: 5
+            interval: '1 minute'
+        login_account:
+            policy: 'fixed_window'
+            limit: 20
+            interval: '1 hour'

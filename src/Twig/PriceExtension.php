@@ -17,7 +17,7 @@ final class PriceExtension
         $negative = $cents < 0;
         $abs = abs($cents);
         $euros = (string) intdiv($abs, 100);
-        $rest = str_pad((string) ($abs % 100), 2, '0', STR_PAD_LEFT);
+        $rest = str_pad((string) ($abs % 100), 2, '0', \STR_PAD_LEFT);
 
         // Séparateur de milliers : espace insécable fine, convention fr_BE.
         // On groupe les chiffres (ASCII) avant d'insérer le séparateur multi-octets :

@@ -22,7 +22,7 @@ Vérifications faites dans `vendor/` :
 
 - `App\Controller\Admin\DashboardController` (`#[AdminDashboard(routePath: '/admin', routeName: 'admin')]`) et **chaque** contrôleur CRUD portent `#[IsGranted('ROLE_ADMIN')]` **et** `#[IsGranted('IS_AUTHENTICATED_FULLY')]` (défense en profondeur, en plus de l'`access_control` `^/admin` existant, inchangé).
 - Test d'architecture : toute classe de `App\Controller\Admin` porte ces attributs, et toute route dont le contrôleur est dans `App\Controller\Admin` a un chemin commençant par `/admin`.
-- Actions destructrices ou d'état en **POST + CSRF** uniquement : suppression native (jeton EasyAdmin), transitions de commande (jeton de session `admin-order-transition`, gabarit d'action dédié), ajustement de stock (formulaire Symfony, jeton `submit` du projet).
+- Actions destructrices ou d'état en **POST + CSRF** uniquement : suppression native (jeton EasyAdmin), transitions de commande (jeton de session `admin-order-transition`, gabarit d'action dédié), ajustement de stock et formulaires CRUD (jetons de session `admin-stock` et `admin-entity`, voir « Correctifs d'audit », B2).
 - Suppression par lot (`batchDelete`) désactivée sur tous les CRUD.
 - Lien « Back-office » dans l'en-tête du site, affiché si `is_granted('ROLE_ADMIN')`.
 
@@ -61,7 +61,7 @@ Vérifications faites dans `vendor/` :
 
 - Pas de création depuis l'admin (`new` désactivée : les comptes naissent par l'inscription), aucun champ mot de passe, aucun hash affiché.
 - Éditables : prénom, nom, rôle administrateur (choix unique `ROLE_ADMIN`, `ROLE_USER` restant implicite). Email et date de création en lecture seule (l'email est l'identifiant de connexion et la clé d'accès invité).
-- Un admin ne peut **ni retirer son propre `ROLE_ADMIN` ni supprimer son compte** : champ rôle désactivé sur son propre compte (un champ désactivé n'est pas soumis) et garde serveur `App\Service\Admin\AdminUserGuard` dans `updateEntity()` et `delete()` (le dernier administrateur est ainsi toujours protégé, à la concurrence près de deux admins se rétrogradant mutuellement, acceptée).
+- Un admin ne peut **ni retirer son propre `ROLE_ADMIN` ni supprimer son compte** : champ rôle désactivé sur son propre compte (un champ désactivé n'est pas soumis) et garde serveur `App\Service\Admin\AdminUserGuard` dans `updateEntity()` et `delete()` (le dernier administrateur est protégé sous verrou, voir « Correctifs d'audit », B1).
 - Un utilisateur rétrogradé est déconnecté à sa requête suivante (rôles comparés au rafraîchissement du jeton).
 
 ### 7. Tableau de bord
@@ -71,6 +71,14 @@ Compteurs et listes via `App\Service\Admin\DashboardStats` (contrôleur maigre) 
 ### 8. Schéma
 
 **Aucune migration** : pas de `#[Version]`, aucune colonne ajoutée.
+
+### Correctifs d'audit (étape 11)
+
+- **B1** : dernier administrateur protégé sous verrou. `AdminUserGuard::assertAdminRemains()` lit les administrateurs par `SELECT id FROM user WHERE JSON_CONTAINS(roles, '"ROLE_ADMIN"') FOR UPDATE`. Il est appelé dans la **même transaction** que la mise à jour ou la suppression du compte (`UserCrudController`), ce qui sérialise deux rétrogradations concurrentes. Cela remplace le comptage `LIKE` sans verrou prévu au départ.
+- **B2** : jetons CSRF **de session** (hors `stateless_token_ids`) pour l'admin : `admin-entity` pour les formulaires CRUD (`DashboardController::FORM_CSRF_TOKEN_ID`, via `Crud::setFormOptions()`), `admin-stock` pour l'ajustement de stock, en plus de `admin-order-transition`.
+- **B3** : images produit limitées à **4000 × 4000 px** (`Assert\Image` `maxWidth`/`maxHeight`), en plus de 2 Mo et JPEG/PNG/WebP.
+- **B4** : bornes métier sur `Product` : `MAX_PRICE_IN_CENTS = 10_000_000` (100 000,00 €) et `MAX_STOCK = 100_000`, vérifiées par la validation et par `increaseStock()` / `StockAdjuster`.
+- **B5** : email d'expédition après le commit (voir § 10).
 
 ## Alternatives écartées
 
@@ -101,7 +109,7 @@ Compteurs et listes via `App\Service\Admin\DashboardStats` (contrôleur maigre) 
 - Nouvel abonné `App\EventSubscriber\OrderShippedSubscriber`, `#[AsEventListener(event: 'workflow.order_process.completed.ship')]`, sur le modèle de `OrderPaidSubscriber` : `TemplatedEmail` (expéditeur `%app.mailer.from%`, « Souffle & Anche »), sujet « Votre commande {référence} a été expédiée », gabarits `emails/order_shipped.html.twig` et `.txt.twig` (référence, lignes du snapshot, adresse de livraison).
 - Lien de suivi signé (`OrderTrackingUrlGenerator`) pour une commande invitée (`isGuest()`), comme l'email de paiement ; lien vers `/compte` ou la page commande sinon.
 - Transport `sync` en dev/test (décision étape 10), email visible dans Mailpit. L'abonné ne touche ni au stock ni au statut.
-- Conséquence : l'envoi a lieu dans la transaction de `AdminOrderTransitioner` ; un échec SMTP annule la transition (même compromis que le paiement ; en préproduction, le transport `async` + outbox reste la cible).
+- Envoi **après le commit** (correctif d'audit B5) : l'abonné (`ResetInterface`) se contente de mémoriser la commande sur `completed.ship`. `AdminOrderTransitioner::apply()` appelle `discardPending()`, exécute la transaction (et rappelle `discardPending()` si elle échoue), puis `sendPending()` après le commit. Un échec SMTP (`TransportExceptionInterface`) est journalisé et signalé par un flash `warning`, **sans annuler l'expédition**. Aucun email ne part si la transaction échoue, ni depuis les fixtures (`OrderFactory::expediee()` n'appelle pas `sendPending()`). En préproduction, le transport `async` + outbox reste la cible.
 - Tests : `ship` envoie exactement un email au `customerEmail` (`assertEmailCount(1)`, sujet, référence) ; lien signé présent pour un invité, absent pour un client connecté ; `cancel` et `refund` n'envoient pas d'email d'expédition.
 
 ### 11. Locale française

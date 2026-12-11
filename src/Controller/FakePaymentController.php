@@ -73,13 +73,13 @@ final class FakePaymentController extends AbstractController
 
         switch ($issue) {
             case PaymentResult::Success:
-                $this->addFlash('success', sprintf('Paiement accepté : la commande %s est payée. Un email de confirmation vous a été envoyé.', $order->getReference()));
+                $this->addFlash('success', \sprintf('Paiement accepté : la commande %s est payée. Un email de confirmation vous a été envoyé.', $order->getReference()));
                 break;
             case PaymentResult::Failure:
                 $this->addFlash('error', 'Paiement refusé : fonds insuffisants. Vous pouvez réessayer.');
                 break;
             case PaymentResult::Abandoned:
-                $this->addFlash('warning', sprintf('Paiement abandonné : la commande %s a été annulée.', $order->getReference()));
+                $this->addFlash('warning', \sprintf('Paiement abandonné : la commande %s a été annulée.', $order->getReference()));
                 break;
         }
 
@@ -89,8 +89,8 @@ final class FakePaymentController extends AbstractController
     private function notPayable(Order $order): Response
     {
         $this->addFlash('warning', OrderStatus::PendingPayment === $order->getStatus()
-            ? sprintf('Vous ne pouvez pas payer la commande %s.', $order->getReference())
-            : sprintf('La commande %s n\'est pas en attente de paiement (statut : %s).', $order->getReference(), $order->getStatus()->label()));
+            ? \sprintf('Vous ne pouvez pas payer la commande %s.', $order->getReference())
+            : \sprintf('La commande %s n\'est pas en attente de paiement (statut : %s).', $order->getReference(), $order->getStatus()->label()));
 
         return $this->redirectToRoute('app_order_show', ['id' => $order->getId()->toRfc4122()], Response::HTTP_SEE_OTHER);
     }

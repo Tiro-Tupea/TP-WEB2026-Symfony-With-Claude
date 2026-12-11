@@ -7,8 +7,8 @@ namespace App\Repository;
 use App\Dto\ProductPage;
 use App\Entity\Category;
 use App\Entity\Product;
-use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Persistence\ManagerRegistry;
@@ -57,7 +57,7 @@ class ProductRepository extends ServiceEntityRepository
         // Jointures ManyToOne uniquement : pas besoin de fetchJoinCollection.
         $paginator = new Paginator($qb, false);
 
-        return new ProductPage(iterator_to_array($paginator, false), $page, $perPage, count($paginator));
+        return new ProductPage(iterator_to_array($paginator, false), $page, $perPage, \count($paginator));
     }
 
     /**

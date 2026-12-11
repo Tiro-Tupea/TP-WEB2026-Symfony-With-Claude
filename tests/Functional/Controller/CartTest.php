@@ -6,6 +6,7 @@ namespace App\Tests\Functional\Controller;
 
 use App\Entity\Product;
 use App\Factory\ProductFactory;
+use App\Tests\Support\TrouveEntites;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -15,9 +16,11 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class CartTest extends WebTestCase
 {
-    use ResetDatabase;
     use Factories;
+
     use InteractsWithLiveComponents;
+    use ResetDatabase;
+    use TrouveEntites;
 
     private function ajouter(KernelBrowser $client, Product $produit, int $quantite = 1): string
     {
@@ -27,14 +30,14 @@ final class CartTest extends WebTestCase
         }
         $bouton->call('add');
 
-        return $bouton->response()->getContent();
+        return (string) $bouton->response()->getContent();
     }
 
     /** Le noyau est réamorcé entre deux requêtes du client : on repasse par l'EntityManager courant. */
     private function desactiver(Product $produit): void
     {
         $em = self::getContainer()->get(EntityManagerInterface::class);
-        $em->find(Product::class, $produit->getId())->setIsActive(false);
+        $this->trouver(Product::class, $produit->getId())->setIsActive(false);
         $em->flush();
     }
 
@@ -56,7 +59,7 @@ final class CartTest extends WebTestCase
         foreach (['/', '/catalogue', '/panier'] as $url) {
             $client->request('GET', $url);
             $this->assertResponseIsSuccessful();
-            $this->assertCount(0, $client->getResponse()->headers->getCookies(), sprintf('« %s » ne doit poser aucun cookie à un visiteur sans panier.', $url));
+            $this->assertCount(0, $client->getResponse()->headers->getCookies(), \sprintf('« %s » ne doit poser aucun cookie à un visiteur sans panier.', $url));
         }
     }
 
@@ -106,7 +109,7 @@ final class CartTest extends WebTestCase
         $bouton->render();
         $this->desactiver($produit);
 
-        $html = $bouton->call('add')->response()->getContent();
+        $html = (string) $bouton->call('add')->response()->getContent();
 
         $this->assertStringContainsString('pas disponible', $html);
         $client->request('GET', '/panier');
@@ -132,17 +135,17 @@ final class CartTest extends WebTestCase
         $this->ajouter($client, $produit);
 
         $panier = $this->createLiveComponent('CartLiveComponent', [], $client);
-        $html = $panier->call('increment', ['productId' => $id])->response()->getContent();
+        $html = (string) $panier->call('increment', ['productId' => $id])->response()->getContent();
         $this->assertStringContainsString("50,00\u{00A0}€", $html, '2 x 25,00 EUR.');
 
-        $html = $panier->call('increment', ['productId' => $id])->response()->getContent();
+        $html = (string) $panier->call('increment', ['productId' => $id])->response()->getContent();
         $this->assertStringContainsString("75,00\u{00A0}€", $html);
 
-        $html = $panier->call('decrement', ['productId' => $id])->response()->getContent();
+        $html = (string) $panier->call('decrement', ['productId' => $id])->response()->getContent();
         $this->assertStringContainsString("50,00\u{00A0}€", $html);
         $this->assertComponentEmitEvent($panier, 'cart:updated');
 
-        $html = $panier->call('remove', ['productId' => $id])->response()->getContent();
+        $html = (string) $panier->call('remove', ['productId' => $id])->response()->getContent();
         $this->assertStringContainsString('Votre panier est vide.', $html);
     }
 
@@ -152,7 +155,7 @@ final class CartTest extends WebTestCase
         $produit = ProductFactory::createOne(['stock' => 10]);
         $this->ajouter($client, $produit);
 
-        $html = $this->createLiveComponent('CartLiveComponent', [], $client)
+        $html = (string) $this->createLiveComponent('CartLiveComponent', [], $client)
             ->call('decrement', ['productId' => $produit->getId()->toRfc4122()])
             ->response()->getContent();
 
@@ -165,7 +168,7 @@ final class CartTest extends WebTestCase
         $produit = ProductFactory::createOne(['stock' => 2]);
         $this->ajouter($client, $produit, 2);
 
-        $html = $this->createLiveComponent('CartLiveComponent', [], $client)
+        $html = (string) $this->createLiveComponent('CartLiveComponent', [], $client)
             ->call('increment', ['productId' => $produit->getId()->toRfc4122()])
             ->response()->getContent();
 
@@ -177,7 +180,7 @@ final class CartTest extends WebTestCase
         $client = static::createClient();
         $this->ajouter($client, ProductFactory::createOne(['stock' => 5]));
 
-        $html = $this->createLiveComponent('CartLiveComponent', [], $client)
+        $html = (string) $this->createLiveComponent('CartLiveComponent', [], $client)
             ->call('increment', ['productId' => 'pas-un-uuid'])
             ->response()->getContent();
 
@@ -189,7 +192,7 @@ final class CartTest extends WebTestCase
         $client = static::createClient();
         $this->ajouter($client, ProductFactory::createOne(['stock' => 5]));
 
-        $html = $this->createLiveComponent('CartLiveComponent', [], $client)->call('clear')->response()->getContent();
+        $html = (string) $this->createLiveComponent('CartLiveComponent', [], $client)->call('clear')->response()->getContent();
 
         $this->assertStringContainsString('Votre panier est vide.', $html);
     }
@@ -219,7 +222,7 @@ final class CartTest extends WebTestCase
         $badge = $this->createLiveComponent('CartBadgeComponent', [], $client);
         $badge->emit('cart:updated');
 
-        $this->assertStringContainsString('3 article(s) dans le panier', $badge->response()->getContent());
+        $this->assertStringContainsString('3 article(s) dans le panier', (string) $badge->response()->getContent());
     }
 
     public function testLeBadgeDuHeaderReflèteLePanierSurToutesLesPages(): void

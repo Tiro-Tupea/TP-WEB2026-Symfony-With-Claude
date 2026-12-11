@@ -14,6 +14,7 @@ use App\Payment\PaymentProcessor;
 use App\Payment\PaymentResult;
 use App\Service\Admin\AdminOrderTransitioner;
 use App\Service\Admin\AdminOrderTransitionException;
+use App\Tests\Support\TrouveEntites;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
@@ -23,8 +24,10 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class AdminOrderTransitionerTest extends KernelTestCase
 {
-    use ResetDatabase;
     use Factories;
+
+    use ResetDatabase;
+    use TrouveEntites;
 
     private function transitionneur(): AdminOrderTransitioner
     {
@@ -40,14 +43,14 @@ final class AdminOrderTransitionerTest extends KernelTestCase
     {
         $this->em()->clear();
 
-        return $this->em()->find(Order::class, $commande->getId())->getStatus();
+        return $this->trouver(Order::class, $commande->getId())->getStatus();
     }
 
     private function stock(Product $produit): int
     {
         $this->em()->clear();
 
-        return $this->em()->find(Product::class, $produit->getId())->getStock();
+        return $this->trouver(Product::class, $produit->getId())->getStock();
     }
 
     public function testExpedierUneCommandePayeeLaPasseEnExpediee(): void
@@ -101,7 +104,7 @@ final class AdminOrderTransitionerTest extends KernelTestCase
 
         try {
             $this->transitionneur()->apply($commande->getId(), $transition);
-            $this->fail(sprintf('La transition « %s » aurait dû être refusée.', $transition));
+            $this->fail(\sprintf('La transition « %s » aurait dû être refusée.', $transition));
         } catch (AdminOrderTransitionException $e) {
             $this->assertStringContainsString('n\'est pas autorisée', $e->getMessage());
         }

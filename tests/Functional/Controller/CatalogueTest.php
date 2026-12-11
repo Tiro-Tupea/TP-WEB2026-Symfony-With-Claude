@@ -12,8 +12,8 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class CatalogueTest extends WebTestCase
 {
-    use ResetDatabase;
     use Factories;
+    use ResetDatabase;
 
     public function testAccueilRepondEn200(): void
     {

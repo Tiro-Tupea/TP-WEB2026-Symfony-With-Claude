@@ -49,7 +49,7 @@ final class DeletionPolicy
         return (int) $this->em->createQueryBuilder()
             ->select('COUNT(e.id)')
             ->from($class, 'e')
-            ->where(sprintf('e.%s = :target', $association))
+            ->where(\sprintf('e.%s = :target', $association))
             ->setParameter('target', $target->getId(), UuidType::NAME)
             ->getQuery()
             ->getSingleScalarResult();

@@ -8,6 +8,7 @@ use App\Entity\Product;
 use App\Factory\ProductFactory;
 use App\Service\Admin\StockAdjuster;
 use App\Service\Admin\StockAdjustmentException;
+use App\Tests\Support\TrouveEntites;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Uid\Uuid;
@@ -16,8 +17,10 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class StockAdjusterTest extends KernelTestCase
 {
-    use ResetDatabase;
     use Factories;
+
+    use ResetDatabase;
+    use TrouveEntites;
 
     private function ajusteur(): StockAdjuster
     {
@@ -29,7 +32,7 @@ final class StockAdjusterTest extends KernelTestCase
         $em = self::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
 
-        return $em->find(Product::class, $produit->getId())->getStock();
+        return $this->trouver(Product::class, $produit->getId())->getStock();
     }
 
     public function testEntreeDeMarchandiseAugmenteLeStock(): void

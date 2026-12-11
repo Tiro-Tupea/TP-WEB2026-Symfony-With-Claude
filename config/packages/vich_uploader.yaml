@@ -5,8 +5,9 @@ vich_uploader:
         products:
             uri_prefix: /uploads/products
             upload_destination: '%kernel.project_dir%/public/uploads/products'
-            # Nom de fichier unique pour éviter les collisions
-            namer: Vich\UploaderBundle\Naming\SmartUniqueNamer
+            # Nom aléatoire : le nom d'origine fourni par le client n'est jamais conservé ;
+            # l'extension est déduite du type MIME (keep_extension: false, comportement par défaut)
+            namer: Vich\UploaderBundle\Naming\UniqidNamer
             inject_on_load: false
             # Jamais de suppression physique : le fichier est référencé par les snapshots OrderItem
             # et les images de démo (demo/) sont partagées entre produits.

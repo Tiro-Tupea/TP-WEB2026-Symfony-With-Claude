@@ -6,15 +6,16 @@ namespace App\Tests\Functional\Admin;
 
 use App\Entity\Product;
 use App\Enum\VatRate;
-use App\Factory\BrandFactory;
 use App\Factory\CategoryFactory;
 use App\Factory\OrderFactory;
 use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
 use App\Tests\Support\CsrfAssistant;
+use App\Tests\Support\TrouveEntites;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\DomCrawler\Field\FileFormField;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -23,9 +24,11 @@ use Zenstruck\Foundry\Test\ResetDatabase;
  */
 final class ProduitAdminTest extends WebTestCase
 {
-    use ResetDatabase;
-    use Factories;
     use CsrfAssistant;
+
+    use Factories;
+    use ResetDatabase;
+    use TrouveEntites;
 
     /** Préfixe des fichiers créés par ces tests (nettoyés dans tearDown). */
     private const PREFIXE = 'testadmin-';
@@ -46,7 +49,7 @@ final class ProduitAdminTest extends WebTestCase
 
     private function dossierImages(): string
     {
-        return dirname(__DIR__, 3).'/public/uploads/products';
+        return \dirname(__DIR__, 3).'/public/uploads/products';
     }
 
     private function em(): EntityManagerInterface
@@ -68,6 +71,13 @@ final class ProduitAdminTest extends WebTestCase
     }
 
     private function relire(Product $produit): Product
+    {
+        $this->em()->clear();
+
+        return $this->trouver(Product::class, $produit->getId());
+    }
+
+    private function relireOuNull(Product $produit): ?Product
     {
         $this->em()->clear();
 
@@ -133,15 +143,21 @@ final class ProduitAdminTest extends WebTestCase
         $formulaire['Product[category]'] = $categorie->getId()->toRfc4122();
         $formulaire['Product[priceInCents]'] = '1500,00';
         $formulaire['Product[stock]'] = '2';
-        $formulaire['Product[imageFile][file]']->upload($this->pngTemporaire('photo.png'));
+        $champFichier = $formulaire['Product[imageFile][file]'];
+        $this->assertInstanceOf(FileFormField::class, $champFichier);
+        $champFichier->upload($this->pngTemporaire('photo.png'));
         $client->submit($formulaire);
 
         $this->assertResponseRedirects();
         $produit = $this->em()->getRepository(Product::class)->findOneBy(['name' => 'Saxophone alto']);
         $this->assertNotNull($produit);
         $this->assertNotNull($produit->getImageFilename(), 'Le nom du fichier doit être enregistré.');
-        $this->assertStringStartsWith(self::PREFIXE.'photo', $produit->getImageFilename());
+        // Audit étape 12 (B4) : nom aléatoire, le nom d'origine n'est pas conservé ; extension déduite du type MIME.
+        $this->assertStringNotContainsString('photo', $produit->getImageFilename());
+        $this->assertMatchesRegularExpression('/^[0-9a-f]+\.png$/', $produit->getImageFilename());
         $this->assertFileExists($this->dossierImages().'/'.$produit->getImageFilename(), 'Le fichier doit être présent sur le disque.');
+        // Le nom étant aléatoire, le nettoyage par préfixe de tearDown() ne le couvre pas : on le supprime ici.
+        @unlink($this->dossierImages().'/'.$produit->getImageFilename());
         $this->assertSame(150000, $produit->getPriceInCents());
     }
 
@@ -172,7 +188,7 @@ final class ProduitAdminTest extends WebTestCase
 
         // Pendant que le formulaire est ouvert : une vente décrémente le stock.
         $this->em()->clear();
-        $this->em()->find(Product::class, $produit->getId())->decreaseStock(2);
+        $this->trouver(Product::class, $produit->getId())->decreaseStock(2);
         $this->em()->flush();
 
         $formulaire['Product[priceInCents]'] = '49,90';
@@ -277,7 +293,9 @@ final class ProduitAdminTest extends WebTestCase
 
         $crawler = $client->request('GET', '/admin/product/'.$produit->getId()->toRfc4122().'/edit');
         $formulaire = $crawler->filter('form#edit-Product-form')->form();
-        $formulaire['Product[imageFile][file]']->upload($this->pngTemporaire('nouvelle.png'));
+        $champFichier = $formulaire['Product[imageFile][file]'];
+        $this->assertInstanceOf(FileFormField::class, $champFichier);
+        $champFichier->upload($this->pngTemporaire('nouvelle.png'));
         $client->submit($formulaire);
 
         $this->assertResponseRedirects();
@@ -285,6 +303,8 @@ final class ProduitAdminTest extends WebTestCase
         $this->assertNotSame($ancien, $relu->getImageFilename(), 'L\'image doit avoir été remplacée.');
         $this->assertFileExists($this->dossierImages().'/'.$relu->getImageFilename());
         $this->assertFileExists($this->dossierImages().'/'.$ancien, 'L\'ancien fichier (référencé par le snapshot de commande) doit subsister.');
+        // Nom aléatoire (B4) : hors du nettoyage par préfixe de tearDown(), on supprime le nouveau fichier ici.
+        @unlink($this->dossierImages().'/'.$relu->getImageFilename());
     }
 
     public function testSupprimerUnProduitNonCommandeAImageDemoLaisseLeFichier(): void
@@ -324,7 +344,7 @@ final class ProduitAdminTest extends WebTestCase
         $this->assertResponseRedirects();
         $client->followRedirect();
         $this->assertAnySelectorTextContains('[class*="danger"]', 'figure dans des commandes');
-        $this->assertNotNull($this->relire($produit), 'Le produit commandé doit toujours exister.');
+        $this->assertNotNull($this->relireOuNull($produit), 'Le produit commandé doit toujours exister.');
     }
 
     public function testSupprimerUnProduitNonReferenceLeSupprime(): void
@@ -355,6 +375,6 @@ final class ProduitAdminTest extends WebTestCase
         ]);
 
         $this->assertResponseStatusCodeSame(403, 'L\'action de suppression par lot est désactivée.');
-        $this->assertNotNull($this->relire($produit));
+        $this->assertNotNull($this->relireOuNull($produit));
     }
 }

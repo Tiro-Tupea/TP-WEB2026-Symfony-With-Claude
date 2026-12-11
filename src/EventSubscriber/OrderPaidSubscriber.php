@@ -6,11 +6,11 @@ namespace App\EventSubscriber;
 
 use App\Entity\Order;
 use App\Service\Checkout\OrderTrackingUrlGenerator;
+use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
-use Symfony\Bridge\Twig\Mime\TemplatedEmail;
 use Symfony\Component\Workflow\Event\CompletedEvent;
 
 /**
@@ -48,7 +48,7 @@ final class OrderPaidSubscriber
         return (new TemplatedEmail())
             ->from(new Address($this->from, 'Souffle & Anche'))
             ->to(new Address($order->getCustomerEmail(), trim($order->getCustomerFirstName().' '.$order->getCustomerLastName())))
-            ->subject(sprintf('Confirmation de votre commande %s', $order->getReference()))
+            ->subject(\sprintf('Confirmation de votre commande %s', $order->getReference()))
             ->htmlTemplate('emails/order_confirmation.html.twig')
             ->textTemplate('emails/order_confirmation.txt.twig')
             ->context([

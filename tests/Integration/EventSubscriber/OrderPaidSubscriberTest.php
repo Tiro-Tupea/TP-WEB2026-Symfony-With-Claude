@@ -14,13 +14,15 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class OrderPaidSubscriberTest extends KernelTestCase
 {
-    use ResetDatabase;
     use Factories;
+    use ResetDatabase;
 
     private function email(): Email
     {
         $messages = self::getMailerMessages();
         $this->assertCount(1, $messages, 'Un seul email doit être envoyé.');
+
+        $this->assertInstanceOf(Email::class, $messages[0]);
 
         return $messages[0];
     }

@@ -4,7 +4,7 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 
 ## Point de reprise
 
-- **2026-12-11** — Branche `features/13-backoff`. Étapes 0 à 10 committées. Étape 11 faite (non committée) : back-office EasyAdmin 5 (`/admin`, ADR 0004), email d'expédition, locale `fr`, correctifs d'audit B1-B5 (0 critique/haute/moyenne) ; 447 tests verts, 0 skip. Identifiants de démo : `admin@example.com` / `client@example.com`, mot de passe `demo1234`. Poste macOS : CLI Docker dans `~/.docker/bin` (absente du `PATH` des sessions Claude Code : préfixer les commandes) ; utiliser `docker compose exec -T php ... </dev/null` (sans `-T`, certaines commandes bloquent). Prochaine étape : étape 12 (qualité, sécurité, documentation).
+- **2026-12-11** — Branche `features/14-Doc`. Étapes 0 à 11 committées. Étape 12 faite (non committée) : tests du modèle (548 tests verts, 0 skip), PHPStan niveau 8 + PHP-CS-Fixer (`composer phpstan`, `composer cs`), audit complet et correctifs côté dev, docs (`overview.md`, `docker-setup.md`, README). Identifiants de démo : `admin@example.com` / `client@example.com`, mot de passe `demo1234`. phpMyAdmin : connexion manuelle `app`/`app` (ou `root`/`root`). Poste macOS : CLI Docker dans `~/.docker/bin` (absente du `PATH` des sessions Claude Code : préfixer les commandes) ; utiliser `docker compose exec -T php ... </dev/null` (sans `-T`, certaines commandes bloquent). Prochaine étape : étape 13 (CI GitHub Actions et préproduction, avec H2/M3 de l'audit).
 
 ## À faire
 
@@ -18,9 +18,10 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - [x] Panier (étape 8) et commande + workflow `order_process` (étape 9)
 - [x] Paiement factice (étape 10)
 - [x] Back-office EasyAdmin (étape 11)
+- [x] Qualité, sécurité et documentation (étape 12)
 - [ ] Commandes `refunded` dans `AppStory` (débloqué : pas de remise en stock au remboursement)
-- [ ] Écrire les tests du modèle (Vat, Order, OrderItem, Address, intégration Doctrine) — agent `testeur` (cas listés dans l'ADR 0002)
-- [ ] Rédiger `docs/devops/docker-setup.md` (y documenter le script d'init `docker/mariadb/init/` et le `GRANT` manuel sur un volume existant) et `docs/architecture/overview.md` — agent `redacteur-docs`
+- [x] Écrire les tests du modèle (Vat, Order, OrderItem, Address, intégration Doctrine) — agent `testeur` (cas listés dans l'ADR 0002)
+- [x] Rédiger `docs/devops/docker-setup.md` et `docs/architecture/overview.md` (étape 12)
 - [ ] Mettre en place la CI GitHub Actions (préproduction)
 
 ## Décisions
@@ -52,6 +53,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - ADR 0004 : suppression refusée (flash) d'un produit référencé par un `OrderItem` (désactiver à la place), d'une catégorie/marque utilisée, de son propre compte ; `User` sans création ni mot de passe dans l'admin, email en lecture seule, rôle admin non modifiable sur soi-même ; remboursement **sans remise en stock automatique** (**choix utilisateur**) (2026-12-11).
 - ADR 0004, choix utilisateur (2026-12-11) : pas de paiement manuel par l'admin (`pay` hors liste blanche) ; email d'expédition par `OrderShippedSubscriber` sur `workflow.order_process.completed.ship` (`TemplatedEmail`, lien de suivi signé pour un invité, transport `sync` en dev/test) ; `framework.default_locale: fr` dès l'étape 11, messages de connexion via `error.messageKey|trans(error.messageData, 'security')` (plus de correspondances en dur dans `login.html.twig`).
 - Étape 11, correctifs d'audit (2026-12-11) : dernier admin protégé sous verrou (`AdminUserGuard`, `JSON_CONTAINS … FOR UPDATE`, contrôle et écriture dans la même transaction) ; formulaires EasyAdmin en CSRF de session `admin-entity` (`DashboardController::configureCrud()`), stock `admin-stock` ; images ≤ 4000×4000 ; `Product::MAX_PRICE_IN_CENTS` 10 000 000 et `MAX_STOCK` 100 000 ; email d'expédition envoyé **après** le commit (`OrderShippedSubscriber::sendPending()` appelé par `AdminOrderTransitioner`), échec SMTP journalisé + flash, l'expédition reste faite ; les fixtures `expediee()` n'envoient pas d'email.
+- Étape 12 (2026-12-11) : outillage **PHPStan niveau 8 sans baseline** (extensions Symfony, Doctrine via `tests/object-manager.php`, PHPUnit ; ignores ciblés et commentés) et **PHP-CS-Fixer** (`@Symfony`, `@Symfony:risky`, `migrations/` exclues, cache `var/`) — **choix utilisateur** ; lancés par `verificateur`.
+- Étape 12, correctifs d'audit (2026-12-11, **choix utilisateur** « tout le côté dev ») : ports phpMyAdmin/Mailpit/MariaDB en `127.0.0.1`, **8000 ouvert au LAN** (tests mobiles), phpMyAdmin sans auto-login ; en-têtes nginx `X-Frame-Options: DENY`, `CSP frame-ancestors 'none'`, `nosniff`, `Referrer-Policy` (au niveau `server`, aucun `add_header` dans les `location`) ; `server_tokens off`, `expose_php = Off` ; règles de saisie `App\Dto\InputRules` (noms et adresses, anti-hameçonnage des emails) ; `OrderVoter` : branche admin exige `IS_AUTHENTICATED_FULLY` ; Liip `data_root` = `public/uploads/products` (chemins `imagine_filter` sans préfixe) ; Vich `UniqidNamer` + `detectCorrupted` ; `App\Security\LoginRateLimiter` (IP 25/min, identifiant+IP 5/min, identifiant 20/h).
 
 ## Points ouverts
 
@@ -68,8 +71,8 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Nom de branche `featurs/08-front` (coquille, numérotation) : à renommer éventuellement par l'humain.
 - Oracle temporel à la connexion (compte existant ≈ 470 ms vs inexistant ≈ 90 ms) : hachage factice à ajouter si l'énumération à l'inscription est un jour supprimée (vérification d'email).
 - Vérification d'email à l'inscription (ex. `symfonycasts/verify-email-bundle`) : non faite.
-- Préproduction : configurer `trusted_proxies` / `trusted_headers`, sinon les limiteurs par IP bloquent tout le monde derrière un proxy.
-- Fixtures : empêcher `doctrine:fixtures:load` hors dev/test (admin de démo au mot de passe public `demo1234`).
+- Préproduction (étape 13, audit M3) : configurer `trusted_proxies` / `trusted_headers` (sinon limiteurs par IP bloqués derrière un proxy, cookies de session/remember-me sans `Secure`, vérification d'origine CSRF http/https) ; forcer `cookie_secure: true` et `remember_me.secure: true`.
+- Fixtures : bundles chargés en dev/test seulement ; risque « admin `demo1234` » écarté si la préproduction installe avec `composer install --no-dev`.
 - Fichiers images orphelins dans `public/uploads/products/` (Vich ne supprime plus rien) : commande de nettoyage à prévoir (épargner `demo/` et les fichiers référencés par `Product` ou `OrderItem`) (audit I2 étape 11).
 - Back-office : aucun journal d'audit des actions admin (expédition, remboursement, rôles, suppressions) (audit I4 étape 11).
 - `refund` ne passe pas par `PaymentGatewayInterface` : à brancher avant la transition lors du passage à Stripe (audit I3 étape 11).
@@ -77,3 +80,14 @@ Mémoire partagée et versionnée : décisions, préférences, points ouverts. �
 - Pages `/admin/_ea_ui_kit` d'EasyAdmin : protégées, à désactiver en production (`easyadmin.ui_kit.enabled`).
 - Verrou « dernier admin » non prouvé par un test réellement concurrent ; une course à la suppression répond 403 au lieu d'un flash.
 - Remplacement d'image dans la même seconde que la création non détecté (`updatedAt` à la seconde) : sans effet en usage réel.
+- Préproduction (étape 13, audit H2) : `APP_ENV=prod` / `APP_DEBUG=0` en vraies variables, `composer install --no-dev`, `composer dump-env prod`, `APP_SECRET` par `secrets:set`, nginx bloquant `/_profiler`, `/_wdt`, `/_error` ; HSTS ; contrôle en CI.
+- CSP complète (au-delà de `frame-ancestors`) compatible AssetMapper / importmap / Symfony UX / EasyAdmin : à étudier.
+- Test sur mobile : `trusted_hosts` refuse l'accès par l'IP du Mac (400) ; ajouter l'IP à `TRUSTED_HOSTS` dans `.env.local` si besoin.
+- Barre de debug / profiler avec `X-Frame-Options: DENY` : non vérifiés dans un navigateur.
+- Comptes créés avant la règle de saisie des noms (`InputRules`) : noms éventuellement non conformes recopiés dans les commandes et emails.
+- Adresse « Av.Louise » (point collé) refusée par la règle anti-domaine : effet de bord accepté.
+- Limiteur de connexion par compte (20/h) : un tiers connaissant l'email peut bloquer la connexion de la victime 1 h (captcha / alerte à envisager).
+- Emails des invités non vérifiés : vérification d'email avant envoi de contenu à envisager (audit M2 étape 12).
+- Lien de suivi signé non révocable (7 jours, même commande annulée) : inclure statut/`updatedAt` dans la signature à envisager (audit B6).
+- Couverture de tests non mesurée (ni Xdebug ni PCOV dans l'image PHP).
+- Stripe (à venir) : signature du webhook, idempotence par id d'événement, contrôle montant/devise avant `apply('pay')`.

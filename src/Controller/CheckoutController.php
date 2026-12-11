@@ -87,7 +87,7 @@ final class CheckoutController extends AbstractController
             }
 
             $this->guestAccess->grant($order);
-            $this->addFlash('success', sprintf('Commande %s enregistrée.', $order->getReference()));
+            $this->addFlash('success', \sprintf('Commande %s enregistrée.', $order->getReference()));
 
             return $this->redirect($this->paymentGateway->startPayment($order), Response::HTTP_SEE_OTHER);
         }

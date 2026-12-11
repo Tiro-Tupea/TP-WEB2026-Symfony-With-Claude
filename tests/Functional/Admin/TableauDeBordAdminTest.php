@@ -13,8 +13,8 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class TableauDeBordAdminTest extends WebTestCase
 {
-    use ResetDatabase;
     use Factories;
+    use ResetDatabase;
 
     public function testLesCompteursAfficheLesCommandesPayeesEtEnAttente(): void
     {

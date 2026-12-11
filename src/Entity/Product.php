@@ -87,6 +87,8 @@ class Product
         mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
         maxWidth: 4000,
         maxHeight: 4000,
+        detectCorrupted: true,
+        corruptedMessage: 'Le fichier image est corrompu ou illisible.',
         maxWidthMessage: 'L\'image est trop large ({{ width }} px) : maximum {{ max_width }} px.',
         maxHeightMessage: 'L\'image est trop haute ({{ height }} px) : maximum {{ max_height }} px.',
     )]
@@ -203,7 +205,7 @@ class Product
             throw new \InvalidArgumentException('La quantité à retirer doit être strictement positive.');
         }
         if ($quantity > $this->stock) {
-            throw new \DomainException(sprintf('Stock insuffisant pour « %s » : %d demandé(s), %d disponible(s).', $this->name, $quantity, $this->stock));
+            throw new \DomainException(\sprintf('Stock insuffisant pour « %s » : %d demandé(s), %d disponible(s).', $this->name, $quantity, $this->stock));
         }
 
         $this->stock -= $quantity;
@@ -221,7 +223,7 @@ class Product
         }
 
         if ($this->stock + $quantity > self::MAX_STOCK) {
-            throw new \DomainException(sprintf('Le stock ne peut pas dépasser %d unités.', self::MAX_STOCK));
+            throw new \DomainException(\sprintf('Le stock ne peut pas dépasser %d unités.', self::MAX_STOCK));
         }
 
         $this->stock += $quantity;

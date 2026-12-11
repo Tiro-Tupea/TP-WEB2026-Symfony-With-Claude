@@ -8,12 +8,11 @@ use App\Entity\Order;
 use App\Entity\OrderItem;
 use App\Entity\Product;
 use App\Enum\OrderStatus;
-use Doctrine\DBAL\LockMode;
 use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Query;
 use Symfony\Component\DependencyInjection\Attribute\Target;
-use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Workflow\WorkflowInterface;
 
 /**
@@ -56,7 +55,7 @@ final class PaymentProcessor
                 }
                 $locked = $products[$product->getId()->toRfc4122()] ?? $product;
                 if ($item->getQuantity() > $locked->getStock()) {
-                    throw new PaymentException(sprintf('Stock insuffisant pour « %s » : le paiement n\'a pas été effectué.', $item->getProductName()));
+                    throw new PaymentException(\sprintf('Stock insuffisant pour « %s » : le paiement n\'a pas été effectué.', $item->getProductName()));
                 }
             }
 
@@ -76,7 +75,7 @@ final class PaymentProcessor
     private function assertPayable(Order $order): void
     {
         if (OrderStatus::PendingPayment !== $order->getStatus()) {
-            throw new PaymentException(sprintf('La commande %s n\'est pas en attente de paiement (statut : %s).', $order->getReference(), $order->getStatus()->label()));
+            throw new PaymentException(\sprintf('La commande %s n\'est pas en attente de paiement (statut : %s).', $order->getReference(), $order->getStatus()->label()));
         }
     }
 

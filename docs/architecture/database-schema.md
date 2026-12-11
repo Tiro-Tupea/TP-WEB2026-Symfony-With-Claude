@@ -1,7 +1,7 @@
 # Schéma de la base de données
 
 Boutique belge d'instruments à vent (sandbox e-commerce Symfony 7.4 LTS, MariaDB 11.4, Doctrine ORM 3).
-Décisions structurantes : [ADR 0001 — Modèle de données](decisions/0001-modele-de-donnees.md), [ADR 0002 — Marque, TVA, livraison et commande en invité](decisions/0002-marque-tva-livraison-invite.md).
+Décisions structurantes : [ADR 0001 — Modèle de données](decisions/0001-modele-de-donnees.md), [ADR 0002 — Marque, TVA, livraison et commande en invité](decisions/0002-marque-tva-livraison-invite.md), [ADR 0003 — Panier, checkout et workflow](decisions/0003-panier-checkout-workflow.md), [ADR 0004 — Back-office](decisions/0004-back-office.md).
 
 ## Vue d'ensemble
 
@@ -21,6 +21,8 @@ Six entités et un objet de valeur dans `src/Entity/`, deux énumérations dans 
 | `Pricing\Vat` | — | Extraction entière de la TVA d'un montant TTC (règle d'arrondi unique). |
 
 `order` étant un mot réservé SQL, la table de `Order` s'appelle `customer_order`.
+
+**Migration** : une seule migration, `Version20261210125720` (schéma initial), qui crée aussi la table technique `messenger_messages` (transport Doctrine de Messenger, hors entités). `doctrine:schema:validate` confirme que le mapping et la base sont synchronisés.
 
 ## Conventions communes
 
@@ -59,7 +61,7 @@ Six entités et un objet de valeur dans `src/Entity/`, deux énumérations dans 
 | `createdAt` | `DateTimeImmutable` | `created_at` `datetime_immutable` | non | — | — |
 | `updatedAt` | `DateTimeImmutable` | `updated_at` `datetime_immutable` | non | — | — |
 
-Le slug est saisi explicitement (EasyAdmin `SlugField` à l'étape 11, Foundry à l'étape 5) : pas de génération automatique côté entité.
+Le slug est saisi explicitement (EasyAdmin `SlugField` dans les CRUD, Foundry pour les fixtures) : pas de génération automatique côté entité.
 
 ### `brand`
 
@@ -129,8 +131,8 @@ Colonnes de l'embeddable `Address` (`#[ORM\Embedded(class: Address::class, colum
 | `countryCode` | `string` | `shipping_country_code` `string(2)` fixe (`CHAR(2)`) | non | ISO 3166-1 alpha-2, majuscules, défaut `BE` (seul pays autorisé au checkout) |
 | `phone` | `?string` | `shipping_phone` `string(30)` | oui | pour le transporteur |
 
-Index : `idx_order_customer_created` (`customer_id`, `created_at`) pour « Mes commandes », `idx_order_status` (`status`) pour le back-office, `idx_order_customer_email` (`customer_email`) pour retrouver une commande d'invité.
-Référence lisible : `CMD-AAAAMMJJ-XXXXXX` (6 caractères `[A-Z0-9]` aléatoires), fournie au constructeur ; un service `OrderReferenceGenerator` la produira à l'étape 9.
+Index : `idx_order_customer_created` (`customer_id`, `created_at`) pour « Mes commandes », `idx_order_status` (`status`) pour le back-office, `idx_order_customer_email` (`customer_email`) pour retrouver une commande d'invité. Doctrine ajoute aussi `IDX_3B1CE6A39395C3F3` sur `customer_id`, redondant avec le précédent : conservé tel quel.
+Référence lisible : `CMD-AAAAMMJJ-XXXXXX` (6 caractères `[A-Z0-9]` aléatoires), fournie au constructeur ; produite par `App\Service\Checkout\OrderReferenceGenerator` (étape 9).
 
 ### `order_item`
 
@@ -273,9 +275,9 @@ Toute l'arithmétique est **entière** ; aucun `float`, aucun `round()` sur flot
 
 1. **Centimes** : `19,99 €` est stocké `1999`. La conversion pour l'affichage se fait en Twig (filtre de formatage), jamais en base.
 2. **Snapshot `OrderItem`** : une ligne copie nom, marque, image, prix unitaire TTC et taux de TVA du produit au moment de l'achat, et stocke sa TVA ; modifier ou supprimer le produit, la marque ou le taux ensuite ne change pas la commande (`product_id` passe à `NULL` en cas de suppression du produit).
-3. **Modifications uniquement en état `cart`** : `Order::addItem()` et `Order::applyShipping()` lèvent une `\LogicException` si le statut n'est pas `cart` ; `addItem()` refuse aussi un produit déjà présent et une quantité `<= 0`. Les totaux sont recalculés à chaque appel.
+3. **Modifications uniquement en état `cart`** : `Order::addItem()` et `Order::applyShipping()` lèvent une `\LogicException` si le statut n'est pas `cart` ; `addItem()` refuse aussi un produit déjà présent. La quantité strictement positive est exigée par la contrainte `Positive` de `OrderItem::$quantity` (validation Symfony du groupe `checkout`), et non par le constructeur. Les totaux sont recalculés à chaque appel.
 4. **Commande créée au checkout** : le panier vit en session (`CartService`) ; l'`Order` est construite avec le contact et l'adresse de livraison déjà validés (DTO de checkout, étape 9), puis reçoit ses lignes et son port, avant la première transition du workflow.
 5. **Coordonnées toujours copiées** : `customerEmail`, `customerFirstName`, `customerLastName` sont renseignés pour **toute** commande (recopiés depuis `User` si client connecté). Emails et documents utilisent ces champs, jamais `getCustomer()`. `isGuest()` = `customer === null`.
-6. **Statut piloté par le workflow** : aucune méthode `setStatus()`. Le statut est lu par `getStatus()` ; il est écrit uniquement par le marking store `method` du workflow `order_process` via `setMarking()` (méthode `@internal`). Voir l'ADR 0001.
-7. **Stock** : entier `>= 0`. `Product::decreaseStock(int $quantity)` lève une exception si le stock est insuffisant ; appelée par le subscriber de `workflow.order_process.completed.pay` (étape 10).
+6. **Statut piloté par le workflow** : aucune méthode `setStatus()`. Le statut est lu par `getStatus()` ; il est écrit uniquement par le marking store `method` du workflow `order_process` via `setMarking()` (méthode `@internal`). Voir les ADR 0001 et 0003.
+7. **Stock** : entier `>= 0`. `Product::decreaseStock(int $quantity)` lève une exception si le stock est insuffisant ; appelée par le subscriber de `workflow.order_process.completed.pay` (étape 10). `Product::increaseStock(int $quantity)` existe mais aucun abonné ne l'appelle : pas de remise en stock automatique au remboursement (ADR 0004, § 2).
 8. **Intégrité des archives** : on ne supprime ni une catégorie ni une marque utilisées par des produits (`RESTRICT`). Supprimer un compte client détache ses commandes (`SET NULL`) sans les effacer. Un produit retiré de la vente passe `isActive = false` de préférence à la suppression.

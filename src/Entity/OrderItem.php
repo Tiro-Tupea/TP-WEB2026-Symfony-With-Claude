@@ -60,7 +60,7 @@ class OrderItem
     private int $quantity;
 
     /**
-     * @internal Utiliser Order::addItem().
+     * @internal utiliser Order::addItem()
      */
     public function __construct(Order $order, Product $product, int $quantity)
     {

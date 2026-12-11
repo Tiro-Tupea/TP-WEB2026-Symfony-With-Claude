@@ -7,6 +7,7 @@ namespace App\Tests\Functional\Admin;
 use App\Entity\Product;
 use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
+use App\Tests\Support\TrouveEntites;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Zenstruck\Foundry\Test\Factories;
@@ -17,8 +18,10 @@ use Zenstruck\Foundry\Test\ResetDatabase;
  */
 final class CorrectifsAuditEtape11Test extends WebTestCase
 {
-    use ResetDatabase;
     use Factories;
+
+    use ResetDatabase;
+    use TrouveEntites;
 
     public function testLeFormulaireDEditionPorteUnJetonDeSessionEtRefuseUnJetonInvalide(): void
     {
@@ -41,7 +44,7 @@ final class CorrectifsAuditEtape11Test extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $this->assertSame('Ancien nom', $em->find(Product::class, $produit->getId())->getName(), 'Un jeton invalide ne doit rien modifier.');
+        $this->assertSame('Ancien nom', $this->trouver(Product::class, $produit->getId())->getName(), 'Un jeton invalide ne doit rien modifier.');
     }
 
     public function testLeFormulaireDeStockPorteUnJetonDeSession(): void
@@ -65,6 +68,6 @@ final class CorrectifsAuditEtape11Test extends WebTestCase
 
         $em = static::getContainer()->get(EntityManagerInterface::class);
         $em->clear();
-        $this->assertSame(5, $em->find(Product::class, $produit->getId())->getStock());
+        $this->assertSame(5, $this->trouver(Product::class, $produit->getId())->getStock());
     }
 }

@@ -33,6 +33,9 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Uid\Uuid;
 use Vich\UploaderBundle\Form\Type\VichImageType;
 
+/**
+ * @extends AbstractCrudController<Product>
+ */
 #[IsGranted('ROLE_ADMIN')]
 #[IsGranted('IS_AUTHENTICATED_FULLY')]
 final class ProductCrudController extends AbstractCrudController
@@ -113,9 +116,12 @@ final class ProductCrudController extends AbstractCrudController
 
         if ($form->isSubmitted() && $form->isValid()) {
             // Après un échec, l'EntityManager est fermé : on ne touche plus à Doctrine, seulement flash + redirection.
+            /** @var \App\Dto\Admin\StockAdjustmentData $data */
+            $data = $form->getData();
+            \assert(null !== $data->delta);
             try {
-                $updated = $this->stockAdjuster->adjust($product->getId(), $form->getData()->delta);
-                $this->addFlash('success', sprintf('Stock de « %s » mis à jour : %d.', $updated->getName(), $updated->getStock()));
+                $updated = $this->stockAdjuster->adjust($product->getId(), $data->delta);
+                $this->addFlash('success', \sprintf('Stock de « %s » mis à jour : %d.', $updated->getName(), $updated->getStock()));
             } catch (StockAdjustmentException $e) {
                 $this->addFlash('danger', $e->getMessage());
             }

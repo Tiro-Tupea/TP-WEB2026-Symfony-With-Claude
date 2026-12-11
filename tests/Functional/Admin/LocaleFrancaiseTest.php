@@ -17,9 +17,9 @@ use Zenstruck\Foundry\Test\ResetDatabase;
  */
 final class LocaleFrancaiseTest extends WebTestCase
 {
-    use ResetDatabase;
-    use Factories;
     use CsrfAssistant;
+    use Factories;
+    use ResetDatabase;
 
     protected function setUp(): void
     {

@@ -60,7 +60,7 @@ final class OrderProcessTest extends KernelTestCase
         foreach (self::CHEMINS[$place] as $transition) {
             $this->workflow()->apply($commande, $transition);
         }
-        $this->assertSame(OrderStatus::from($place), $commande->getStatus(), sprintf('La préparation du test doit amener la commande à « %s ».', $place));
+        $this->assertSame(OrderStatus::from($place), $commande->getStatus(), \sprintf('La préparation du test doit amener la commande à « %s ».', $place));
 
         return $commande;
     }
@@ -88,8 +88,8 @@ final class OrderProcessTest extends KernelTestCase
     {
         foreach (self::AUTORISEES as $place => $autorisees) {
             foreach (self::TRANSITIONS as $transition) {
-                $ok = in_array($transition, $autorisees, true);
-                yield sprintf('%s depuis %s : %s', $transition, $place, $ok ? 'autorisée' : 'refusée') => [$place, $transition, $ok];
+                $ok = \in_array($transition, $autorisees, true);
+                yield \sprintf('%s depuis %s : %s', $transition, $place, $ok ? 'autorisée' : 'refusée') => [$place, $transition, $ok];
             }
         }
     }
@@ -99,7 +99,7 @@ final class OrderProcessTest extends KernelTestCase
     {
         $commande = $this->commandeA($place);
 
-        $this->assertSame($autorisee, $this->workflow()->can($commande, $transition), sprintf('« %s » depuis « %s » doit être %s.', $transition, $place, $autorisee ? 'autorisée' : 'refusée'));
+        $this->assertSame($autorisee, $this->workflow()->can($commande, $transition), \sprintf('« %s » depuis « %s » doit être %s.', $transition, $place, $autorisee ? 'autorisée' : 'refusée'));
     }
 
     #[DataProvider('matriceDesTransitions')]

@@ -14,9 +14,9 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class AuthentificationTest extends WebTestCase
 {
-    use ResetDatabase;
-    use Factories;
     use CsrfAssistant;
+    use Factories;
+    use ResetDatabase;
 
     /** Les limiteurs (connexion, inscription) partagent un cache persistant : on le vide pour isoler chaque test. */
     protected function setUp(): void
@@ -29,6 +29,9 @@ final class AuthentificationTest extends WebTestCase
 
     private const MDP_VALIDE = 'Vent-Anche-2026-xq!';
 
+    /**
+     * @param array<string, mixed> $surcharge
+     */
     private function inscrire(KernelBrowser $client, array $surcharge = [], ?string $jeton = null): void
     {
         $jeton ??= $this->jetonCsrfValide($client);
@@ -380,7 +383,7 @@ final class AuthentificationTest extends WebTestCase
         $client->request('GET', '/compte');
 
         $this->assertResponseRedirects('/connexion');
-        $this->assertStringEndsWith('/connexion', $client->getResponse()->headers->get('Location'));
+        $this->assertStringEndsWith('/connexion', (string) $client->getResponse()->headers->get('Location'));
     }
 
     public function testAdminRefuseSiAuthentifieUniquementParCookieRememberMe(): void

@@ -6,9 +6,7 @@ namespace App\Tests\Integration\Admin;
 
 use App\Entity\Order;
 use App\Entity\Product;
-use App\Entity\User;
 use App\Enum\OrderStatus;
-use App\EventSubscriber\OrderShippedSubscriber;
 use App\Factory\OrderFactory;
 use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
@@ -17,6 +15,7 @@ use App\Service\Admin\AdminUserGuard;
 use App\Service\Admin\DeletionPolicy;
 use App\Service\Admin\StockAdjuster;
 use App\Service\Admin\StockAdjustmentException;
+use App\Tests\Support\TrouveEntites;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Mailer\Envelope;
@@ -32,8 +31,10 @@ use Zenstruck\Foundry\Test\ResetDatabase;
  */
 final class CorrectifsAuditEtape11Test extends KernelTestCase
 {
-    use ResetDatabase;
     use Factories;
+
+    use ResetDatabase;
+    use TrouveEntites;
 
     private function em(): EntityManagerInterface
     {
@@ -49,7 +50,7 @@ final class CorrectifsAuditEtape11Test extends KernelTestCase
         $garde = self::getContainer()->get(AdminUserGuard::class);
 
         $this->expectException(\DomainException::class);
-        $this->em()->wrapInTransaction(fn () => $garde->assertAdminRemains($admin, false));
+        $this->em()->wrapInTransaction(static fn () => $garde->assertAdminRemains($admin, false));
     }
 
     public function testRetrograderUnAdministrateurEstPermisQuandUnAutreRestePresent(): void
@@ -58,7 +59,7 @@ final class CorrectifsAuditEtape11Test extends KernelTestCase
         UserFactory::new()->admin()->create();
         $garde = self::getContainer()->get(AdminUserGuard::class);
 
-        $this->em()->wrapInTransaction(fn () => $garde->assertAdminRemains($a, false));
+        $this->em()->wrapInTransaction(static fn () => $garde->assertAdminRemains($a, false));
         $this->addToAssertionCount(1);
     }
 
@@ -73,7 +74,7 @@ final class CorrectifsAuditEtape11Test extends KernelTestCase
         $this->em()->flush();
         // … et A, désormais seul admin, ne peut pas être rétrogradé par un tiers.
         $this->expectException(\DomainException::class);
-        $this->em()->wrapInTransaction(fn () => $garde->assertAdminRemains($a, false));
+        $this->em()->wrapInTransaction(static fn () => $garde->assertAdminRemains($a, false));
     }
 
     public function testSupprimerLeDernierAdministrateurEstRefuseParLaPolitique(): void
@@ -106,8 +107,8 @@ final class CorrectifsAuditEtape11Test extends KernelTestCase
         $violations = self::getContainer()->get(ValidatorInterface::class)->validateProperty($produit, 'imageFile');
         @unlink($chemin);
 
-        $this->assertGreaterThan(0, count($violations));
-        $this->assertStringContainsString('trop large', (string) $violations[0]->getMessage());
+        $this->assertGreaterThan(0, \count($violations));
+        $this->assertStringContainsString('trop large', (string) $violations->get(0)->getMessage());
     }
 
     public function testPrixEtStockAuDessusDuPlafondSontRefuses(): void
@@ -147,7 +148,7 @@ final class CorrectifsAuditEtape11Test extends KernelTestCase
 
         self::ensureKernelShutdown();
         self::bootKernel();
-        $this->assertSame(Product::MAX_STOCK - 5, $this->em()->find(Product::class, $produit->getId())->getStock());
+        $this->assertSame(Product::MAX_STOCK - 5, $this->trouver(Product::class, $produit->getId())->getStock());
     }
 
     // ------------------------------------------------------------------ B5
@@ -179,13 +180,13 @@ final class CorrectifsAuditEtape11Test extends KernelTestCase
 
         $this->assertSame(1, $mailerEnPanne->tentatives, 'L\'envoi de l\'email d\'expédition a été tenté une fois.');
         $this->em()->clear();
-        $this->assertSame(OrderStatus::Shipped, $this->em()->find(Order::class, $id)->getStatus());
+        $this->assertSame(OrderStatus::Shipped, $this->trouver(Order::class, $id)->getStatus());
     }
 
     public function testUnSeulEmailDExpeditionEstEnvoyeApresLeCommit(): void
     {
         $commande = OrderFactory::new()->avecLignes([[ProductFactory::createOne(['stock' => 10]), 1]])->payee()->create();
-        $avant = count($this->emailsExpedition());
+        $avant = \count($this->emailsExpedition());
 
         self::getContainer()->get(AdminOrderTransitioner::class)->apply($commande->getId(), 'ship');
 
@@ -204,7 +205,7 @@ final class CorrectifsAuditEtape11Test extends KernelTestCase
     {
         return array_values(array_filter(
             $this->getMailerMessages(),
-            static fn ($m): bool => str_contains((string) $m->getSubject(), 'a été expédiée'),
+            static fn ($m): bool => $m instanceof \Symfony\Component\Mime\Email && str_contains((string) $m->getSubject(), 'a été expédiée'),
         ));
     }
 }

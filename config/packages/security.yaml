@@ -28,8 +28,8 @@ security:
                 target: app_home
                 enable_csrf: true
             login_throttling:
-                max_attempts: 5
-                interval: '1 minute'
+                # Limiteur à trois niveaux (IP, identifiant + IP, identifiant) : voir config/packages/rate_limiter.yaml
+                limiter: App\Security\LoginRateLimiter
             remember_me:
                 secret: '%kernel.secret%'
                 lifetime: 604800

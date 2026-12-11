@@ -4,11 +4,6 @@ declare(strict_types=1);
 
 namespace App\Controller\Admin;
 
-use App\Entity\Brand;
-use App\Entity\Category;
-use App\Entity\Order;
-use App\Entity\Product;
-use App\Entity\User;
 use App\Enum\OrderStatus;
 use App\Service\Admin\DashboardStats;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;

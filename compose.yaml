@@ -32,7 +32,7 @@ services:
       MARIADB_PASSWORD: app
       MARIADB_ROOT_PASSWORD: root
     ports:
-      - "${DB_PORT:-3306}:3306"
+      - "127.0.0.1:${DB_PORT:-3306}:3306"
     volumes:
       - database_data:/var/lib/mysql
       # Scripts d'init (base de test), exécutés uniquement sur un volume neuf
@@ -48,10 +48,9 @@ services:
     image: phpmyadmin:5
     environment:
       PMA_HOST: database
-      PMA_USER: root
-      PMA_PASSWORD: root
+      # Pas d'auto-login : connexion par formulaire (app / app, ou root / root)
     ports:
-      - "${PMA_PORT:-8080}:80"
+      - "127.0.0.1:${PMA_PORT:-8080}:80"
     depends_on:
       database:
         condition: service_healthy
@@ -59,7 +58,7 @@ services:
   mailer:
     image: axllent/mailpit
     ports:
-      - "${MAILPIT_PORT:-8025}:8025"   # interface web ; SMTP 1025 accessible en interne (mailer:1025)
+      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"   # interface web ; SMTP 1025 accessible en interne (mailer:1025)
 
 volumes:
   database_data:
