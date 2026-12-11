@@ -26,6 +26,12 @@ use Vich\UploaderBundle\Mapping\Attribute as Vich;
 #[Vich\Uploadable]
 class Product
 {
+    /** Plafond de prix TTC (centimes) : 100 000,00 €, bien en deçà de INT UNSIGNED et des débordements de totaux. */
+    public const MAX_PRICE_IN_CENTS = 10_000_000;
+
+    /** Plafond de stock (unités). */
+    public const MAX_STOCK = 100_000;
+
     #[ORM\Id]
     #[ORM\Column(type: UuidType::NAME)]
     private Uuid $id;
@@ -53,6 +59,7 @@ class Product
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true])]
     #[Assert\NotNull]
     #[Assert\Positive]
+    #[Assert\LessThanOrEqual(self::MAX_PRICE_IN_CENTS, message: 'Le prix ne peut pas dépasser 100 000,00 €.')]
     private int $priceInCents = 0;
 
     /** Taux de TVA applicable (points de base) ; le prix TTC l'inclut. */
@@ -63,6 +70,7 @@ class Product
     #[ORM\Column(type: Types::INTEGER, options: ['unsigned' => true, 'default' => 0])]
     #[Assert\NotNull]
     #[Assert\PositiveOrZero]
+    #[Assert\LessThanOrEqual(self::MAX_STOCK, message: 'Le stock ne peut pas dépasser {{ compared_value }} unités.')]
     private int $stock = 0;
 
     #[ORM\Column(type: Types::BOOLEAN, options: ['default' => true])]
@@ -74,7 +82,14 @@ class Product
 
     /** Fichier téléversé (non mappé en base, géré par Vich). */
     #[Vich\UploadableField(mapping: 'products', fileNameProperty: 'imageFilename')]
-    #[Assert\Image(maxSize: '2M', mimeTypes: ['image/jpeg', 'image/png', 'image/webp'])]
+    #[Assert\Image(
+        maxSize: '2M',
+        mimeTypes: ['image/jpeg', 'image/png', 'image/webp'],
+        maxWidth: 4000,
+        maxHeight: 4000,
+        maxWidthMessage: 'L\'image est trop large ({{ width }} px) : maximum {{ max_width }} px.',
+        maxHeightMessage: 'L\'image est trop haute ({{ height }} px) : maximum {{ max_height }} px.',
+    )]
     private ?File $imageFile = null;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
@@ -203,6 +218,10 @@ class Product
     {
         if ($quantity <= 0) {
             throw new \InvalidArgumentException('La quantité à ajouter doit être strictement positive.');
+        }
+
+        if ($this->stock + $quantity > self::MAX_STOCK) {
+            throw new \DomainException(sprintf('Le stock ne peut pas dépasser %d unités.', self::MAX_STOCK));
         }
 
         $this->stock += $quantity;

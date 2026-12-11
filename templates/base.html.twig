@@ -26,6 +26,7 @@
                 <nav class="user-nav" aria-label="Compte">
                     <a class="cart-link" href="{{ path('app_cart') }}">Panier <twig:CartBadgeComponent /></a>
                     {% if is_granted('IS_AUTHENTICATED') %}
+                        {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('admin') }}">Back-office</a>{% endif %}
                         <a href="{{ path('app_account') }}">Mon compte</a>
                         <form method="post" action="{{ path('app_logout') }}" class="logout-form">
                             <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">

@@ -1,0 +1,13 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% form_theme form '@EasyAdmin/crud/form_theme.html.twig' %}
+
+{% block content_title %}Ajuster le stock : {{ product.name }}{% endblock %}
+
+{% block main %}
+    <p>Stock actuel : <strong>{{ product.stock }}</strong></p>
+    {{ form_start(form) }}
+        {{ form_widget(form) }}
+    {{ form_end(form) }}
+    <p><a href="{{ ea_url().setController('App\\Controller\\Admin\\ProductCrudController').setAction('detail').setEntityId(product.id) }}">Retour au produit</a></p>
+{% endblock %}

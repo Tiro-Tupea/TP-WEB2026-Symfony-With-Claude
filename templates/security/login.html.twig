@@ -7,15 +7,7 @@
         <h1>Connexion</h1>
 
         {% if error %}
-            {% set minutes = error.messageData.minutes|default(1) %}
-            {% if error.messageKey == 'Invalid credentials.' %}
-                {% set message = 'Identifiants invalides.' %}
-            {% elseif error.messageKey starts with 'Too many failed login attempts' %}
-                {% set message = 'Trop de tentatives de connexion échouées, réessayez dans ' ~ minutes ~ (minutes > 1 ? ' minutes.' : ' minute.') %}
-            {% else %}
-                {% set message = 'Connexion impossible.' %}
-            {% endif %}
-            <p class="flash flash-error" role="alert">{{ message }}</p>
+            <p class="flash flash-error" role="alert">{{ error.messageKey|trans(error.messageData, 'security') }}</p>
         {% endif %}
 
         <form method="post" class="form-stack">

@@ -42,20 +42,6 @@ final class AuthentificationTest extends WebTestCase
         $client->request('POST', '/inscription', ['registration_form' => $champs]);
     }
 
-    /**
-     * Le routage précède le pare-feu : sans route `/admin`, l'access_control n'est jamais évalué (404).
-     * Les tests s'activent d'eux-mêmes dès que le tableau de bord EasyAdmin existe.
-     */
-    private function ignorerSiRouteAdminAbsente(): void
-    {
-        foreach (static::getContainer()->get('router')->getRouteCollection() as $route) {
-            if (str_starts_with($route->getPath(), '/admin')) {
-                return;
-            }
-        }
-        $this->markTestSkipped('Aucune route /admin pour l\'instant (404 avant l\'access_control) : test activé avec le back-office.');
-    }
-
     private function connecter(KernelBrowser $client, string $email, string $mdp, ?string $jeton = null): void
     {
         $client->request('POST', '/connexion', [
@@ -262,7 +248,6 @@ final class AuthentificationTest extends WebTestCase
     public function testAdminAnonymeEstRedirigeVersConnexion(): void
     {
         $client = static::createClient();
-        $this->ignorerSiRouteAdminAbsente();
         $client->request('GET', '/admin');
 
         $this->assertResponseRedirects('/connexion', null, 'L\'access_control s\'applique avant le routage.');
@@ -271,7 +256,6 @@ final class AuthentificationTest extends WebTestCase
     public function testAdminInterditAuRoleUser(): void
     {
         $client = static::createClient();
-        $this->ignorerSiRouteAdminAbsente();
         $client->loginUser(UserFactory::createOne());
 
         $client->request('GET', '/admin');
@@ -401,7 +385,6 @@ final class AuthentificationTest extends WebTestCase
 
     public function testAdminRefuseSiAuthentifieUniquementParCookieRememberMe(): void
     {
-        $this->ignorerSiRouteAdminAbsente();
         $client = static::createClient();
         $admin = UserFactory::new()->admin()->create(['email' => 'admin@example.com']);
 

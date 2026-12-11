@@ -1,0 +1,20 @@
+<table class="table table-sm">
+    <thead>
+        <tr><th>Produit</th><th>Marque</th><th class="text-end">Prix unitaire TTC</th><th class="text-end">TVA</th><th class="text-end">Qté</th><th class="text-end">Total TTC</th></tr>
+    </thead>
+    <tbody>
+        {% for item in field.value %}
+            <tr>
+                <td>
+                    {% if item.productImage %}<img src="{{ asset('uploads/products/' ~ item.productImage) }}" alt="" height="32"> {% endif %}
+                    {{ item.productName }}
+                </td>
+                <td>{{ item.productBrand ?? '' }}</td>
+                <td class="text-end">{{ item.unitPriceInCents|price }}</td>
+                <td class="text-end">{{ item.vatRateBasisPoints / 100 }} %</td>
+                <td class="text-end">{{ item.quantity }}</td>
+                <td class="text-end">{{ item.lineTotalInCents|price }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
