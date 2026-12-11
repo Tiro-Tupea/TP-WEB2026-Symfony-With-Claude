@@ -5,7 +5,7 @@ name: ecommerce-sandbox
 
 services:
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:1.28-alpine
     ports:
       - "8000:80"
     volumes:

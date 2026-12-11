@@ -15,6 +15,16 @@ parameters:
     app.admin.low_stock_threshold: 3
     # Expéditeur des emails transactionnels.
     app.mailer.from: 'boutique@souffle-anche.example'
+    # Passerelle de paiement factice (sandbox) : active par défaut (dev, test, préproduction).
+    # APP_FAKE_PAYMENT_ENABLED=false la désactive (pages /paiement/* en 404), p. ex. avant une vraie production.
+    env(APP_FAKE_PAYMENT_ENABLED): 'true'
+    app.fake_payment_enabled: '%env(bool:APP_FAKE_PAYMENT_ENABLED)%'
+
+# Hors dev/test, l'activation de la passerelle factice doit être EXPLICITE : sans variable
+# APP_FAKE_PAYMENT_ENABLED, elle reste désactivée (la préproduction sandbox la met à `true`).
+when@prod:
+    parameters:
+        env(APP_FAKE_PAYMENT_ENABLED): 'false'
 
 services:
     # default configuration for services in *this* file

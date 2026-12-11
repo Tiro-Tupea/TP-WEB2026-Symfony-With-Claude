@@ -1,0 +1,43 @@
+# Contexte de build de l'image de production : exclure tout ce qui est inutile ou sensible.
+.git
+.github
+.claude
+.idea
+.phpunit.cache
+.php-cs-fixer.cache
+
+# Secrets et configuration locale
+.env.local
+.env.local.php
+.env.*.local
+.env.prod.local.dist
+.env.dev
+.env.test
+
+# Générés ou installés dans l'image
+var/
+vendor/
+public/bundles/
+public/assets/
+public/media/
+assets/vendor/
+
+# Tests, documentation, outillage
+tests/
+documentation-dev/
+docs/
+*.md
+phpunit.dist.xml
+phpstan.dist.neon
+.php-cs-fixer.dist.php
+
+# Docker (le build lit docker/ explicitement via COPY)
+compose.yaml
+compose.prod.yaml
+Dockerfile*
+
+# Uploads : seules les images de démo sont versionnées et embarquées
+public/uploads/products/*
+!public/uploads/products/demo/
+backups/
+.deploy.lock

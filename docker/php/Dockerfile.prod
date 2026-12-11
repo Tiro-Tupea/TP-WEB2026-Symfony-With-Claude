@@ -1,0 +1,99 @@
+# syntax=docker/dockerfile:1
+# Images de production / préproduction (Symfony 7.4, AssetMapper : aucun Node.js).
+# Contexte de build : la RACINE du dépôt (voir compose.prod.yaml).
+# Cibles : `php` (PHP-FPM, console, worker Messenger) et `nginx` (fichiers statiques de public/).
+
+# ---------- Base : PHP 8.5-FPM + extensions (sans Xdebug ni outils de dev ; opcache est intégré à PHP 8.5) ----------
+FROM php:8.5-fpm AS base
+
+RUN set -eux; \
+    apt-get update; \
+    apt-get install -y --no-install-recommends \
+        libicu-dev libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libwebp-dev; \
+    docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp; \
+    docker-php-ext-install -j"$(nproc)" intl pdo_mysql gd zip; \
+    # Marquer les bibliothèques d'exécution comme « manuelles », puis supprimer les paquets -dev
+    find /usr/local -type f -executable -exec ldd '{}' ';' 2>/dev/null \
+        | awk '/=>/ { so = $(NF-1); if (index(so, "/usr/local/") == 1) { next }; gsub("^/(usr/)?", "", so); print so }' \
+        | sort -u | xargs -r dpkg-query --search 2>/dev/null | grep -v '^diversion' | cut -d: -f1 | sort -u | xargs -r apt-mark manual; \
+    apt-get purge -y --auto-remove -o APT::AutoRemove::RecursiveRemove=true \
+        libicu-dev libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libwebp-dev; \
+    rm -rf /var/lib/apt/lists/*
+
+# ---------- Build : dépendances, assets, cache (rien de tout cela ne reste hors de /var/www/app) ----------
+FROM base AS build
+
+RUN apt-get update && apt-get install -y --no-install-recommends git unzip && rm -rf /var/lib/apt/lists/*
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+ENV APP_ENV=prod \
+    APP_DEBUG=0 \
+    COMPOSER_ALLOW_SUPERUSER=1 \
+    COMPOSER_NO_INTERACTION=1
+WORKDIR /var/www/app
+
+# 1) Dépendances (couche mise en cache tant que composer.lock ne change pas)
+COPY composer.json composer.lock symfony.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
+
+# 2) Code de l'application (voir .dockerignore)
+COPY . .
+
+# 3) Autoload optimisé, variables d'environnement figées, assets, cache.
+#    APP_SECRET n'est défini que le temps de cette commande (non conservé dans l'image). Les autres
+#    variables viennent de .env / .env.prod figés par `dump-env` (valeurs par défaut, dont le DATABASE_URL
+#    de dev) : les vraies valeurs sont fournies à l'exécution par les variables d'environnement.
+RUN set -eux; \
+    composer dump-autoload --no-dev --optimize --classmap-authoritative --no-scripts; \
+    composer dump-env prod; \
+    export APP_SECRET=build-only-non-secret; \
+    php bin/console importmap:install --no-interaction; \
+    php bin/console assets:install public --no-interaction; \
+    php bin/console asset-map:compile --no-interaction; \
+    php bin/console cache:clear --no-warmup --no-interaction; \
+    php bin/console cache:warmup --no-interaction; \
+    mkdir -p public/uploads/products public/media var/sessions var/share; \
+    rm -rf /root/.composer /root/.cache
+
+# ---------- php : image d'exécution (php-fpm, console, worker) ----------
+FROM base AS php
+
+ARG APP_UID=1000
+ARG APP_GID=1000
+RUN (getent group "${APP_GID}" >/dev/null || groupadd -g "${APP_GID}" app) \
+    && useradd -m -u "${APP_UID}" -g "${APP_GID}" -s /usr/sbin/nologin app
+
+COPY docker/php/php.prod.ini /usr/local/etc/php/conf.d/zz-app.ini
+COPY docker/php/fpm-prod.conf /usr/local/etc/php-fpm.d/zz-app.conf
+
+ENV APP_ENV=prod \
+    APP_DEBUG=0
+WORKDIR /var/www/app
+# Le code appartient à root (lecture seule pour l'application) ; seuls var/ et les dossiers
+# d'écriture (uploads, miniatures) appartiennent à `app`.
+COPY --from=build /var/www/app /var/www/app
+RUN chown -R app:app var public/uploads/products public/media
+
+USER app
+EXPOSE 9000
+
+# ---------- nginx : sert public/ (assets compilés) ; PHP est délégué à php-fpm ----------
+FROM nginx:1.28-alpine AS nginx
+COPY --from=build /var/www/app/public /var/www/app/public
+COPY docker/nginx/prod.conf /etc/nginx/templates/default.conf.template
+
+# ---------- tools : OUTIL ponctuel (fixtures de démo), jamais démarré par `up` ----------
+# Reprend l'étape `build` avec les dépendances de dev (Foundry, fixtures) et tourne en APP_ENV=dev.
+# Voir le service `fixtures` de compose.prod.yaml (profil `tools`) et docs/devops/vps-preprod.md.
+FROM build AS tools
+ARG APP_UID=1000
+ARG APP_GID=1000
+RUN set -eux; \
+    composer install --prefer-dist --no-scripts; \
+    rm -f .env.local.php; \
+    (getent group "${APP_GID}" >/dev/null || groupadd -g "${APP_GID}" app); \
+    useradd -m -u "${APP_UID}" -g "${APP_GID}" -s /usr/sbin/nologin app; \
+    mkdir -p var; chown -R app:app var public/uploads/products
+ENV APP_ENV=dev \
+    APP_DEBUG=0
+USER app
