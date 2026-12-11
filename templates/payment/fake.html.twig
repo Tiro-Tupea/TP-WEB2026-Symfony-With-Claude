@@ -1,0 +1,24 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Paiement de la commande {{ order.reference }}{% endblock %}
+
+{% block body %}
+    <p class="flash flash-warning" role="note"><strong>Mode démonstration</strong> — paiement simulé, aucun débit réel.</p>
+    <h1>Paiement de la commande {{ order.reference }}</h1>
+    <p>En attente de paiement : passerelle bancaire (simulation).</p>
+    <p class="flash flash-warning">Ceci imite une passerelle bancaire : aucun vrai paiement n'est effectué.</p>
+
+    <dl class="cart-totals">
+        <dt>Référence</dt><dd>{{ order.reference }}</dd>
+        <dt class="cart-total-label">Montant à payer (TTC)</dt><dd class="cart-total-value">{{ order.totalInCents|price }}</dd>
+    </dl>
+
+    {% for resultat, libelle in {succes: 'Simuler Succès', echec: 'Simuler Échec / Fonds insuffisants', abandon: 'Simuler Abandon'} %}
+        <form method="post" action="{{ path('app_payment_fake_result', {id: order.id.toRfc4122, resultat: resultat}) }}" class="inline-form">
+            <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('payment') }}">
+            <button type="submit" class="button">{{ libelle }}</button>
+        </form>
+    {% endfor %}
+
+    <p><a href="{{ path('app_order_show', {id: order.id.toRfc4122}) }}">Retour à la commande</a></p>
+{% endblock %}

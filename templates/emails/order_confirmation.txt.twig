@@ -1,0 +1,24 @@
+Merci pour votre commande, {{ order.customerFirstName }} !
+
+Votre paiement pour la commande {{ order.reference }} a bien été reçu.
+
+{% for item in order.items -%}
+- {{ item.productName }} : {{ item.quantity }} x {{ item.unitPriceInCents|price }} = {{ item.lineTotalInCents|price }}
+{% endfor %}
+Sous-total TTC : {{ order.subtotalInCents|price }}
+Livraison : {{ order.shippingInCents == 0 ? 'offerte' : order.shippingInCents|price }}
+dont TVA : {{ order.totalTaxInCents|price }}
+Total TTC : {{ order.totalInCents|price }}
+
+{% set address = order.shippingAddress -%}
+Livraison à :
+{{ address.recipientName }}
+{{ address.line1 }}
+{% if address.line2 %}{{ address.line2 }}
+{% endif -%}
+{{ address.postalCode }} {{ address.city }}
+Belgique
+{% if trackingUrl %}
+Suivre votre commande (lien valable 7 jours) : {{ trackingUrl }}
+{% endif %}
+Commande de démonstration. Boutique de démonstration : aucun paiement réel n'a eu lieu.

@@ -11,6 +11,8 @@ parameters:
     app.shipping.flat_fee_in_cents: 990
     app.shipping.free_threshold_in_cents: 30000
     app.shipping.vat_rate_basis_points: 2100
+    # Expéditeur des emails transactionnels.
+    app.mailer.from: 'boutique@souffle-anche.example'
 
 services:
     # default configuration for services in *this* file

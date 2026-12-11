@@ -261,6 +261,7 @@ Le prix et la TVA figés sont ceux de la base **au moment du `place()`** ; la pa
   2. ou `order.customer` est l'utilisateur connecté (comparaison des `id`) ;
   3. ou l'id de la commande figure dans la session (`App\Security\GuestOrderAccess`, clé `order_access`, liste des 10 dernières commandes passées dans cette session ; méthodes `grant(Order)`, `isGranted(Order): bool`).
 - **Accès ultérieur d'un invité : URL signée** `GET /commande/{id}/suivi`, route `app_order_track`, `#[IsSignatureValid]`, même template. Lien produit par `App\Service\Checkout\OrderTrackingUrlGenerator::generate(Order): string` (`UriSigner::sign($urlAbsolue, new \DateInterval('P30D'))`), affiché sur la page de confirmation et destiné à l'email de l'étape 10. Réponse avec `Referrer-Policy: no-referrer`.
+  Révisé étape 10 : 7 jours (audit) — `new \DateInterval('P7D')`.
 - `/compte` : liste des commandes du client (`OrderRepository::findForCustomer(User $customer, int $limit = 20): list<Order>`, tri `createdAt DESC`), liens vers `app_order_show`.
 
 ### 7. Fixtures

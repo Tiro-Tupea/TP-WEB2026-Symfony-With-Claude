@@ -151,4 +151,38 @@ final class CheckoutDataTest extends TestCase
         $this->assertSame('Bruxelles', $adresse->getCity());
         $this->assertSame('+32 2 123 45 67', $adresse->getPhone());
     }
+
+    /**
+     * @return iterable<string, array{0: string, 1: bool}>
+     */
+    public static function noms(): iterable
+    {
+        yield 'simple' => ['Dupont', true];
+        yield 'accentué' => ['Élodie Müller', true];
+        yield 'apostrophe droite' => ['O\'Brien', true];
+        yield 'apostrophe typographique' => ['D’Artagnan', true];
+        yield 'trait d\'union' => ['Jean-Luc', true];
+        yield 'avec point' => ['J. R. Tolkien', true];
+        yield 'adresse email' => ['victime@example.com', false];
+        yield 'chiffres' => ['Jean123', false];
+        yield 'balise' => ['<script>', false];
+        yield 'saut de ligne' => ["Jean\nBcc: x@example.com", false];
+        yield 'saut de ligne final' => ["Jean\n", false];
+        yield 'url' => ['http://evil.example', false];
+    }
+
+    #[DataProvider('noms')]
+    public function testPrenomNomEtDestinataireRestreintsAuxCaracteresDeNom(string $nom, bool $attendu): void
+    {
+        $violations = $this->violations($this->valide(['firstName' => $nom, 'lastName' => $nom, 'recipientName' => $nom]), ['Default', 'guest']);
+
+        foreach (['firstName', 'lastName', 'recipientName'] as $champ) {
+            $this->assertSame($attendu, !isset($violations[$champ]), sprintf('« %s » dans %s doit être %s.', $nom, $champ, $attendu ? 'accepté' : 'refusé'));
+        }
+    }
+
+    public function testEmailNormaliseEnMinusculesSansEspaces(): void
+    {
+        $this->assertSame('jean@example.com', $this->valide(['email' => '  Jean@Example.COM '])->normalizedEmail());
+    }
 }

@@ -69,7 +69,7 @@ final class CheckoutTest extends WebTestCase
 
     private function uuidDepuisRedirection(KernelBrowser $client): string
     {
-        $this->assertSame(1, preg_match('#/commande/([0-9a-f-]{36})$#', (string) $client->getResponse()->headers->get('Location'), $m), 'La redirection doit viser /commande/{uuid}.');
+        $this->assertSame(1, preg_match('#/paiement/([0-9a-f-]{36})$#', (string) $client->getResponse()->headers->get('Location'), $m), 'La redirection doit viser /paiement/{uuid}.');
 
         return $m[1];
     }
@@ -366,16 +366,71 @@ final class CheckoutTest extends WebTestCase
 
         for ($i = 1; $i <= 10; ++$i) {
             $this->ajouterAuPanier($client, $produit);
-            $this->soumettre($client);
+            // Emails distincts : le limiteur par email (3 / heure) ne doit pas masquer le limiteur par IP.
+            $this->soumettre($client, ['email' => sprintf('client%d@example.com', $i)]);
             $this->assertResponseStatusCodeSame(303, sprintf('La commande %d doit être acceptée.', $i));
         }
 
         $this->ajouterAuPanier($client, $produit);
-        $this->soumettre($client);
+        $this->soumettre($client, ['email' => 'client11@example.com']);
 
         $this->assertResponseStatusCodeSame(429);
         $this->assertSelectorTextContains('.flash-error', 'Trop de commandes');
         $this->assertSame(10, static::getContainer()->get(OrderRepository::class)->count([]), 'La 11e commande ne doit pas être créée.');
+    }
+
+    public function testLeLimiteurParEmailBloqueLaQuatriemeCommandeMemeDepuisUneAutreIp(): void
+    {
+        $client = static::createClient();
+        $produit = ProductFactory::createOne(['stock' => 100]);
+
+        foreach (['victime@example.com', 'Victime@Example.com', ' VICTIME@example.com'] as $i => $email) {
+            $this->ajouterAuPanier($client, $produit);
+            $this->soumettre($client, ['email' => $email], serveur: ['REMOTE_ADDR' => '10.0.0.'.($i + 1)]);
+            $this->assertResponseStatusCodeSame(303, sprintf('La commande %d doit être acceptée.', $i + 1));
+        }
+
+        $this->ajouterAuPanier($client, $produit);
+        $this->soumettre($client, ['email' => 'VICTIME@example.com'], serveur: ['REMOTE_ADDR' => '10.0.0.99']);
+
+        $this->assertResponseStatusCodeSame(429, 'Le limiteur par email (clé normalisée) doit s\'appliquer quelle que soit l\'IP.');
+        $this->assertSame(3, static::getContainer()->get(OrderRepository::class)->count([]));
+    }
+
+    public function testNomInviteAvecAdresseEmailEstRefuse(): void
+    {
+        $client = static::createClient();
+        $this->ajouterAuPanier($client, ProductFactory::createOne(['stock' => 5]));
+
+        $this->soumettre($client, ['firstName' => 'victime@example.com']);
+
+        $this->assertResponseStatusCodeSame(422);
+        $this->assertSame(0, static::getContainer()->get(OrderRepository::class)->count([]));
+    }
+
+    public function testLeLienDeSuiviExpireAuBoutDeSeptJours(): void
+    {
+        $client = static::createClient();
+        $this->ajouterAuPanier($client, ProductFactory::createOne(['stock' => 5]));
+        $this->soumettre($client);
+        $id = $this->uuidDepuisRedirection($client);
+        $client->request('GET', '/commande/'.$id);
+        $url = $client->getCrawler()->filter('a[href*="/suivi"]')->attr('href');
+
+        parse_str((string) parse_url($url, \PHP_URL_QUERY), $requete);
+        $this->assertArrayHasKey('_expiration', $requete);
+        $this->assertEqualsWithDelta(time() + 7 * 86400, (int) $requete['_expiration'], 120, 'Le lien doit expirer dans 7 jours.');
+        $this->assertSelectorTextContains('body', 'valable 7 jours');
+    }
+
+    public function testEnTeteHostEtrangerEstRefuse(): void
+    {
+        $client = static::createClient();
+        $client->catchExceptions(true);
+
+        $client->request('GET', '/', [], [], ['HTTP_HOST' => 'evil.example']);
+
+        $this->assertResponseStatusCodeSame(400, 'Un Host hors de TRUSTED_HOSTS doit être rejeté.');
     }
 
     public function testCompteListeLesCommandesDuClientUniquement(): void

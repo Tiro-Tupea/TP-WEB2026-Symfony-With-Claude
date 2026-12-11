@@ -17,7 +17,7 @@ use Zenstruck\Foundry\Persistence\PersistentObjectFactory;
 /**
  * Construit une commande via son constructeur et `Order::addItem()` (les lignes sont des snapshots).
  * Le statut n'est jamais forcé : il évolue uniquement par les transitions du workflow `order_process`
-(états `soumise()` et `annulee()`). Nécessite un noyau Symfony démarré (services injectés).
+(états `soumise()`, `annulee()`, `payee()` et `expediee()`). Nécessite un noyau Symfony démarré (services injectés).
  *
  * Attributs spécifiques : `customer` (?User, null = invité) et `items` (liste de paires [Product, quantité]).
  *
@@ -80,6 +80,25 @@ final class OrderFactory extends PersistentObjectFactory
         return $this->afterInstantiate(function (Order $commande): void {
             $this->orderProcess->apply($commande, 'submit');
             $this->orderProcess->apply($commande, 'cancel');
+        });
+    }
+
+    /** Commande payée : `submit` puis `pay` (l'abonné décrémente le stock et envoie l'email). */
+    public function payee(): static
+    {
+        return $this->afterInstantiate(function (Order $commande): void {
+            $this->orderProcess->apply($commande, 'submit');
+            $this->orderProcess->apply($commande, 'pay');
+        });
+    }
+
+    /** Commande expédiée : `submit`, `pay` puis `ship`. */
+    public function expediee(): static
+    {
+        return $this->afterInstantiate(function (Order $commande): void {
+            $this->orderProcess->apply($commande, 'submit');
+            $this->orderProcess->apply($commande, 'pay');
+            $this->orderProcess->apply($commande, 'ship');
         });
     }
 

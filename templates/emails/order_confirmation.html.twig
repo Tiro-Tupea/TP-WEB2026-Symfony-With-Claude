@@ -1,0 +1,41 @@
+<h1>Merci pour votre commande, {{ order.customerFirstName }} !</h1>
+<p>Votre paiement pour la commande <strong>{{ order.reference }}</strong> a bien été reçu.</p>
+
+<table cellpadding="6" cellspacing="0" border="1" style="border-collapse: collapse;">
+    <thead>
+        <tr><th align="left">Produit</th><th align="right">Prix unitaire</th><th align="right">Qté</th><th align="right">Total</th></tr>
+    </thead>
+    <tbody>
+        {% for item in order.items %}
+            <tr>
+                <td>{{ item.productName }}{% if item.productBrand %} ({{ item.productBrand }}){% endif %}</td>
+                <td align="right">{{ item.unitPriceInCents|price }}</td>
+                <td align="right">{{ item.quantity }}</td>
+                <td align="right">{{ item.lineTotalInCents|price }}</td>
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p>
+    Sous-total TTC : {{ order.subtotalInCents|price }}<br>
+    Livraison : {{ order.shippingInCents == 0 ? 'offerte' : order.shippingInCents|price }}<br>
+    dont TVA : {{ order.totalTaxInCents|price }}<br>
+    <strong>Total TTC : {{ order.totalInCents|price }}</strong>
+</p>
+
+{% set address = order.shippingAddress %}
+<p>
+    <strong>Livraison à :</strong><br>
+    {{ address.recipientName }}<br>
+    {{ address.line1 }}<br>
+    {% if address.line2 %}{{ address.line2 }}<br>{% endif %}
+    {{ address.postalCode }} {{ address.city }}<br>
+    Belgique
+</p>
+
+{% if trackingUrl %}
+    <p>Suivre votre commande (lien valable 7 jours) : <a href="{{ trackingUrl }}">{{ trackingUrl }}</a></p>
+{% endif %}
+
+<p><strong>Commande de démonstration.</strong> Boutique de démonstration : aucun paiement réel n'a eu lieu.</p>

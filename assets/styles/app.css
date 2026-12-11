@@ -127,3 +127,4 @@ img { max-width: 100%; height: auto; display: block; }
 .summary-lines { list-style: none; margin: 0; padding: 0; }
 .summary-lines li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0; }
 @media (max-width: 760px) { .checkout-layout { grid-template-columns: 1fr; } }
+.inline-form { display: inline-block; margin: 0 0.5rem 0.5rem 0; }
