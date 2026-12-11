@@ -22,8 +22,8 @@ use Zenstruck\Foundry\Test\ResetDatabase;
  */
 final class SuppressionCatalogueAdminTest extends WebTestCase
 {
-    use ResetDatabase;
     use Factories;
+    use ResetDatabase;
 
     private function em(): EntityManagerInterface
     {
@@ -37,12 +37,15 @@ final class SuppressionCatalogueAdminTest extends WebTestCase
 
     private function supprimer(KernelBrowser $client, string $crud, string $id): void
     {
-        $crawler = $client->request('GET', sprintf('/admin/%s/%s', $crud, $id));
+        $crawler = $client->request('GET', \sprintf('/admin/%s/%s', $crud, $id));
         $this->assertResponseIsSuccessful();
-        $client->request('POST', sprintf('/admin/%s/%s/delete', $crud, $id), ['token' => $crawler->filter('input[name="token"]')->attr('value')]);
+        $client->request('POST', \sprintf('/admin/%s/%s/delete', $crud, $id), ['token' => $crawler->filter('input[name="token"]')->attr('value')]);
     }
 
-    private function existe(string $classe, object $entite): bool
+    /**
+     * @param class-string<Brand|Category> $classe
+     */
+    private function existe(string $classe, Brand|Category $entite): bool
     {
         $this->em()->clear();
 

@@ -44,8 +44,8 @@ final class CartService
 
         $key = $product->getId()->toRfc4122();
         $quantities = $this->read();
-        if (!isset($quantities[$key]) && count($quantities) >= self::MAX_LINES) {
-            throw new CartException(sprintf('Votre panier est plein (%d articles différents au maximum).', self::MAX_LINES));
+        if (!isset($quantities[$key]) && \count($quantities) >= self::MAX_LINES) {
+            throw new CartException(\sprintf('Votre panier est plein (%d articles différents au maximum).', self::MAX_LINES));
         }
 
         $effective = min(($quantities[$key] ?? 0) + $quantity, $this->maxFor($product));
@@ -161,14 +161,14 @@ final class CartService
             if (null === $product || $product->getStock() < 1) {
                 $nom = ($product ?? $inactifs[$key] ?? null)?->getName();
                 $notices[] = null !== $nom
-                    ? sprintf('« %s » n\'est plus disponible et a été retiré de votre panier.', $nom)
+                    ? \sprintf('« %s » n\'est plus disponible et a été retiré de votre panier.', $nom)
                     : 'Un produit n\'est plus disponible et a été retiré de votre panier.';
                 continue;
             }
 
             $max = $this->maxFor($product);
             if ($quantity > $max) {
-                $notices[] = sprintf('La quantité de « %s » a été ramenée à %d (stock disponible).', $product->getName(), $max);
+                $notices[] = \sprintf('La quantité de « %s » a été ramenée à %d (stock disponible).', $product->getName(), $max);
                 $quantity = $max;
             }
 
@@ -195,7 +195,7 @@ final class CartService
     private function assertAvailable(Product $product): void
     {
         if (!$product->isActive() || $product->getStock() < 1) {
-            throw new CartException(sprintf('« %s » n\'est pas disponible actuellement.', $product->getName()));
+            throw new CartException(\sprintf('« %s » n\'est pas disponible actuellement.', $product->getName()));
         }
     }
 
@@ -228,13 +228,13 @@ final class CartService
         }
 
         $raw = $session->get(self::SESSION_KEY, []);
-        if (!is_array($raw)) {
+        if (!\is_array($raw)) {
             return [];
         }
 
         $quantities = [];
         foreach ($raw as $key => $quantity) {
-            if (is_string($key) && Uuid::isValid($key) && is_int($quantity) && $quantity > 0) {
+            if (\is_string($key) && Uuid::isValid($key) && \is_int($quantity) && $quantity > 0) {
                 $quantities[$key] = $quantity;
             }
         }

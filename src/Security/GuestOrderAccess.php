@@ -24,13 +24,13 @@ final class GuestOrderAccess
         $session = $this->requestStack->getSession();
         $ids = array_values(array_filter(
             $session->get(self::SESSION_KEY, []),
-            static fn (mixed $id): bool => is_string($id),
+            static fn (mixed $id): bool => \is_string($id),
         ));
         $id = $order->getId()->toRfc4122();
         $ids = array_values(array_diff($ids, [$id]));
         $ids[] = $id;
 
-        $session->set(self::SESSION_KEY, array_slice($ids, -self::MAX_ORDERS));
+        $session->set(self::SESSION_KEY, \array_slice($ids, -self::MAX_ORDERS));
     }
 
     /** Oublie les commandes accordées à cette session (ex. à la connexion d'un autre compte). */
@@ -48,6 +48,6 @@ final class GuestOrderAccess
 
         $ids = $request->getSession()->get(self::SESSION_KEY, []);
 
-        return is_array($ids) && in_array($order->getId()->toRfc4122(), $ids, true);
+        return \is_array($ids) && \in_array($order->getId()->toRfc4122(), $ids, true);
     }
 }

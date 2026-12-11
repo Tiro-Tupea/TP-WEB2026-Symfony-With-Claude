@@ -23,7 +23,7 @@ final class AdminUserGuard
      */
     public function assertCanUpdate(User $edited, ?User $actor): void
     {
-        if (null !== $actor && $edited->getId()->equals($actor->getId()) && !in_array('ROLE_ADMIN', $edited->getRoles(), true)) {
+        if (null !== $actor && $edited->getId()->equals($actor->getId()) && !\in_array('ROLE_ADMIN', $edited->getRoles(), true)) {
             throw new \DomainException('Vous ne pouvez pas retirer votre propre rôle d\'administrateur.');
         }
     }
@@ -52,11 +52,11 @@ final class AdminUserGuard
 
         $adminIds = $this->lockedAdminIds();
         $editedId = $edited->getId()->toRfc4122();
-        if (!in_array($editedId, $adminIds, true)) {
+        if (!\in_array($editedId, $adminIds, true)) {
             return; // n'était pas administrateur en base : rien à protéger
         }
 
-        if (count(array_diff($adminIds, [$editedId])) < 1) {
+        if (\count(array_diff($adminIds, [$editedId])) < 1) {
             throw new \DomainException('Il doit rester au moins un administrateur : opération refusée.');
         }
     }
@@ -69,7 +69,7 @@ final class AdminUserGuard
         $adminIds = $this->adminIds(false);
         $editedId = $edited->getId()->toRfc4122();
 
-        return in_array($editedId, $adminIds, true) && 1 === count($adminIds);
+        return \in_array($editedId, $adminIds, true) && 1 === \count($adminIds);
     }
 
     /**

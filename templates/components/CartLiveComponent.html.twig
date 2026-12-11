@@ -27,7 +27,7 @@
                     <tr>
                         <td class="cart-product">
                             {% if line.product.imageFilename %}
-                                <img src="{{ ('uploads/products/' ~ line.product.imageFilename)|imagine_filter('product_thumbnail') }}" alt="" width="64" height="64" loading="lazy">
+                                <img src="{{ line.product.imageFilename|imagine_filter('product_thumbnail') }}" alt="" width="64" height="64" loading="lazy">
                             {% endif %}
                             <a href="{{ path('app_product_show', {id: id}) }}">{{ line.product.name }}</a>
                         </td>

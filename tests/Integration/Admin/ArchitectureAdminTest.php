@@ -19,7 +19,7 @@ final class ArchitectureAdminTest extends KernelTestCase
     private function controleursAdmin(): array
     {
         $classes = [];
-        foreach (glob(dirname(__DIR__, 3).'/src/Controller/Admin/*.php') ?: [] as $fichier) {
+        foreach (glob(\dirname(__DIR__, 3).'/src/Controller/Admin/*.php') ?: [] as $fichier) {
             $classe = self::NAMESPACE_ADMIN.basename($fichier, '.php');
             if (class_exists($classe) && !(new \ReflectionClass($classe))->isTrait()) {
                 $classes[] = $classe;
@@ -31,7 +31,7 @@ final class ArchitectureAdminTest extends KernelTestCase
 
     public function testLesControleursAdminSontDecouverts(): void
     {
-        $this->assertGreaterThanOrEqual(6, count($this->controleursAdmin()), 'Tableau de bord et 5 CRUD attendus.');
+        $this->assertGreaterThanOrEqual(6, \count($this->controleursAdmin()), 'Tableau de bord et 5 CRUD attendus.');
     }
 
     public function testChaqueControleurAdminExigeRoleAdminEtAuthentificationComplete(): void
@@ -42,12 +42,12 @@ final class ArchitectureAdminTest extends KernelTestCase
                 (new \ReflectionClass($classe))->getAttributes(IsGranted::class),
             );
 
-            $this->assertContains('ROLE_ADMIN', $attributs, sprintf('%s doit porter #[IsGranted(\'ROLE_ADMIN\')].', $classe));
-            $this->assertContains('IS_AUTHENTICATED_FULLY', $attributs, sprintf('%s doit porter #[IsGranted(\'IS_AUTHENTICATED_FULLY\')].', $classe));
+            $this->assertContains('ROLE_ADMIN', $attributs, \sprintf('%s doit porter #[IsGranted(\'ROLE_ADMIN\')].', $classe));
+            $this->assertContains('IS_AUTHENTICATED_FULLY', $attributs, \sprintf('%s doit porter #[IsGranted(\'IS_AUTHENTICATED_FULLY\')].', $classe));
         }
     }
 
-    public function testToutesLesRoutesDesControleursAdminCommencentPar_admin(): void
+    public function testToutesLesRoutesDesControleursAdminCommencentParAdmin(): void
     {
         self::bootKernel();
         $routes = self::getContainer()->get('router')->getRouteCollection();
@@ -59,7 +59,7 @@ final class ArchitectureAdminTest extends KernelTestCase
                 continue;
             }
             ++$verifiees;
-            $this->assertStringStartsWith('/admin', $route->getPath(), sprintf('La route « %s » (%s) doit être sous /admin.', $nom, $controleur));
+            $this->assertStringStartsWith('/admin', $route->getPath(), \sprintf('La route « %s » (%s) doit être sous /admin.', $nom, $controleur));
         }
 
         $this->assertGreaterThan(10, $verifiees, 'Des routes d\'administration doivent avoir été inspectées.');
@@ -77,7 +77,7 @@ final class ArchitectureAdminTest extends KernelTestCase
             if (str_starts_with($controleur, 'EasyCorp\\Bundle\\EasyAdminBundle\\')) {
                 continue;
             }
-            $this->assertStringStartsWith(self::NAMESPACE_ADMIN, $controleur, sprintf('La route « %s » sous /admin doit pointer vers un contrôleur d\'administration protégé.', $nom));
+            $this->assertStringStartsWith(self::NAMESPACE_ADMIN, $controleur, \sprintf('La route « %s » sous /admin doit pointer vers un contrôleur d\'administration protégé.', $nom));
         }
     }
 }

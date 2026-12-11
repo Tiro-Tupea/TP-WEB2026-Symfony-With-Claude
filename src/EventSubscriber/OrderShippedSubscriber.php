@@ -65,7 +65,7 @@ final class OrderShippedSubscriber implements ResetInterface
                 $this->logger->error('Email d\'expédition non envoyé.', ['reference' => $order->getReference(), 'exception' => $e]);
                 $session = $this->requestStack->getCurrentRequest()?->hasSession() ? $this->requestStack->getSession() : null;
                 if ($session instanceof FlashBagAwareSessionInterface) {
-                    $session->getFlashBag()->add('warning', sprintf('La commande %s est expédiée, mais l\'email au client n\'a pas pu être envoyé.', $order->getReference()));
+                    $session->getFlashBag()->add('warning', \sprintf('La commande %s est expédiée, mais l\'email au client n\'a pas pu être envoyé.', $order->getReference()));
                 }
             }
         }
@@ -87,7 +87,7 @@ final class OrderShippedSubscriber implements ResetInterface
             (new TemplatedEmail())
                 ->from(new Address($this->from, 'Souffle & Anche'))
                 ->to(new Address($order->getCustomerEmail(), trim($order->getCustomerFirstName().' '.$order->getCustomerLastName())))
-                ->subject(sprintf('Votre commande %s a été expédiée', $order->getReference()))
+                ->subject(\sprintf('Votre commande %s a été expédiée', $order->getReference()))
                 ->htmlTemplate('emails/order_shipped.html.twig')
                 ->textTemplate('emails/order_shipped.txt.twig')
                 ->context([

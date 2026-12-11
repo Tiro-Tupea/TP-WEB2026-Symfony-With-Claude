@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Security;
 
 use App\Dto\RegistrationData;
+use App\Entity\User;
 use App\Factory\UserFactory;
 use App\Repository\UserRepository;
 use App\Security\EmailAlreadyUsedException;
-use App\Entity\User;
 use App\Security\UserRegistrar;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\Factories;
@@ -16,8 +16,8 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class UserRegistrarTest extends KernelTestCase
 {
-    use ResetDatabase;
     use Factories;
+    use ResetDatabase;
 
     private function donnees(string $email = 'jean@example.com', string $mdp = 'Vent-Anche-2026-xq!'): RegistrationData
     {
@@ -81,7 +81,7 @@ final class UserRegistrarTest extends KernelTestCase
 
         $trouve = $depot->loadUserByIdentifier('  CLIENT@Example.COM ');
 
-        $this->assertNotNull($trouve, 'La recherche doit normaliser l\'identifiant.');
+        $this->assertInstanceOf(User::class, $trouve, 'La recherche doit normaliser l\'identifiant.');
         $this->assertSame($cree->getId()->toRfc4122(), $trouve->getId()->toRfc4122());
         $this->assertNull($depot->loadUserByIdentifier('autre@example.com'));
     }

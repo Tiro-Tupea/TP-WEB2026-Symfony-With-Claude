@@ -107,7 +107,7 @@ final class Address
     {
         $value = trim($value);
         if ('' === $value) {
-            throw new \InvalidArgumentException(sprintf('%s est obligatoire.', $label));
+            throw new \InvalidArgumentException(\sprintf('%s est obligatoire.', $label));
         }
 
         return $value;

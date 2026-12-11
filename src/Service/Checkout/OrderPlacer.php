@@ -49,7 +49,7 @@ final class OrderPlacer
             if (null === $product) {
                 $problems[] = 'Un produit de votre panier n\'est plus disponible.';
             } elseif ($product->getStock() < $quantity) {
-                $problems[] = sprintf('Stock insuffisant pour « %s » (%d disponible).', $product->getName(), $product->getStock());
+                $problems[] = \sprintf('Stock insuffisant pour « %s » (%d disponible).', $product->getName(), $product->getStock());
             }
         }
         if ([] !== $problems) {

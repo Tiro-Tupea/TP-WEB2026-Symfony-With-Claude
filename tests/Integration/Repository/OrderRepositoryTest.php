@@ -14,8 +14,8 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class OrderRepositoryTest extends KernelTestCase
 {
-    use ResetDatabase;
     use Factories;
+    use ResetDatabase;
 
     public function testReferenceExists(): void
     {
@@ -41,7 +41,7 @@ final class OrderRepositoryTest extends KernelTestCase
 
         $this->assertCount(2, $commandes);
         foreach ($commandes as $commande) {
-            $this->assertSame($moi->getId()->toRfc4122(), $commande->getCustomer()->getId()->toRfc4122());
+            $this->assertSame($moi->getId()->toRfc4122(), $commande->getCustomer()?->getId()->toRfc4122());
         }
     }
 

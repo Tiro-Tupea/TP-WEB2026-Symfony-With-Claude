@@ -10,10 +10,12 @@ use App\Enum\OrderStatus;
 use App\Factory\OrderFactory;
 use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
+use App\Tests\Support\TrouveEntites;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Mime\Email;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -23,8 +25,10 @@ use Zenstruck\Foundry\Test\ResetDatabase;
  */
 final class CommandeAdminTest extends WebTestCase
 {
-    use ResetDatabase;
     use Factories;
+
+    use ResetDatabase;
+    use TrouveEntites;
 
     private function em(): EntityManagerInterface
     {
@@ -37,6 +41,9 @@ final class CommandeAdminTest extends WebTestCase
     }
 
     /** @param string $etat soumise|annulee|payee|expediee, ou « panier » */
+    /**
+     * @param array<string, mixed> $attributs
+     */
     private function commande(string $etat, ?Product $produit = null, int $quantite = 1, array $attributs = []): Order
     {
         $fabrique = OrderFactory::new()->with($attributs)->avecLignes([[$produit ?? ProductFactory::createOne(['stock' => 20]), $quantite]]);
@@ -48,14 +55,14 @@ final class CommandeAdminTest extends WebTestCase
     {
         $this->em()->clear();
 
-        return $this->em()->find(Order::class, $commande->getId())->getStatus();
+        return $this->trouver(Order::class, $commande->getId())->getStatus();
     }
 
     private function stock(Product $produit): int
     {
         $this->em()->clear();
 
-        return $this->em()->find(Product::class, $produit->getId())->getStock();
+        return $this->trouver(Product::class, $produit->getId())->getStock();
     }
 
     /** Jeton CSRF de transition lu dans le premier formulaire de transition de la page détail. */
@@ -71,7 +78,7 @@ final class CommandeAdminTest extends WebTestCase
 
     private function transitionner(KernelBrowser $client, Order $commande, string $transition, string $jeton): void
     {
-        $client->request('POST', sprintf('/admin/order/%s/transition/%s', $commande->getId()->toRfc4122(), $transition), ['_token' => $jeton]);
+        $client->request('POST', \sprintf('/admin/order/%s/transition/%s', $commande->getId()->toRfc4122(), $transition), ['_token' => $jeton]);
     }
 
     // --------------------------------------------------------------- lecture seule
@@ -107,7 +114,7 @@ final class CommandeAdminTest extends WebTestCase
 
         // Le produit change après l'achat : le snapshot de la commande doit rester figé.
         $this->em()->clear();
-        $this->em()->find(Product::class, $produit->getId())->setName('Nom modifié')->setPriceInCents(9999);
+        $this->trouver(Product::class, $produit->getId())->setName('Nom modifié')->setPriceInCents(9999);
         $this->em()->flush();
 
         $client->request('GET', '/admin/order/'.$commande->getId()->toRfc4122());
@@ -146,9 +153,9 @@ final class CommandeAdminTest extends WebTestCase
         $this->assertResponseIsSuccessful();
         foreach (['ship', 'cancel', 'refund'] as $transition) {
             $this->assertCount(
-                in_array($transition, $attendues, true) ? 1 : 0,
+                \in_array($transition, $attendues, true) ? 1 : 0,
                 $crawler->filter('form[action$="/transition/'.$transition.'"]'),
-                sprintf('Action « %s » pour une commande à l\'état %s.', $transition, $etat),
+                \sprintf('Action « %s » pour une commande à l\'état %s.', $transition, $etat),
             );
         }
         $this->assertCount(0, $crawler->filter('form[action*="/transition/pay"], form[action*="/transition/submit"]'), 'Jamais d\'action « payer ».');
@@ -309,8 +316,9 @@ final class CommandeAdminTest extends WebTestCase
 
         $this->assertEmailCount(1);
         $email = $this->getMailerMessage();
+        $this->assertInstanceOf(Email::class, $email);
         $this->assertEmailAddressContains($email, 'to', 'jeanne@example.com');
-        $this->assertEmailSubjectContains($email, sprintf('Votre commande %s a été expédiée', $commande->getReference()));
+        $this->assertEmailSubjectContains($email, \sprintf('Votre commande %s a été expédiée', $commande->getReference()));
         $this->assertEmailTextBodyContains($email, $commande->getReference());
         $this->assertEmailHtmlBodyContains($email, $commande->getReference());
     }
@@ -325,6 +333,7 @@ final class CommandeAdminTest extends WebTestCase
         $this->transitionner($client, $commande, 'ship', $jeton);
 
         $email = $this->getMailerMessage();
+        $this->assertInstanceOf(Email::class, $email);
         $this->assertEmailTextBodyContains($email, '/commande/'.$commande->getId()->toRfc4122().'/suivi');
         $this->assertEmailTextBodyContains($email, '_hash=');
         $this->assertEmailHtmlBodyContains($email, '/suivi');
@@ -342,6 +351,7 @@ final class CommandeAdminTest extends WebTestCase
 
         $this->assertEmailCount(1);
         $email = $this->getMailerMessage();
+        $this->assertInstanceOf(Email::class, $email);
         $this->assertEmailAddressContains($email, 'to', 'paul@example.com');
         $this->assertStringNotContainsString('/suivi', (string) $email->getTextBody());
         $this->assertStringNotContainsString('/suivi', (string) $email->getHtmlBody());

@@ -11,6 +11,7 @@ use App\Factory\OrderFactory;
 use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
 use App\Tests\Support\CsrfAssistant;
+use App\Tests\Support\TrouveEntites;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -20,10 +21,12 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class PaiementTest extends WebTestCase
 {
-    use ResetDatabase;
+    use CsrfAssistant;
+
     use Factories;
     use InteractsWithLiveComponents;
-    use CsrfAssistant;
+    use ResetDatabase;
+    use TrouveEntites;
 
     protected function setUp(): void
     {
@@ -38,7 +41,11 @@ final class PaiementTest extends WebTestCase
         return static::getContainer()->get(EntityManagerInterface::class);
     }
 
-    /** Parcours invité complet jusqu'à la redirection vers la passerelle ; retourne [produit, id commande]. */
+    /**
+     * Parcours invité complet jusqu'à la redirection vers la passerelle ; retourne [produit, id commande].
+     *
+     * @return array{0: Product, 1: string}
+     */
     private function commanderEnInvite(KernelBrowser $client, int $stock = 10, int $quantite = 2): array
     {
         $produit = ProductFactory::createOne(['stock' => $stock]);
@@ -58,24 +65,28 @@ final class PaiementTest extends WebTestCase
         return [$produit, $m[1]];
     }
 
-    /** Envoie le résultat avec un jeton CSRF stateless valide (cookie + champ). */
+    /**
+     * Envoie le résultat avec un jeton CSRF stateless valide (cookie + champ).
+     *
+     * @param array<string, mixed> $serveur
+     */
     private function envoyer(KernelBrowser $client, string $id, string $resultat, array $serveur = [], ?string $jeton = null): void
     {
-        $client->request('POST', sprintf('/paiement/%s/%s', $id, $resultat), ['_csrf_token' => $jeton ?? $this->jetonCsrfValide($client)], [], $serveur);
+        $client->request('POST', \sprintf('/paiement/%s/%s', $id, $resultat), ['_csrf_token' => $jeton ?? $this->jetonCsrfValide($client)], [], $serveur);
     }
 
     private function stock(Product $produit): int
     {
         $this->em()->clear();
 
-        return $this->em()->find(Product::class, $produit->getId())->getStock();
+        return $this->trouver(Product::class, $produit->getId())->getStock();
     }
 
     private function statut(string $id): OrderStatus
     {
         $this->em()->clear();
 
-        return $this->em()->find(Order::class, $id)->getStatus();
+        return $this->trouver(Order::class, $id)->getStatus();
     }
 
     public function testCheckoutRedirigeVersLaPasserelleQuiProposeTroisBoutons(): void
@@ -212,7 +223,7 @@ final class PaiementTest extends WebTestCase
 
         foreach (['/paiement/'.$id, '/commande/'.$id.'/payer', '/commande/'.$id, '/paiement/'.$id.'/succes'] as $url) {
             $client->request('GET', $url);
-            $this->assertNotSame(OrderStatus::Paid, $this->statut($id), sprintf('GET %s ne doit pas payer la commande.', $url));
+            $this->assertNotSame(OrderStatus::Paid, $this->statut($id), \sprintf('GET %s ne doit pas payer la commande.', $url));
         }
         $this->assertResponseStatusCodeSame(405, 'GET sur l\'URL de résultat : méthode non autorisée.');
         $this->assertSame(10, $this->stock($produit));
@@ -301,7 +312,7 @@ final class PaiementTest extends WebTestCase
 
         $client->request('GET', '/commande/'.$id);
         $this->assertResponseStatusCodeSame(404, 'Un autre compte ne doit pas hériter de l\'accès invité.');
-        $client->request('POST', sprintf('/paiement/%s/succes', $id), ['_csrf_token' => $this->jetonCsrfValide($client)]);
+        $client->request('POST', \sprintf('/paiement/%s/succes', $id), ['_csrf_token' => $this->jetonCsrfValide($client)]);
         $this->assertResponseStatusCodeSame(404);
         $this->assertSame(OrderStatus::PendingPayment, $this->statut($id));
     }

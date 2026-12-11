@@ -6,6 +6,7 @@ namespace App\Tests\Integration\Service\Checkout;
 
 use App\Dto\CheckoutData;
 use App\Entity\Order;
+use App\Entity\OrderItem;
 use App\Entity\Product;
 use App\Enum\OrderStatus;
 use App\Factory\ProductFactory;
@@ -15,6 +16,7 @@ use App\Service\CartService;
 use App\Service\Checkout\CartChangedException;
 use App\Service\Checkout\EmptyCartException;
 use App\Service\Checkout\OrderPlacer;
+use App\Tests\Support\TrouveEntites;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,8 +28,10 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class OrderPlacerTest extends KernelTestCase
 {
-    use ResetDatabase;
     use Factories;
+
+    use ResetDatabase;
+    use TrouveEntites;
 
     protected function setUp(): void
     {
@@ -131,7 +135,8 @@ final class OrderPlacerTest extends KernelTestCase
         $this->em()->flush();
         $this->em()->clear();
 
-        $ligne = $this->em()->find(Order::class, $id)->getItems()->first();
+        /** @var OrderItem $ligne */
+        $ligne = $this->trouver(Order::class, $id)->getItems()->first();
         $this->assertSame('Saxophone alto', $ligne->getProductName());
         $this->assertSame(99900, $ligne->getUnitPriceInCents(), 'Le prix figé ne doit pas suivre le produit.');
         $this->assertSame(2, $ligne->getQuantity());
@@ -172,7 +177,7 @@ final class OrderPlacerTest extends KernelTestCase
         $this->placer()->place($this->donnees(), null);
         $this->em()->clear();
 
-        $this->assertSame(10, $this->em()->find(Product::class, $produit->getId())->getStock(), 'Seul le paiement consomme le stock.');
+        $this->assertSame(10, $this->trouver(Product::class, $produit->getId())->getStock(), 'Seul le paiement consomme le stock.');
     }
 
     public function testPanierVideLeveEmptyCartException(): void

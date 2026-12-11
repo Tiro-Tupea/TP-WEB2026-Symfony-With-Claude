@@ -17,8 +17,8 @@ use Zenstruck\Foundry\Test\ResetDatabase;
  */
 final class AccesAdminTest extends WebTestCase
 {
-    use ResetDatabase;
     use Factories;
+    use ResetDatabase;
 
     /**
      * @return iterable<string, array{0: string, 1: string}> méthode, chemin ({produit} et {commande} remplacés par un identifiant réel)
@@ -72,7 +72,7 @@ final class AccesAdminTest extends WebTestCase
 
         $client->request($methode, $chemin);
 
-        $this->assertResponseRedirects('/connexion', null, sprintf('%s %s doit rediriger l\'anonyme vers la connexion.', $methode, $modele));
+        $this->assertResponseRedirects('/connexion', null, \sprintf('%s %s doit rediriger l\'anonyme vers la connexion.', $methode, $modele));
     }
 
     #[DataProvider('pagesAdmin')]
@@ -84,7 +84,7 @@ final class AccesAdminTest extends WebTestCase
 
         $client->request($methode, $chemin);
 
-        $this->assertResponseStatusCodeSame(403, sprintf('%s %s doit être interdit à ROLE_USER.', $methode, $modele));
+        $this->assertResponseStatusCodeSame(403, \sprintf('%s %s doit être interdit à ROLE_USER.', $methode, $modele));
     }
 
     /** Les pages en lecture sont servies à l'administrateur (le POST de transition est couvert par CommandeAdminTest). */
@@ -97,7 +97,7 @@ final class AccesAdminTest extends WebTestCase
 
         $client->request($methode, $chemin);
 
-        $this->assertResponseIsSuccessful(sprintf('%s %s doit répondre 200 à l\'administrateur.', $methode, $modele));
+        $this->assertResponseIsSuccessful(\sprintf('%s %s doit répondre 200 à l\'administrateur.', $methode, $modele));
     }
 
     public function testAdministrateurSansJetonNePeutPasAppliquerUneTransition(): void

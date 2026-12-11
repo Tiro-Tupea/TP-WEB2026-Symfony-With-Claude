@@ -1,27 +1,40 @@
-# TP-WEB2026-Symfony-With-Claude
+# Souffle & Anche — E-Commerce Sandbox (Symfony 7.4 LTS)
 
-Création d'un site d'e-commerce factice sur les instruments de musique pour les 2 classes de Webdev 2026.
+Plateforme e-commerce factice, sur le thème des **instruments à vent**, réalisée dans le cadre des cours Webdev 2026. C'est un démonstrateur technique : la logique métier (panier, commande, stock, TVA, workflow) suit les règles d'un code de production, tandis que le paiement, l'expédition et l'envoi d'emails sont simulés.
 
-## Projet instruments de musique
+- **Public cible** : passionnés d'instruments à vent.
+- **Famille d'instruments** : instruments à vent.
+- **Pays de référence** : Belgique (prix TTC, TVA belge, livraison en Belgique).
+- **Langue** : français (anglais prévu pour une traduction ultérieure).
 
-Choix de la famille ou des sortes d'instruments :
+## Stack
 
 Instruments à vent
 
-## Liste des commandes claudes
+## Prérequis
 
-- [Complètes](https://github.com/WebDevCF2m2026/Cours-Claude-Code-novembre-2026/blob/main/README.md)
-- [Résumé](RESUME.md)
+- Docker (Docker Desktop, ou Docker Engine sous WSL2 sous Windows 11) et Git.
+- Un terminal pour lancer les commandes. Le projet s'exécute **dans les conteneurs** : PHP, Composer et Symfony ne sont pas nécessaires sur la machine hôte.
 
-## Prérequis à installer
+Guide d'installation pas à pas : [PREREQUIS.md](PREREQUIS.md).
 
-[Prérequis à installer pour le projet](PREREQUIS.md)
+## Démarrage rapide
 
-## Plan pour bien débuter
+```bash
+docker compose up -d --build
+docker compose exec -T php composer install
+docker compose exec -T php php bin/console doctrine:migrations:migrate -n
+docker compose exec -T php php bin/console doctrine:fixtures:load -n
+```
 
-[Plan pour débuter](PLAN.md)
+Ensuite :
 
-# E-Commerce Sandbox (Symfony 7.4 LTS)
+| Interface | URL |
+|---|---|
+| Site | http://localhost:8000 |
+| Back-office | http://localhost:8000/admin |
+| phpMyAdmin | http://localhost:8080 |
+| Mailpit (emails) | http://localhost:8025 |
 
 **Objectif** : Présentation d'une famille d'instruments de musique à vent. Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
 L'objectif est de produire un code de qualité production (architecture propre, typage strict, transactions ACID) tout en simulant les processus externes lourds (paiement, expédition, emails).
@@ -30,18 +43,13 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 
 **Langue du projet** : Ce projet se fait entièrement en français : code (commentaires, messages de validation, noms de commits), documentation, et échanges. Par contre, il sera dans un second temps traduit dans des langues étrangères : anglais.
 
-**Stack** : Symfony 7.4 LTS --webapp | PHP 8.5 | MariaDB 11.4 | Docker en development | ImportMap | AssetMapper | Symfony UX.
+## Documentation
 
-**Stack Docker de dev** : 
-
-En `WSL` sous Windows 11, utilisation d'images Docker
-
-5 services : `nginx`, `php` (8.5-fpm), `database` (MariaDB 11.4), `phpmyadmin`, `mailer` (Mailpit). 
-- **Langage :** PHP 8.5+ (`declare(strict_types=1);` obligatoire en haut de chaque fichier PHP).
-- **ORM :** Doctrine ORM 3.x (Migrations obligatoires, aucun `doctrine:schema:update --force`).
-- **Front-end :** Twig + **AssetMapper** (zéro Node.js / Webpack) + **Symfony UX** (`ux-twig-component`, `ux-live-component`, `ux-turbo`).
-- **Gestion des Images :** `VichUploaderBundle` + `LiipImagineBundle` pour la génération de miniatures, stockées dans `public/uploads/products/`.
-- **Back-office :** `EasyAdminBundle` 5.
-
-**Environnements** : dev (Docker local) → préproduction (GitHub CI) | La production se fera dans un second temps.
-
+| Document | Contenu |
+|---|---|
+| [docs/architecture/overview.md](docs/architecture/overview.md) | Architecture, couches, parcours, workflow de commande, sécurité |
+| [docs/architecture/database-schema.md](docs/architecture/database-schema.md) | Tables, colonnes, relations, règles de calcul |
+| [docs/architecture/decisions/](docs/architecture/decisions/) | Décisions d'architecture (ADR 0001 à 0004) |
+| [docs/devops/docker-setup.md](docs/devops/docker-setup.md) | Services Docker, commandes, base de test, dépannage |
+| [PLAN.md](PLAN.md) | Feuille de route du projet |
+| [RESUME.md](RESUME.md) | Résumé des commandes Claude Code du cours |

@@ -19,8 +19,8 @@ final class Vat
      * Extrait la TVA contenue dans un montant TTC, arrondie au centime le plus proche
      * (demi au supérieur). Formule : TTC * taux / (10000 + taux).
      *
-     * @param int $grossInCents     montant TTC en centimes
-     * @param int $rateBasisPoints  taux en points de base (2100 = 21 %)
+     * @param int $grossInCents montant TTC en centimes
+     * @param int $rateBasisPoints taux en points de base (2100 = 21 %)
      */
     public static function extractFromGross(int $grossInCents, int $rateBasisPoints): int
     {

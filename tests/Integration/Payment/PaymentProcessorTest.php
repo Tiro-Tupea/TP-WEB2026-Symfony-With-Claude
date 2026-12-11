@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Integration\Payment;
 
 use App\Entity\Order;
+use App\Entity\OrderItem;
 use App\Entity\Product;
 use App\Enum\OrderStatus;
 use App\Factory\OrderFactory;
@@ -14,6 +15,7 @@ use App\Payment\PaymentException;
 use App\Payment\PaymentGatewayInterface;
 use App\Payment\PaymentProcessor;
 use App\Payment\PaymentResult;
+use App\Tests\Support\TrouveEntites;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Zenstruck\Foundry\Test\Factories;
@@ -21,8 +23,10 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class PaymentProcessorTest extends KernelTestCase
 {
-    use ResetDatabase;
     use Factories;
+
+    use ResetDatabase;
+    use TrouveEntites;
 
     private function processeur(): PaymentProcessor
     {
@@ -45,14 +49,19 @@ final class PaymentProcessorTest extends KernelTestCase
     {
         $this->em()->clear();
 
-        return $this->em()->find(Order::class, $commande->getId())->getItems()->first()->getProduct()->getStock();
+        /** @var OrderItem $ligne */
+        $ligne = $this->trouver(Order::class, $commande->getId())->getItems()->first();
+        $produit = $ligne->getProduct();
+        $this->assertNotNull($produit);
+
+        return $produit->getStock();
     }
 
     private function statut(Order $commande): OrderStatus
     {
         $this->em()->clear();
 
-        return $this->em()->find(Order::class, $commande->getId())->getStatus();
+        return $this->trouver(Order::class, $commande->getId())->getStatus();
     }
 
     public function testSuccesPayeLaCommandeDecrementeLeStockEtEnvoieUnEmail(): void
@@ -86,7 +95,11 @@ final class PaymentProcessorTest extends KernelTestCase
     public function testStockInsuffisantLeveUneExceptionSansRienChanger(): void
     {
         $commande = $this->commandeEnAttente(10, 3);
-        $this->em()->find(Product::class, $commande->getItems()->first()->getProduct()->getId())->setStock(2);
+        /** @var OrderItem $ligne */
+        $ligne = $commande->getItems()->first();
+        $produitCommande = $ligne->getProduct();
+        $this->assertNotNull($produitCommande);
+        $this->trouver(Product::class, $produitCommande->getId())->setStock(2);
         $this->em()->flush();
 
         try {
@@ -132,15 +145,15 @@ final class PaymentProcessorTest extends KernelTestCase
         $idConserve = $conserve->getId();
 
         $em = $this->em();
-        $em->remove($em->find(Product::class, $supprime->getId()));
+        $em->remove($this->trouver(Product::class, $supprime->getId()));
         $em->flush();
         $em->clear();
 
-        $this->processeur()->process($em->find(Order::class, $idCommande), PaymentResult::Success);
+        $this->processeur()->process($this->trouver(Order::class, $idCommande), PaymentResult::Success);
 
         $em->clear();
-        $this->assertSame(OrderStatus::Paid, $em->find(Order::class, $idCommande)->getStatus());
-        $this->assertSame(5, $em->find(Product::class, $idConserve)->getStock(), 'Le produit restant est décrémenté.');
+        $this->assertSame(OrderStatus::Paid, $this->trouver(Order::class, $idCommande)->getStatus());
+        $this->assertSame(5, $this->trouver(Product::class, $idConserve)->getStock(), 'Le produit restant est décrémenté.');
         $this->assertEmailCount(1);
     }
 
@@ -177,6 +190,7 @@ final class PaymentProcessorTest extends KernelTestCase
 
         $passerelle = self::getContainer()->get(PaymentGatewayInterface::class);
 
+        // @phpstan-ignore method.alreadyNarrowedType (le service est déjà typé FakePaymentGateway par l'extension Symfony : on vérifie l'alias configuré)
         $this->assertInstanceOf(FakePaymentGateway::class, $passerelle);
         $this->assertSame('/paiement/'.$commande->getId()->toRfc4122(), $passerelle->startPayment($commande));
     }

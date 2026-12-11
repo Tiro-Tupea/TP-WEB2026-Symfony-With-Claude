@@ -13,12 +13,13 @@ use Symfony\Component\Form\Extension\Core\Type\PasswordType;
 use Symfony\Component\Form\Extension\Core\Type\RepeatedType;
 use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
+use Symfony\Component\Form\FormInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
 /**
  * Formulaire d'inscription mappé sur le DTO immuable {@see RegistrationData} (patron « Data Mapper »).
  *
- * @implements DataMapperInterface<RegistrationData>
+ * @extends AbstractType<RegistrationData>
  */
 final class RegistrationFormType extends AbstractType implements DataMapperInterface
 {
@@ -45,6 +46,9 @@ final class RegistrationFormType extends AbstractType implements DataMapperInter
         ]);
     }
 
+    /**
+     * @param \Traversable<string, FormInterface<mixed>> $forms
+     */
     public function mapDataToForms(mixed $viewData, \Traversable $forms): void
     {
         if (null === $viewData) {
@@ -54,7 +58,7 @@ final class RegistrationFormType extends AbstractType implements DataMapperInter
             throw new UnexpectedTypeException($viewData, RegistrationData::class);
         }
 
-        /** @var array<string, \Symfony\Component\Form\FormInterface> $champs */
+        /** @var array<string, FormInterface<mixed>> $champs */
         $champs = iterator_to_array($forms);
         $champs['firstName']->setData($viewData->firstName);
         $champs['lastName']->setData($viewData->lastName);
@@ -62,9 +66,12 @@ final class RegistrationFormType extends AbstractType implements DataMapperInter
         $champs['plainPassword']->setData(null);
     }
 
+    /**
+     * @param \Traversable<string, FormInterface<mixed>> $forms
+     */
     public function mapFormsToData(\Traversable $forms, mixed &$viewData): void
     {
-        /** @var array<string, \Symfony\Component\Form\FormInterface> $champs */
+        /** @var array<string, FormInterface<mixed>> $champs */
         $champs = iterator_to_array($forms);
 
         $viewData = new RegistrationData(

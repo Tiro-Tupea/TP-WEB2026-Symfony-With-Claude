@@ -13,7 +13,7 @@ final readonly class CartSummary
 {
     /**
      * @param list<CartLine> $lines
-     * @param list<string>   $notices corrections apportées au panier (produit retiré, quantité réduite…)
+     * @param list<string> $notices corrections apportées au panier (produit retiré, quantité réduite…)
      */
     public function __construct(
         public array $lines,

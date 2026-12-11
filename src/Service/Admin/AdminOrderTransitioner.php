@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace App\Service\Admin;
 
 use App\Entity\Order;
-use Doctrine\DBAL\LockMode;
 use App\EventSubscriber\OrderShippedSubscriber;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\Uid\Uuid;
@@ -36,8 +36,8 @@ final class AdminOrderTransitioner
      */
     public function apply(Uuid $orderId, string $transition): Order
     {
-        if (!in_array($transition, self::TRANSITIONS, true)) {
-            throw new AdminOrderTransitionException(sprintf('La transition « %s » n\'est pas autorisée depuis le back-office.', $transition));
+        if (!\in_array($transition, self::TRANSITIONS, true)) {
+            throw new AdminOrderTransitionException(\sprintf('La transition « %s » n\'est pas autorisée depuis le back-office.', $transition));
         }
 
         $this->shippedNotifier->discardPending();
@@ -69,12 +69,7 @@ final class AdminOrderTransitioner
             $this->em->refresh($order, LockMode::PESSIMISTIC_WRITE);
 
             if (!$this->orderProcess->can($order, $transition)) {
-                throw new AdminOrderTransitionException(sprintf(
-                    'Impossible d\'appliquer « %s » à la commande %s (statut : %s).',
-                    $transition,
-                    $order->getReference(),
-                    $order->getStatus()->label(),
-                ));
+                throw new AdminOrderTransitionException(\sprintf('Impossible d\'appliquer « %s » à la commande %s (statut : %s).', $transition, $order->getReference(), $order->getStatus()->label()));
             }
 
             $this->orderProcess->apply($order, $transition);

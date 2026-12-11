@@ -9,6 +9,7 @@ use App\Entity\User;
 use App\Enum\OrderStatus;
 use App\Security\GuestOrderAccess;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
+use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 
 /**
@@ -23,8 +24,10 @@ final class OrderVoter extends Voter
     public const VIEW = 'ORDER_VIEW';
     public const PAY = 'ORDER_PAY';
 
-    public function __construct(private readonly GuestOrderAccess $guestAccess)
-    {
+    public function __construct(
+        private readonly GuestOrderAccess $guestAccess,
+        private readonly AccessDecisionManagerInterface $accessDecisionManager,
+    ) {
     }
 
     protected function supports(string $attribute, mixed $subject): bool
@@ -48,7 +51,8 @@ final class OrderVoter extends Voter
         }
 
         if ($user instanceof User) {
-            if (in_array('ROLE_ADMIN', $user->getRoles(), true)) {
+            // Un admin connecté seulement par remember-me suit les règles d'un client ordinaire.
+            if (\in_array('ROLE_ADMIN', $user->getRoles(), true) && $this->accessDecisionManager->decide($token, ['IS_AUTHENTICATED_FULLY'])) {
                 return true;
             }
             if ($subject->getCustomer()?->getId()->equals($user->getId())) {

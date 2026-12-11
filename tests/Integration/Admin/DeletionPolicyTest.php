@@ -20,8 +20,8 @@ use Zenstruck\Foundry\Test\ResetDatabase;
  */
 final class DeletionPolicyTest extends KernelTestCase
 {
-    use ResetDatabase;
     use Factories;
+    use ResetDatabase;
 
     private function politique(): DeletionPolicy
     {

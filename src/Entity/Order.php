@@ -195,7 +195,7 @@ class Order
     /**
      * Lecture du marking pour le workflow `order_process` (marking store `method`).
      *
-     * @internal Réservé au workflow.
+     * @internal réservé au workflow
      */
     public function getMarking(): OrderStatus
     {
@@ -205,7 +205,7 @@ class Order
     /**
      * Écriture du marking par le workflow `order_process` uniquement.
      *
-     * @internal Ne jamais appeler directement : passer par `$workflow->apply()`.
+     * @internal ne jamais appeler directement : passer par `$workflow->apply()`
      *
      * @param array<string, mixed> $context
      */
@@ -233,7 +233,7 @@ class Order
 
         foreach ($this->items as $existing) {
             if ($existing->getProduct()?->getId()->equals($product->getId())) {
-                throw new \LogicException(sprintf('Le produit « %s » est déjà présent dans la commande.', $product->getName()));
+                throw new \LogicException(\sprintf('Le produit « %s » est déjà présent dans la commande.', $product->getName()));
             }
         }
 

@@ -5,6 +5,13 @@ liip_imagine:
     twig:
         mode: lazy
 
+    # Le chargeur ne lit que dans le dossier des images produits : aucun autre fichier de public/
+    # (ni du projet) ne peut être servi par /media/cache/resolve/.
+    loaders:
+        default:
+            filesystem:
+                data_root: '%kernel.project_dir%/public/uploads/products'
+
     filter_sets:
         product_thumbnail:
             quality: 85

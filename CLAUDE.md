@@ -44,6 +44,8 @@ Toutes les commandes CLI (Composer, Symfony Console, PHPUnit) doivent être exé
 - **Migrations :** `docker compose exec php php bin/console make:migration` puis `docker compose exec php php bin/console doctrine:migrations:migrate -n`
 - **Recharger la base de démo (Fixtures Foundry) :** `docker compose exec php php bin/console doctrine:fixtures:load -n`
 - **Vérifier le Workflow de commande :** `docker compose exec php php bin/console workflow:dump order_process` (graphe au format DOT ; `debug:config framework workflows` pour la configuration)
+- **Analyse statique (PHPStan) :** `docker compose exec php composer phpstan`
+- **Style de code (PHP-CS-Fixer) :** `docker compose exec php composer cs` (vérifier) ou `composer cs:fix` (corriger)
 - **Lancer les tests :** `docker compose exec php php bin/phpunit`
 - **Lancer un seul test :** `docker compose exec php php bin/phpunit tests/Chemin/VersTest.php` ou `docker compose exec php php bin/phpunit --filter nomDeLaMethode`
 

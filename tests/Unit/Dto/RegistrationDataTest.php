@@ -10,18 +10,24 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
 
 final class RegistrationDataTest extends KernelTestCase
 {
+    /**
+     * @return array<string, list<string>>
+     */
     private function violations(RegistrationData $donnees): array
     {
         /** @var ValidatorInterface $validateur */
         $validateur = static::getContainer()->get(ValidatorInterface::class);
         $champs = [];
         foreach ($validateur->validate($donnees) as $violation) {
-            $champs[$violation->getPropertyPath()][] = $violation->getMessage();
+            $champs[$violation->getPropertyPath()][] = (string) $violation->getMessage();
         }
 
         return $champs;
     }
 
+    /**
+     * @param array<string, string> $surcharge
+     */
     private function valide(array $surcharge = []): RegistrationData
     {
         return new RegistrationData(...array_merge([
@@ -47,7 +53,7 @@ final class RegistrationDataTest extends KernelTestCase
         $violations = $this->violations(new RegistrationData());
 
         foreach (['email', 'firstName', 'lastName', 'plainPassword'] as $champ) {
-            $this->assertArrayHasKey($champ, $violations, sprintf('Le champ « %s » vide doit être refusé.', $champ));
+            $this->assertArrayHasKey($champ, $violations, \sprintf('Le champ « %s » vide doit être refusé.', $champ));
         }
     }
 

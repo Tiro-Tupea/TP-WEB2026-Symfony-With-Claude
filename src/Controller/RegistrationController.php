@@ -9,11 +9,11 @@ use App\Security\EmailAlreadyUsedException;
 use App\Security\UserRegistrar;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Bundle\SecurityBundle\Security;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Routing\Attribute\Route;
 
 final class RegistrationController extends AbstractController
@@ -42,8 +42,10 @@ final class RegistrationController extends AbstractController
         $form = $this->createForm(RegistrationFormType::class)->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var \App\Dto\RegistrationData $data */
+            $data = $form->getData();
             try {
-                $user = $this->registrar->register($form->getData());
+                $user = $this->registrar->register($data);
             } catch (EmailAlreadyUsedException $e) {
                 $form->get('email')->addError(new FormError($e->getMessage()));
 
@@ -51,7 +53,7 @@ final class RegistrationController extends AbstractController
             }
 
             $this->security->login($user, 'form_login', 'main');
-            $this->addFlash('success', sprintf('Bienvenue, %s ! Votre compte a bien été créé.', $user->getFirstName()));
+            $this->addFlash('success', \sprintf('Bienvenue, %s ! Votre compte a bien été créé.', $user->getFirstName()));
 
             return $this->redirectToRoute('app_home');
         }

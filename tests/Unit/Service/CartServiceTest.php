@@ -270,6 +270,7 @@ final class CartServiceTest extends TestCase
         $this->assertSame(5997, $resume->lines[0]->lineTotalInCents);
         $this->assertSame(990, $resume->shipping->feeInCents, 'Sous le seuil de 300 EUR : forfait.');
         $this->assertSame(15007 + 990, $resume->totalInCents);
+        // @phpstan-ignore method.alreadyNarrowedType (garde-fou de non-régression : les montants restent des entiers)
         $this->assertIsInt($resume->totalInCents);
         $this->assertSame([], $resume->notices);
     }

@@ -38,11 +38,11 @@ final class StockAdjuster
             $this->em->refresh($product, LockMode::PESSIMISTIC_WRITE);
 
             if ($delta < 0 && -$delta > $product->getStock()) {
-                throw new StockAdjustmentException(sprintf('Stock insuffisant pour « %s » : %d en stock, retrait de %d demandé.', $product->getName(), $product->getStock(), -$delta));
+                throw new StockAdjustmentException(\sprintf('Stock insuffisant pour « %s » : %d en stock, retrait de %d demandé.', $product->getName(), $product->getStock(), -$delta));
             }
 
             if ($delta > 0 && $product->getStock() + $delta > Product::MAX_STOCK) {
-                throw new StockAdjustmentException(sprintf('Stock maximal dépassé pour « %s » : %d en stock, plafond de %d unités.', $product->getName(), $product->getStock(), Product::MAX_STOCK));
+                throw new StockAdjustmentException(\sprintf('Stock maximal dépassé pour « %s » : %d en stock, plafond de %d unités.', $product->getName(), $product->getStock(), Product::MAX_STOCK));
             }
 
             $delta > 0 ? $product->increaseStock($delta) : $product->decreaseStock(-$delta);

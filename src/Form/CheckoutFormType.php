@@ -19,7 +19,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * Formulaire de validation de commande mappé sur {@see CheckoutData} (patron « Data Mapper »).
  * L'option `include_contact` ajoute email / prénom / nom pour un invité.
  *
- * @implements DataMapperInterface<CheckoutData>
+ * @extends AbstractType<CheckoutData>
  */
 final class CheckoutFormType extends AbstractType implements DataMapperInterface
 {
@@ -53,6 +53,9 @@ final class CheckoutFormType extends AbstractType implements DataMapperInterface
         $resolver->setAllowedTypes('include_contact', 'bool');
     }
 
+    /**
+     * @param \Traversable<string, FormInterface<mixed>> $forms
+     */
     public function mapDataToForms(mixed $viewData, \Traversable $forms): void
     {
         if (null === $viewData) {
@@ -67,9 +70,12 @@ final class CheckoutFormType extends AbstractType implements DataMapperInterface
         }
     }
 
+    /**
+     * @param \Traversable<string, FormInterface<mixed>> $forms
+     */
     public function mapFormsToData(\Traversable $forms, mixed &$viewData): void
     {
-        /** @var array<string, FormInterface> $champs */
+        /** @var array<string, FormInterface<mixed>> $champs */
         $champs = iterator_to_array($forms);
         $texte = static fn (string $nom): string => isset($champs[$nom]) ? trim((string) $champs[$nom]->getData()) : '';
         $facultatif = static fn (string $nom): ?string => '' === ($v = $texte($nom)) ? null : $v;

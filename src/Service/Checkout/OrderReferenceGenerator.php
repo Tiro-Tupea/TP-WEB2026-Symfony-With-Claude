@@ -27,7 +27,7 @@ final class OrderReferenceGenerator
         $randomizer = new \Random\Randomizer();
 
         for ($attempt = 0; $attempt < self::MAX_ATTEMPTS; ++$attempt) {
-            $reference = sprintf('CMD-%s-%s', $date, $randomizer->getBytesFromString(self::ALPHABET, 6));
+            $reference = \sprintf('CMD-%s-%s', $date, $randomizer->getBytesFromString(self::ALPHABET, 6));
             if (!$this->orders->referenceExists($reference)) {
                 return $reference;
             }

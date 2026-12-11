@@ -13,8 +13,8 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class ProductRepositoryTest extends KernelTestCase
 {
-    use ResetDatabase;
     use Factories;
+    use ResetDatabase;
 
     public function testPaginateActiveExclutLesInactifsEtCompteJuste(): void
     {

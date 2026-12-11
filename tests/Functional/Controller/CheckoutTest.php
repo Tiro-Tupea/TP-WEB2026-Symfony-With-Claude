@@ -13,6 +13,7 @@ use App\Factory\ProductFactory;
 use App\Factory\UserFactory;
 use App\Repository\OrderRepository;
 use App\Tests\Support\CsrfAssistant;
+use App\Tests\Support\TrouveEntites;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -23,10 +24,12 @@ use Zenstruck\Foundry\Test\ResetDatabase;
 
 final class CheckoutTest extends WebTestCase
 {
-    use ResetDatabase;
+    use CsrfAssistant;
+
     use Factories;
     use InteractsWithLiveComponents;
-    use CsrfAssistant;
+    use ResetDatabase;
+    use TrouveEntites;
 
     /** Le limiteur de commandes partage un cache persistant : on le vide pour isoler chaque test. */
     protected function setUp(): void
@@ -50,6 +53,10 @@ final class CheckoutTest extends WebTestCase
 
     /** @param array<string, mixed> $surcharge */
     /** @param array<string, string> $serveur */
+    /**
+     * @param array<string, mixed> $surcharge
+     * @param array<string, mixed> $serveur
+     */
     private function soumettre(KernelBrowser $client, array $surcharge = [], bool $invite = true, array $serveur = []): void
     {
         $champs = [
@@ -189,7 +196,7 @@ final class CheckoutTest extends WebTestCase
 
         $this->assertResponseStatusCodeSame(303);
         $this->em()->clear();
-        $this->assertSame(10, $this->em()->find(Product::class, $produit->getId())->getStock());
+        $this->assertSame(10, $this->trouver(Product::class, $produit->getId())->getStock());
     }
 
     public function testPageDeCommandeInviteAccessibleDansLaMemeSessionEtInterditeAilleurs(): void
@@ -217,7 +224,7 @@ final class CheckoutTest extends WebTestCase
         $client->request('GET', '/commande/'.$id);
         $lien = $client->getCrawler()->filter('a[href*="/suivi"]');
         $this->assertCount(1, $lien, 'La page de confirmation doit proposer le lien de suivi.');
-        $url = $lien->attr('href');
+        $url = (string) $lien->attr('href');
 
         $client->restart();
         $client->request('GET', $url);
@@ -234,7 +241,7 @@ final class CheckoutTest extends WebTestCase
         $this->soumettre($client);
         $id = $this->uuidDepuisRedirection($client);
         $client->request('GET', '/commande/'.$id);
-        $url = $client->getCrawler()->filter('a[href*="/suivi"]')->attr('href');
+        $url = (string) $client->getCrawler()->filter('a[href*="/suivi"]')->attr('href');
 
         $visiteur = $client;
         $visiteur->restart();
@@ -244,8 +251,8 @@ final class CheckoutTest extends WebTestCase
             'sans signature' => '/commande/'.$id.'/suivi',
             'identifiant d\'une autre commande' => preg_replace('#/commande/[0-9a-f-]{36}/#', '/commande/'.\Symfony\Component\Uid\Uuid::v7()->toRfc4122().'/', $url),
         ] as $cas => $urlAlteree) {
-            $visiteur->request('GET', $urlAlteree);
-            $this->assertContains($visiteur->getResponse()->getStatusCode(), [403, 404], sprintf('Cas « %s » : l\'accès doit être refusé.', $cas));
+            $visiteur->request('GET', (string) $urlAlteree);
+            $this->assertContains($visiteur->getResponse()->getStatusCode(), [403, 404], \sprintf('Cas « %s » : l\'accès doit être refusé.', $cas));
         }
     }
 
@@ -282,7 +289,7 @@ final class CheckoutTest extends WebTestCase
         $this->soumettre($client, ['recipientName' => 'Paul Durand'], invite: false);
 
         $this->assertResponseStatusCodeSame(303);
-        $commande = $this->em()->find(Order::class, $this->uuidDepuisRedirection($client));
+        $commande = $this->trouver(Order::class, $this->uuidDepuisRedirection($client));
         $this->assertSame('paul@example.com', $commande->getCustomerEmail());
         $this->assertSame($utilisateur->getId()->toRfc4122(), $commande->getCustomer()?->getId()->toRfc4122());
         $client->followRedirect();
@@ -367,8 +374,8 @@ final class CheckoutTest extends WebTestCase
         for ($i = 1; $i <= 10; ++$i) {
             $this->ajouterAuPanier($client, $produit);
             // Emails distincts : le limiteur par email (3 / heure) ne doit pas masquer le limiteur par IP.
-            $this->soumettre($client, ['email' => sprintf('client%d@example.com', $i)]);
-            $this->assertResponseStatusCodeSame(303, sprintf('La commande %d doit être acceptée.', $i));
+            $this->soumettre($client, ['email' => \sprintf('client%d@example.com', $i)]);
+            $this->assertResponseStatusCodeSame(303, \sprintf('La commande %d doit être acceptée.', $i));
         }
 
         $this->ajouterAuPanier($client, $produit);
@@ -387,7 +394,7 @@ final class CheckoutTest extends WebTestCase
         foreach (['victime@example.com', 'Victime@Example.com', ' VICTIME@example.com'] as $i => $email) {
             $this->ajouterAuPanier($client, $produit);
             $this->soumettre($client, ['email' => $email], serveur: ['REMOTE_ADDR' => '10.0.0.'.($i + 1)]);
-            $this->assertResponseStatusCodeSame(303, sprintf('La commande %d doit être acceptée.', $i + 1));
+            $this->assertResponseStatusCodeSame(303, \sprintf('La commande %d doit être acceptée.', $i + 1));
         }
 
         $this->ajouterAuPanier($client, $produit);
@@ -415,7 +422,7 @@ final class CheckoutTest extends WebTestCase
         $this->soumettre($client);
         $id = $this->uuidDepuisRedirection($client);
         $client->request('GET', '/commande/'.$id);
-        $url = $client->getCrawler()->filter('a[href*="/suivi"]')->attr('href');
+        $url = (string) $client->getCrawler()->filter('a[href*="/suivi"]')->attr('href');
 
         parse_str((string) parse_url($url, \PHP_URL_QUERY), $requete);
         $this->assertArrayHasKey('_expiration', $requete);

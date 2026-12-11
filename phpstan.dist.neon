@@ -1,0 +1,19 @@
+# PHPStan : niveau maximal atteignable proprement (pas de baseline).
+parameters:
+    level: 8
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - config/reference.php
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object-manager.php
+    ignoreErrors:
+        # Faux positif assumé : `Product::$category` est nullable en PHP (propriété non initialisée avant
+        # la saisie du formulaire) alors que la colonne est NOT NULL ; la contrainte #[Assert\NotNull]
+        # garantit la cohérence avant tout enregistrement.
+        -
+            message: '#Property App\\Entity\\Product::\$category type mapping mismatch#'
+            path: src/Entity/Product.php

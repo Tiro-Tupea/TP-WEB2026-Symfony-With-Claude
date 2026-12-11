@@ -21,7 +21,7 @@ final class CheckoutDataTest extends TestCase
         $validateur = Validation::createValidatorBuilder()->enableAttributeMapping()->getValidator();
         $champs = [];
         foreach ($validateur->validate($donnees, null, $groupes) as $violation) {
-            $champs[$violation->getPropertyPath()][] = $violation->getMessage();
+            $champs[$violation->getPropertyPath()][] = (string) $violation->getMessage();
         }
 
         return $champs;
@@ -66,7 +66,7 @@ final class CheckoutDataTest extends TestCase
     {
         $violations = $this->violations($this->valide(['postalCode' => $codePostal]));
 
-        $this->assertSame($attendu, !isset($violations['postalCode']), sprintf('Le code postal « %s » doit être %s.', $codePostal, $attendu ? 'accepté' : 'refusé'));
+        $this->assertSame($attendu, !isset($violations['postalCode']), \sprintf('Le code postal « %s » doit être %s.', $codePostal, $attendu ? 'accepté' : 'refusé'));
     }
 
     public function testCodePostalVideEstRefuse(): void
@@ -124,7 +124,7 @@ final class CheckoutDataTest extends TestCase
         $violations = $this->violations(new CheckoutData());
 
         foreach (['recipientName', 'line1', 'postalCode', 'city'] as $champ) {
-            $this->assertArrayHasKey($champ, $violations, sprintf('Le champ « %s » est obligatoire.', $champ));
+            $this->assertArrayHasKey($champ, $violations, \sprintf('Le champ « %s » est obligatoire.', $champ));
         }
         $this->assertArrayNotHasKey('line2', $violations);
         $this->assertArrayNotHasKey('phone', $violations);
@@ -177,7 +177,7 @@ final class CheckoutDataTest extends TestCase
         $violations = $this->violations($this->valide(['firstName' => $nom, 'lastName' => $nom, 'recipientName' => $nom]), ['Default', 'guest']);
 
         foreach (['firstName', 'lastName', 'recipientName'] as $champ) {
-            $this->assertSame($attendu, !isset($violations[$champ]), sprintf('« %s » dans %s doit être %s.', $nom, $champ, $attendu ? 'accepté' : 'refusé'));
+            $this->assertSame($attendu, !isset($violations[$champ]), \sprintf('« %s » dans %s doit être %s.', $nom, $champ, $attendu ? 'accepté' : 'refusé'));
         }
     }
 

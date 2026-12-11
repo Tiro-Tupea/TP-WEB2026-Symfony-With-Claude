@@ -48,7 +48,7 @@ final class AddToCartButtonComponent
             $effective = $cart->add($this->product, $requested);
             $this->success = true;
             $this->feedback = $effective < $requested
-                ? sprintf('Ajouté au panier. Quantité limitée à %d (stock disponible).', $effective)
+                ? \sprintf('Ajouté au panier. Quantité limitée à %d (stock disponible).', $effective)
                 : 'Ajouté au panier.';
         } catch (CartException $e) {
             $this->success = false;
