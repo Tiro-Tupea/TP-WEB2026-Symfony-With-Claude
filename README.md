@@ -9,7 +9,7 @@ Plateforme e-commerce factice, sur le thème des **instruments à vent**, réali
 
 ## Stack
 
-PHP 8.5 · Symfony 7.4 LTS · Doctrine ORM 3 · MariaDB 11.4 · Twig, AssetMapper et Symfony UX (sans Node.js) · VichUploaderBundle et LiipImagineBundle · EasyAdminBundle 5 · `symfony/workflow` · Docker (développement).
+Instruments à vent
 
 ## Prérequis
 
@@ -36,11 +36,12 @@ Ensuite :
 | phpMyAdmin | http://localhost:8080 |
 | Mailpit (emails) | http://localhost:8025 |
 
-Comptes de démonstration (développement uniquement) : `admin@example.com` (administrateur) et `client@example.com`, mot de passe `demo1234`.
+**Objectif** : Présentation d'une famille d'instruments de musique à vent. Ce dépôt contient une plateforme e-commerce factice (sandbox / démonstrateur technique) construite avec **Symfony 7.4 LTS**.
+L'objectif est de produire un code de qualité production (architecture propre, typage strict, transactions ACID) tout en simulant les processus externes lourds (paiement, expédition, emails).
 
-Lancer les tests : `docker compose exec -T php php bin/phpunit`.
+**Public cible** : Passionnés de musique et d'instruments à vent.
 
-Sur macOS, si la commande `docker` n'est pas trouvée : `export PATH="$HOME/.docker/bin:$PATH"`.
+**Langue du projet** : Ce projet se fait entièrement en français : code (commentaires, messages de validation, noms de commits), documentation, et échanges. Par contre, il sera dans un second temps traduit dans des langues étrangères : anglais.
 
 ## Documentation
 
