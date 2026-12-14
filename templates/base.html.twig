@@ -4,7 +4,7 @@
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}Accueil{% endblock %} · Souffle &amp; Anche</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.1em%22 font-size=%2290%22>🎷</text></svg>">
+        <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
         {% block stylesheets %}
         {% endblock %}
 
@@ -13,18 +13,18 @@
         {% endblock %}
     </head>
     <body>
+        {% import '_partials/icons.html.twig' as ui %}
+        <a class="skip-link" href="#contenu">Aller au contenu</a>
         <header class="site-header">
             <div class="container header-inner">
-                <a class="brand" href="{{ path('app_home') }}">Souffle &amp; Anche</a>
+                <a class="brand" href="{{ path('app_home') }}">{{ ui.icon('mark') }} <span>Souffle <span class="brand-light">&amp; Anche</span></span></a>
                 <nav class="main-nav" aria-label="Navigation principale">
                     <a href="{{ path('app_home') }}">Accueil</a>
                     <a href="{{ path('app_product_index') }}">Catalogue</a>
-                    {% for category in nav_categories() %}
-                        <a class="nav-category" href="{{ path('app_product_index', {categorie: category.slug}) }}">{{ category.name }}</a>
-                    {% endfor %}
                 </nav>
                 <nav class="user-nav" aria-label="Compte">
-                    <a class="cart-link" href="{{ path('app_cart') }}">Panier <twig:CartBadgeComponent /></a>
+                    <a class="search-link" href="{{ path('app_product_index') }}#recherche" aria-label="Rechercher un instrument">{{ ui.icon('search') }}</a>
+                    <a class="cart-link" href="{{ path('app_cart') }}">{{ ui.icon('bag') }} <span class="cart-link-label">Panier</span> <twig:CartBadgeComponent /></a>
                     {% if is_granted('IS_AUTHENTICATED') %}
                         {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('admin') }}">Back-office</a>{% endif %}
                         <a href="{{ path('app_account') }}">Mon compte</a>
@@ -40,18 +40,27 @@
             </div>
         </header>
 
-        <main class="container">
-            {% for type, messages in app.flashes %}
-                {% for message in messages %}
-                    <p class="flash flash-{{ type }}">{{ message }}</p>
-                {% endfor %}
-            {% endfor %}
-            {% block body %}{% endblock %}
+        <main id="contenu">
+            {% set flashes = app.flashes %}
+            {% if flashes is not empty %}
+                <div class="container flash-zone">
+                    {% for type, messages in flashes %}
+                        {% for message in messages %}
+                            <p class="flash flash-{{ type }}">{{ message }}</p>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+            {% endif %}
+            {% block hero %}{% endblock %}
+            <div class="container page">
+                {% block body %}{% endblock %}
+            </div>
         </main>
 
         <footer class="site-footer">
-            <div class="container">
+            <div class="container footer-inner">
                 <p>Souffle &amp; Anche, instruments à vent pour passionnés. Boutique de démonstration : aucun paiement réel. Livraison en Belgique, prix TTC.</p>
+                <a class="to-top" href="#contenu">Haut de page {{ ui.icon('up-right') }}</a>
             </div>
         </footer>
     </body>

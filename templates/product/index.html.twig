@@ -3,14 +3,44 @@
 {% block title %}{{ category ? category.name : 'Catalogue' }}{% endblock %}
 
 {% block body %}
-    <h1>{{ category ? category.name : 'Catalogue' }}</h1>
-    {% if category and category.description %}<p>{{ category.description }}</p>{% endif %}
-    {% if category %}<p><a href="{{ path('app_product_index') }}">Voir tout le catalogue</a></p>{% endif %}
+    {% set params = {}|merge(category ? {categorie: category.slug} : {})|merge(query.searchTerm ? {q: query.searchTerm} : {})|merge('nom' != query.tri.value ? {tri: query.tri.value} : {}) %}
+    <div class="section-head">
+        <div>
+            <p class="eyebrow">Le catalogue</p>
+            <h1>{{ category ? category.name : 'Catalogue' }}</h1>
+        </div>
+        {% if category and category.description %}<p class="section-note">{{ category.description }}</p>{% endif %}
+    </div>
+
+    <form id="recherche" class="catalogue-filters" method="get" action="{{ path('app_product_index') }}" role="search">
+        {% if category %}<input type="hidden" name="categorie" value="{{ category.slug }}">{% endif %}
+        <div class="filter-field">
+            <label for="champ-recherche">Rechercher</label>
+            <input id="champ-recherche" type="search" name="q" value="{{ query.q }}" maxlength="100" placeholder="Flûte, Yamaha, saxophone…">
+        </div>
+        <div class="filter-field">
+            <label for="champ-tri">Trier par</label>
+            <select id="champ-tri" name="tri">
+                {% for sort in sorts %}
+                    <option value="{{ sort.value }}"{{ sort == query.tri ? ' selected' }}>{{ sort.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" class="button">Appliquer</button>
+    </form>
+
+    <nav class="chips" aria-label="Filtrer par catégorie">
+        {% set chipParams = {}|merge(query.searchTerm ? {q: query.searchTerm} : {})|merge('nom' != query.tri.value ? {tri: query.tri.value} : {}) %}
+        <a href="{{ path('app_product_index', chipParams) }}"{% if not category %} aria-current="page"{% endif %}>Tout le catalogue</a>
+        {% for c in categories %}
+            <a href="{{ path('app_product_index', chipParams|merge({categorie: c.slug})) }}"{% if category and category.id == c.id %} aria-current="page"{% endif %}>{{ c.name }}</a>
+        {% endfor %}
+    </nav>
 
     {% if page.items is empty %}
         <p>Aucun produit à afficher.</p>
     {% else %}
-        <p class="result-count">{{ page.total }} produit{{ page.total > 1 ? 's' : '' }}</p>
+        <p class="result-count" role="status">{{ page.total }} produit{{ page.total > 1 ? 's' : '' }}{% if query.searchTerm %} pour « {{ query.searchTerm }} »{% endif %}</p>
         <div class="product-grid">
             {% for product in page.items %}
                 {{ include('_partials/product_card.html.twig') }}
@@ -19,7 +49,6 @@
     {% endif %}
 
     {% if page.pageCount > 1 %}
-        {% set params = category ? {categorie: category.slug} : {} %}
         <nav class="pagination" aria-label="Pagination">
             {% if page.hasPrevious %}
                 <a href="{{ path('app_product_index', params|merge({page: page.page - 1})) }}" rel="prev">&laquo; Précédente</a>

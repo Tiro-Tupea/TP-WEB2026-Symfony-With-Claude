@@ -1,0 +1,8 @@
+[
+  {"id":"saxophone","name":"Alto Saxophone","category":"woodwind","detail":"E♭ · Lacquered brass","priceCents":124000,"description":"A warm, centered voice with an easy response for ensemble playing or a first jazz solo.","imagePath":"instruments/saxophone.webp"},
+  {"id":"clarinet","name":"B♭ Clarinet","category":"woodwind","detail":"B♭ · Grenadilla wood","priceCents":86000,"description":"A rich lower register and a clean, focused upper range.","imagePath":"instruments/clarinet.webp"},
+  {"id":"trumpet","name":"Bass Trumpet","category":"bass","detail":"B♭ · Lacquered brass","priceCents":148000,"description":"Familiar valve action with a darker, fuller sound than a standard trumpet.","imagePath":"instruments/trumpet.webp"},
+  {"id":"flute","name":"Concert Flute","category":"woodwind","detail":"C · Silver-plated","priceCents":72000,"description":"A clear upper register and light touch, at home in solos and chamber music.","imagePath":"instruments/flute.webp"},
+  {"id":"tuba","name":"Rotary Bass Tuba","category":"bass","detail":"BB♭ · Lacquered brass","priceCents":348000,"description":"A broad, grounded sound with four rotary valves and an extended lower range.","imagePath":"instruments/tuba.webp"},
+  {"id":"euphonium","name":"Concert Euphonium","category":"bass","detail":"B♭ · Lacquered brass","priceCents":186000,"description":"A rounded tone and fluid response for lyrical solos or the brass section.","imagePath":"instruments/euphonium.webp"}
+]

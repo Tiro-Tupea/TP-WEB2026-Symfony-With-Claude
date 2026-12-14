@@ -25,6 +25,29 @@ use Zenstruck\Foundry\Story;
 #[AsFixture(name: 'main')]
 final class AppStory extends Story
 {
+    /**
+     * Photo du design par catégorie (slug => fichier). Les catégories sans photo propre reprennent
+     * la photo du design la plus proche (choix utilisateur, 2026-12-14). Toute catégorie doit y figurer.
+     */
+    private const PHOTOS_CATEGORIE = [
+        'flutes-traversieres' => 'demo/flutes-traversieres.webp',
+        'clarinettes' => 'demo/clarinettes.webp',
+        'saxophones' => 'demo/saxophones.webp',
+        'trompettes' => 'demo/trompettes.webp',
+        'tubas-euphoniums' => 'demo/tubas-euphoniums.webp',
+        'hautbois' => 'demo/clarinettes.webp',
+        'bassons' => 'demo/clarinettes.webp',
+        'harmonicas-flutes-a-bec' => 'demo/flutes-traversieres.webp',
+        'anches' => 'demo/saxophones.webp',
+        'trombones' => 'demo/trompettes.webp',
+        'becs-embouchures' => 'demo/trompettes.webp',
+        'cors' => 'demo/tubas-euphoniums.webp',
+        'etuis-accessoires' => 'demo/saxophones.webp',
+    ];
+
+    /** Photo spécifique à un produit (nom => fichier). */
+    private const PHOTOS_PRODUIT = ['Conn 20J tuba en si bémol' => 'demo/tuba.webp'];
+
     /** @var array<string, array{0: string, 1: string}> slug => [nom, description] */
     private const CATEGORIES = [
         'flutes-traversieres' => ['Flûtes traversières', 'Flûtes traversières d\'étude, intermédiaires et professionnelles.'],
@@ -133,7 +156,7 @@ final class AppStory extends Story
                 'priceInCents' => $prix,
                 'vatRate' => VatRate::Standard,
                 'stock' => $stock,
-                'imageFilename' => 'demo/'.$slugCategorie.'.png',
+                'imageFilename' => self::PHOTOS_PRODUIT[$nom] ?? self::PHOTOS_CATEGORIE[$slugCategorie],
             ]);
         }
 
@@ -146,7 +169,7 @@ final class AppStory extends Story
             'priceInCents' => 549000,
             'stock' => 0,
             'isActive' => false,
-            'imageFilename' => 'demo/saxophones.png',
+            'imageFilename' => 'demo/saxophones.webp',
         ]);
 
         // Commandes de démo : soumises par le workflow `order_process` (payer déclenche l'abonné : stock décrémenté, email de confirmation ; pas de commande remboursée, politique de stock à décider).

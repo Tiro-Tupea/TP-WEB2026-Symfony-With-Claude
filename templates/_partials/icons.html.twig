@@ -1,0 +1,11 @@
+{# Icônes SVG décoratives (aria-hidden) : {% import '_partials/icons.html.twig' as ui %}{{ ui.icon('search') }} #}
+{% macro icon(name) %}
+    <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        {% if name == 'mark' %}<path d="M3 6.5h12.5a2.5 2.5 0 1 0-2.5-2.5M2 12h18a2 2 0 1 1-2 2M4 17.5h9.5a2 2 0 1 1-2 2"/>
+        {% elseif name == 'search' %}<circle cx="10.75" cy="10.75" r="5.75"/><path d="m15 15 4.5 4.5"/>
+        {% elseif name == 'bag' %}<path d="M5.5 8.5h13l1 12h-15l1-12Z M9 9V6a3 3 0 0 1 6 0v3"/>
+        {% elseif name == 'arrow' %}<path d="M3.5 12h16m-6-6 6 6-6 6"/>
+        {% elseif name == 'close' %}<path d="m6 6 12 12M18 6 6 18"/>
+        {% else %}<path d="M6 18 18 6M8 6h10v10"/>{% endif %}
+    </svg>
+{% endmacro %}
