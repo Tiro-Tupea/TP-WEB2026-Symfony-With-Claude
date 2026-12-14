@@ -41,3 +41,4 @@
 # Sauvegardes de la base et verrou de déploiement (VPS)
 /backups/
 /.deploy.lock
+

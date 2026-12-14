@@ -231,7 +231,12 @@ h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); margin: 1.5rem 0 0.75rem; }
 .form-stack :where(input[type="text"], input[type="email"], input[type="password"], input[type="tel"], select) {
     min-height: 44px; padding: 0 0.7rem; border: 1px solid var(--c-border); background: #fff; font: inherit; border-radius: 0;
 }
+/* Lignes rendues par form_row() (<div> label + champ + erreurs) : label au-dessus, champ pleine largeur. */
+.form-stack > div { display: flex; flex-direction: column; gap: 0.35rem; }
+.form-stack > div:has(> input[type="checkbox"]) { flex-direction: row; align-items: center; gap: 0.5rem; }
+.form-stack :where(input[type="text"], input[type="email"], input[type="password"], input[type="tel"], select) { width: 100%; box-sizing: border-box; }
 .form-stack label { font-weight: 600; margin-top: 0.5rem; }
+.form-stack > div:has(> input[type="checkbox"]) label { margin-top: 0; }
 .form-stack .checkbox { font-weight: 400; }
 .form-stack button { margin-top: 1rem; }
 .form-stack ul { color: var(--c-danger); list-style: none; padding: 0; margin: 0.2rem 0 0; font-size: 0.9rem; }
