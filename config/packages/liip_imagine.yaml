@@ -13,6 +13,12 @@ liip_imagine:
                 data_root: '%kernel.project_dir%/public/uploads/products'
 
     filter_sets:
+        # Cartes du catalogue : rapport 1,4 du design (708×506).
+        product_card:
+            quality: 82
+            filters:
+                thumbnail: { size: [708, 506], mode: outbound }
+
         product_thumbnail:
             quality: 85
             filters:

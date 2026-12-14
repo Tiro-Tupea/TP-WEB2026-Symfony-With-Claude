@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Dto\CatalogueQuery;
 use App\Entity\Product;
+use App\Enum\CatalogueSort;
 use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;
 use Symfony\Bridge\Doctrine\Attribute\MapEntity;
@@ -33,8 +34,11 @@ final class ProductController extends AbstractController
         }
 
         return $this->render('product/index.html.twig', [
-            'page' => $this->products->paginateActive($query->page, CatalogueQuery::PER_PAGE, $category),
+            'page' => $this->products->paginateActive($query->page, CatalogueQuery::PER_PAGE, $category, $query->searchTerm(), $query->tri),
             'category' => $category,
+            'query' => $query,
+            'categories' => $this->categories->findAllOrderedByName(),
+            'sorts' => CatalogueSort::cases(),
         ]);
     }
 

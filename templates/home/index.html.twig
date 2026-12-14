@@ -1,16 +1,34 @@
 {% extends 'base.html.twig' %}
+{% import '_partials/icons.html.twig' as ui %}
 
 {% block title %}Instruments à vent{% endblock %}
 
-{% block body %}
-    <section class="hero">
-        <h1>Souffle &amp; Anche</h1>
-        <p>Flûtes, clarinettes, saxophones, cuivres et accessoires : le matériel des passionnés d'instruments à vent, livré partout en Belgique.</p>
-        <a class="button" href="{{ path('app_product_index') }}">Parcourir le catalogue</a>
+{% block hero %}
+    <section class="hero" aria-labelledby="titre-accueil">
+        <div class="container hero-inner">
+            <div class="hero-copy">
+                <p class="eyebrow">La boutique des instruments à vent</p>
+                <h1 id="titre-accueil">L'art du<br><em>souffle.</em></h1>
+                <p class="hero-intro">Une sélection soignée de bois et de cuivres, pour la façon dont vous jouez. Livraison partout en Belgique.</p>
+                <a class="hero-cta" href="{{ path('app_product_index') }}">Parcourir le catalogue {{ ui.icon('arrow') }}</a>
+            </div>
+            <figure class="hero-media">
+                <img src="{{ asset('images/hero.webp') }}" alt="" width="1536" height="864" fetchpriority="high">
+                <figcaption>À l'honneur · Le saxophone</figcaption>
+            </figure>
+        </div>
     </section>
+{% endblock %}
 
-    <section>
-        <h2>Nos catégories</h2>
+{% block body %}
+    <section class="home-section" aria-labelledby="titre-categories">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Le catalogue</p>
+                <h2 id="titre-categories">Nos catégories</h2>
+            </div>
+            <p class="section-note">De la voix claire de la flûte à la profondeur des cuivres graves.</p>
+        </div>
         <ul class="category-list">
             {% for category in categories %}
                 <li><a href="{{ path('app_product_index', {categorie: category.slug}) }}">{{ category.name }}</a></li>
@@ -18,8 +36,13 @@
         </ul>
     </section>
 
-    <section>
-        <h2>Nouveautés</h2>
+    <section class="home-section" aria-labelledby="titre-nouveautes">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">Dernières arrivées</p>
+                <h2 id="titre-nouveautes">Nouveautés</h2>
+            </div>
+        </div>
         {% if products is empty %}
             <p>Aucun produit pour le moment.</p>
         {% else %}

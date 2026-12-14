@@ -7,6 +7,7 @@ namespace App\Repository;
 use App\Dto\ProductPage;
 use App\Entity\Category;
 use App\Entity\Product;
+use App\Enum\CatalogueSort;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\QueryBuilder;
@@ -41,14 +42,32 @@ class ProductRepository extends ServiceEntityRepository
 
     /**
      * Page de produits actifs, catégorie et marque chargées dans la même requête.
+     * Recherche facultative (nom du produit, de la marque ou de la catégorie) et tri.
      */
-    public function paginateActive(int $page, int $perPage, ?Category $category = null): ProductPage
-    {
+    public function paginateActive(
+        int $page,
+        int $perPage,
+        ?Category $category = null,
+        ?string $search = null,
+        CatalogueSort $sort = CatalogueSort::Name,
+    ): ProductPage {
         $qb = $this->activeWithRelations()
-            ->orderBy('p.name', 'ASC')
-            ->addOrderBy('p.id', 'ASC')
             ->setFirstResult(($page - 1) * $perPage)
             ->setMaxResults($perPage);
+
+        match ($sort) {
+            CatalogueSort::Name => $qb->orderBy('p.name', 'ASC'),
+            CatalogueSort::PriceAsc => $qb->orderBy('p.priceInCents', 'ASC'),
+            CatalogueSort::PriceDesc => $qb->orderBy('p.priceInCents', 'DESC'),
+            CatalogueSort::Newest => $qb->orderBy('p.createdAt', 'DESC'),
+        };
+        // Départage stable : sans lui, la pagination peut répéter ou perdre des lignes.
+        $qb->addOrderBy('p.id', CatalogueSort::Newest === $sort ? 'DESC' : 'ASC');
+
+        if (null !== $search && '' !== $search) {
+            $qb->andWhere('p.name LIKE :search OR b.name LIKE :search OR c.name LIKE :search')
+                ->setParameter('search', '%'.addcslashes($search, '%_\\').'%');
+        }
 
         if (null !== $category) {
             $qb->andWhere('p.category = :category')->setParameter('category', $category->getId(), 'uuid');
