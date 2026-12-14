@@ -1,9 +1,10 @@
-<h1>Merci pour votre commande, {{ order.customerFirstName }} !</h1>
-<p>Votre paiement pour la commande <strong>{{ order.reference }}</strong> a bien été reçu.</p>
+{% trans_default_domain 'emails' %}
+<h1>{{ 'email.confirmation.heading'|trans({name: order.customerFirstName}) }}</h1>
+<p>{{ 'email.confirmation.intro'|trans({reference: '%ref%'})|e|replace({'%ref%': '<strong>' ~ order.reference|e ~ '</strong>'})|raw }}</p>
 
 <table cellpadding="6" cellspacing="0" border="1" style="border-collapse: collapse;">
     <thead>
-        <tr><th align="left">Produit</th><th align="right">Prix unitaire</th><th align="right">Qté</th><th align="right">Total</th></tr>
+        <tr><th align="left">{{ 'email.confirmation.col_product'|trans }}</th><th align="right">{{ 'email.confirmation.col_unit_price'|trans }}</th><th align="right">{{ 'email.confirmation.col_quantity'|trans }}</th><th align="right">{{ 'email.confirmation.col_total'|trans }}</th></tr>
     </thead>
     <tbody>
         {% for item in order.items %}
@@ -18,24 +19,24 @@
 </table>
 
 <p>
-    Sous-total TTC : {{ order.subtotalInCents|price }}<br>
-    Livraison : {{ order.shippingInCents == 0 ? 'offerte' : order.shippingInCents|price }}<br>
-    dont TVA : {{ order.totalTaxInCents|price }}<br>
-    <strong>Total TTC : {{ order.totalInCents|price }}</strong>
+    {{ 'email.confirmation.subtotal'|trans({amount: order.subtotalInCents|price}) }}<br>
+    {{ 'email.confirmation.shipping'|trans({amount: order.shippingInCents == 0 ? 'email.confirmation.shipping_free'|trans : order.shippingInCents|price}) }}<br>
+    {{ 'email.confirmation.vat'|trans({amount: order.totalTaxInCents|price}) }}<br>
+    <strong>{{ 'email.confirmation.total'|trans({amount: order.totalInCents|price}) }}</strong>
 </p>
 
 {% set address = order.shippingAddress %}
 <p>
-    <strong>Livraison à :</strong><br>
+    <strong>{{ 'email.common.ship_to'|trans }}</strong><br>
     {{ address.recipientName }}<br>
     {{ address.line1 }}<br>
     {% if address.line2 %}{{ address.line2 }}<br>{% endif %}
     {{ address.postalCode }} {{ address.city }}<br>
-    Belgique
+    {{ 'email.common.country'|trans }}
 </p>
 
 {% if trackingUrl %}
-    <p>Suivre votre commande (lien valable 7 jours) : <a href="{{ trackingUrl }}">{{ trackingUrl }}</a></p>
+    <p>{{ 'email.common.tracking'|trans }} <a href="{{ trackingUrl }}">{{ trackingUrl }}</a></p>
 {% endif %}
 
-<p><strong>Commande de démonstration.</strong> Boutique de démonstration : aucun paiement réel n'a eu lieu.</p>
+<p><strong>{{ 'email.confirmation.demo_strong'|trans }}</strong> {{ 'email.confirmation.demo_text'|trans }}</p>

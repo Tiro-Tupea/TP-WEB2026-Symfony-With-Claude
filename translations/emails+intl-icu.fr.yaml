@@ -1,0 +1,30 @@
+# Domaine « emails » (français) : sujets et corps des emails transactionnels (lot 5).
+# Format ICU : apostrophe affichée = '''' en YAML entre guillemets simples (voir docs/architecture/traduction.md). Parité stricte avec le fichier « en ».
+email:
+    common:
+        ship_to: 'Livraison à :'
+        country: 'Belgique'
+        tracking: 'Suivre votre commande (lien valable 7 jours) :'
+    confirmation:
+        subject: 'Confirmation de votre commande {reference}'
+        heading: 'Merci pour votre commande, {name} !'
+        intro_prefix: 'Votre paiement pour la commande'
+        intro_suffix: 'a bien été reçu.'
+        intro: 'Votre paiement pour la commande {reference} a bien été reçu.'
+        col_product: 'Produit'
+        col_unit_price: 'Prix unitaire'
+        col_quantity: 'Qté'
+        col_total: 'Total'
+        subtotal: 'Sous-total TTC : {amount}'
+        shipping: 'Livraison : {amount}'
+        shipping_free: 'offerte'
+        vat: 'dont TVA : {amount}'
+        total: 'Total TTC : {amount}'
+        demo_strong: 'Commande de démonstration.'
+        demo_text: 'Boutique de démonstration : aucun paiement réel n''''a eu lieu.'
+    shipped:
+        subject: 'Votre commande {reference} a été expédiée'
+        heading: 'Bonne nouvelle, {name} : votre commande est expédiée !'
+        intro: 'Votre commande {reference} vient de quitter notre entrepôt.'
+        demo_strong: 'Commande de démonstration.'
+        demo_text: 'Boutique de démonstration : aucun colis réel n''''est envoyé.'

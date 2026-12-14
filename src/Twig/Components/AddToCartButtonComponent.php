@@ -7,6 +7,7 @@ namespace App\Twig\Components;
 use App\Entity\Product;
 use App\Service\CartException;
 use App\Service\CartService;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveProp;
@@ -40,7 +41,7 @@ final class AddToCartButtonComponent
     }
 
     #[LiveAction]
-    public function add(CartService $cart): void
+    public function add(CartService $cart, TranslatorInterface $translator): void
     {
         $requested = max(1, $this->quantity);
 
@@ -48,11 +49,11 @@ final class AddToCartButtonComponent
             $effective = $cart->add($this->product, $requested);
             $this->success = true;
             $this->feedback = $effective < $requested
-                ? \sprintf('Ajouté au panier. Quantité limitée à %d (stock disponible).', $effective)
-                : 'Ajouté au panier.';
+                ? $translator->trans('feedback.cart.added_capped', ['max' => $effective])
+                : $translator->trans('feedback.cart.added');
         } catch (CartException $e) {
             $this->success = false;
-            $this->feedback = $e->getMessage();
+            $this->feedback = $e->trans($translator);
         }
 
         $this->quantity = 1;

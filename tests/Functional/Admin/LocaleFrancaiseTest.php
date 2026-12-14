@@ -37,7 +37,7 @@ final class LocaleFrancaiseTest extends WebTestCase
 
     private function connecter(KernelBrowser $client, string $email, string $mdp): void
     {
-        $client->request('POST', '/connexion', [
+        $client->request('POST', '/fr/connexion', [
             '_username' => $email,
             '_password' => $mdp,
             '_csrf_token' => $this->jetonCsrfValide($client, 'authenticate'),

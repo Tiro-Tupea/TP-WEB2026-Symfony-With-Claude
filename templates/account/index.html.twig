@@ -1,31 +1,31 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Mon compte{% endblock %}
+{% block title %}{{ 'account.title'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>Mon compte</h1>
+    <h1>{{ 'account.title'|trans }}</h1>
 
     <dl class="account-details">
-        <dt>Prénom</dt><dd>{{ app.user.firstName }}</dd>
-        <dt>Nom</dt><dd>{{ app.user.lastName }}</dd>
-        <dt>Email</dt><dd>{{ app.user.email }}</dd>
-        <dt>Compte créé le</dt><dd>{{ app.user.createdAt|date('d/m/Y') }}</dd>
+        <dt>{{ 'account.first_name'|trans }}</dt><dd>{{ app.user.firstName }}</dd>
+        <dt>{{ 'account.last_name'|trans }}</dt><dd>{{ app.user.lastName }}</dd>
+        <dt>{{ 'account.email'|trans }}</dt><dd>{{ app.user.email }}</dd>
+        <dt>{{ 'account.created_on'|trans }}</dt><dd>{{ app.user.createdAt|date('format.date'|trans) }}</dd>
     </dl>
 
-    <h2>Mes commandes</h2>
+    <h2>{{ 'account.my_orders'|trans }}</h2>
     {% if orders is empty %}
-        <p>Vous n'avez pas encore passé de commande.</p>
+        <p>{{ 'account.no_orders'|trans }}</p>
     {% else %}
         <table class="cart-table">
             <thead>
-                <tr><th scope="col">Référence</th><th scope="col">Date</th><th scope="col">Statut</th><th scope="col">Total TTC</th></tr>
+                <tr><th scope="col">{{ 'account.reference'|trans }}</th><th scope="col">{{ 'account.date'|trans }}</th><th scope="col">{{ 'account.status'|trans }}</th><th scope="col">{{ 'common.total_incl_vat'|trans }}</th></tr>
             </thead>
             <tbody>
                 {% for order in orders %}
                     <tr>
                         <td><a href="{{ path('app_order_show', {id: order.id.toRfc4122}) }}">{{ order.reference }}</a></td>
-                        <td>{{ order.createdAt|date('d/m/Y', 'Europe/Brussels') }}</td>
-                        <td>{{ order.status.label }}</td>
+                        <td>{{ order.createdAt|date('format.date'|trans, 'Europe/Brussels') }}</td>
+                        <td>{{ order.status|trans }}</td>
                         <td>{{ order.totalInCents|price }}</td>
                     </tr>
                 {% endfor %}

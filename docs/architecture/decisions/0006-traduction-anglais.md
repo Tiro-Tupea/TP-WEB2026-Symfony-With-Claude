@@ -1,7 +1,7 @@
 # 0006 — Traduction de l'interface publique en anglais (préfixe de locale `/fr` et `/en`)
 
 - **Date** : 2026-12-14
-- **Statut** : proposé (points ouverts au § 10, à confirmer par l'utilisateur)
+- **Statut** : accepté (2026-12-14 ; choix utilisateur du § 10 tranchés, correctifs d'audit au § 11)
 - **Périmètre** : front public (gabarits Twig hors `admin/`, composants Live, formulaires, messages de validation, flashs, exceptions affichées, libellés d'enums, emails transactionnels). Le back-office EasyAdmin reste en français et sans préfixe. Le contenu en base (noms et descriptions des produits, catégories, marques) reste en français.
 - **S'appuie sur** : [ADR 0003](0003-panier-checkout-workflow.md) (composants Live, checkout, URL signées de suivi), [ADR 0004](0004-back-office.md) (email d'expédition après commit, back-office), [ADR 0005](0005-integration-design.md) (zéro JS maison, tri `CatalogueSort`).
 
@@ -16,7 +16,7 @@
 - `access_control` : `^/admin` et `^/compte` (ce dernier deviendrait **inopérant** avec un préfixe s'il n'était pas réécrit ; `AccountController` porte heureusement aussi `#[IsGranted('ROLE_USER')]`).
 - Les fixtures (`OrderFactory::payee()`) appliquent `pay` en CLI : `OrderPaidSubscriber` génère alors l'URL de suivi signée **hors requête** — avec une route dont `_locale` devient obligatoire, cela lèverait `MissingMandatoryParametersException`.
 - `LiveControllerAttributesCreator` génère l'URL du composant via le routeur ; le `LocaleListener` de Symfony recopie la locale de la requête dans le contexte du routeur (`_locale`). `TestLiveComponent::setRouteLocale()` existe et filtre `_locale` s'il est nul.
-- `TemplatedEmail::locale()` existe ; `BodyRenderer` rend alors le gabarit dans `LocaleSwitcher::runWithLocale()`, qui positionne aussi `_locale` dans le contexte du routeur. Avec Messenger (prod, `async`), le rendu a lieu lors de l'événement `MessageEvent` « queued », donc encore dans la requête.
+- `TemplatedEmail::locale()` existe ; `BodyRenderer` rend alors le gabarit dans `LocaleSwitcher::runWithLocale()`, qui positionne aussi `_locale` dans le contexte du routeur. Avec Messenger (prod, `async`), `Mailer::send()` (Symfony Mailer 7.4) ne rend qu'un **clone** du message lors de l'événement `MessageEvent` « queued » ; l'**original non rendu** est placé dans la file (`SendEmailMessage`) et **rendu par le worker**, hors requête. La langue reste correcte : `TemplatedEmail::__serialize()` conserve `locale` et `BodyRenderer` rend dans `LocaleSwitcher::runWithLocale()`. En revanche, le contexte Twig (`context`) est sérialisé tel quel dans `messenger_messages` et relu par le worker (voir § 11, M1). En dev/test (transport `sync`), le rendu a lieu dans la requête.
 - ~17 fichiers de tests fonctionnels appellent des URL en dur (`'/commande/'`, `'/compte'`, `'/'`, `'/connexion'`, `'/panier'`, `'/catalogue'`, `'/paiement/'`, `'/commander'`, `'/inscription'`, `'/deconnexion'`) et ~25 `assertResponseRedirects` ; ~110 assertions portent sur du texte français.
 
 ## Décision
@@ -116,6 +116,7 @@
 - Toute URL publique antérieure (Mailpit, favoris) devient 404 ; les liens de suivi déjà envoyés en dev cessent de fonctionner.
 - Les futurs développements Stripe devront générer leurs URL de retour dans la locale courante et déclarer le webhook hors préfixe.
 - Une page d'erreur atteinte sur une URL non routée (ex. `/en/catalogue/pas-un-uuid`) s'affiche en français (pas d'attribut `_locale`) : limitation acceptée.
+- Les correctifs d'audit du § 11 complètent les §§ 3, 4 et 8.
 
 ## 10. Points ouverts (choix de l'utilisateur)
 
@@ -127,3 +128,15 @@ Tranchés par l'utilisateur le 2026-12-14 :
 Restent ouverts :
 - Relecture humaine des traductions anglaises (rédigées par l'agent).
 - Slugs anglais (`/en/cart`) : non prévus, à rouvrir si souhaité.
+
+## 11. Correctifs d'audit (2026-12-14)
+
+Audit de sécurité des lots 1 à 5 ; décisions retenues, appliquées par `dev-symfony` :
+
+- **M1 — Contexte des emails = instantané scalaire.** Les emails de paiement et d'expédition ne reçoivent plus l'entité `Order` dans leur contexte Twig, mais un **instantané scalaire de la commande (DTO readonly)** construit au moment de l'envoi : référence, dates, adresse, lignes (nom, marque, quantité, prix unitaire et totaux en centimes `int`), totaux HT/TVA/TTC, port, URL de suivi déjà générée. Raisons : en `async`, le contexte est sérialisé dans `messenger_messages` puis rendu par le worker ; l'entité y arrive avec une collection `items` non initialisée (email d'expédition **sans articles**) et ses données personnelles (client, adresse, relations) seraient sérialisées en base. L'instantané ne contient que ce que le gabarit affiche. Test attendu : rendu correct après un cycle `serialize()`/`unserialize()` du `TemplatedEmail`.
+- **F1 — `access_control` aligné sur les locales.** La règle de `^/compte` est construite à partir de `%app.locale_requirement%` (`^/(?:%app.locale_requirement%)/compte`) ; si le paramètre n'est pas résolu à cet endroit de la configuration de sécurité, la règle reste écrite en dur et un **test de cohérence** vérifie qu'elle couvre chaque locale de `framework.enabled_locales` (ajouter une langue sans mettre à jour la règle doit faire échouer la suite).
+- **F2 — Pas de `|raw` sur un texte traduit non échappé.** Dans les gabarits d'emails (et plus largement), aucune chaîne traduite ne sort en `|raw` ; si un balisage est nécessaire autour d'une valeur dynamique, les paramètres sont échappés **avant** traduction (`|e`) et seul le résultat ainsi construit peut être marqué sûr. Les paramètres issus de saisies (noms, adresse, référence) ne doivent jamais pouvoir injecter de HTML.
+- **I1 — Sélecteur de langue : query en liste blanche.** `locale_alternates()` ne recopie que les paramètres de requête attendus par les pages publiques (`categorie`, `q`, `tri`, `page`), plus `_expiration` sur la page de suivi signée ; tout autre paramètre est abandonné (pas de réflexion de paramètres arbitraires dans les liens, `hreflang` compris).
+- **I2 — Re-signature restreinte.** La re-signature de l'URL de l'autre langue n'a lieu que pour la **route de suivi** (`/commande/{id}/suivi`), seulement si la requête courante porte une signature valide **et** un paramètre `_expiration` ; la même expiration est reprise, jamais prolongée. Une URL signée sans expiration n'est jamais re-signée (le sélecteur pointe alors vers l'accueil de chaque langue) : le sélecteur ne peut pas servir d'oracle de signature pour d'autres routes ni produire de lien permanent.
+
+Conséquences : aucune migration ; les gabarits d'emails lisent l'instantané au lieu de l'entité ; tests ajoutés pour M1 (sérialisation), F1 (cohérence des locales), I1 (paramètre inconnu abandonné) et I2 (pas de re-signature sans `_expiration` ni hors route de suivi).

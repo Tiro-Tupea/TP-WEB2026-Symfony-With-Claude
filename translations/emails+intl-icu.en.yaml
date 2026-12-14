@@ -1,0 +1,30 @@
+# Domain "emails" (English): subjects and bodies of transactional emails (batch 5).
+# ICU format: a displayed apostrophe is written '''' in single-quoted YAML (see docs/architecture/traduction.md). Strict parity with the "fr" file.
+email:
+    common:
+        ship_to: 'Delivery to:'
+        country: 'Belgium'
+        tracking: 'Track your order (link valid for 7 days):'
+    confirmation:
+        subject: 'Confirmation of your order {reference}'
+        heading: 'Thank you for your order, {name}!'
+        intro_prefix: 'Your payment for order'
+        intro_suffix: 'has been received.'
+        intro: 'Your payment for order {reference} has been received.'
+        col_product: 'Product'
+        col_unit_price: 'Unit price'
+        col_quantity: 'Qty'
+        col_total: 'Total'
+        subtotal: 'Subtotal (incl. VAT): {amount}'
+        shipping: 'Shipping: {amount}'
+        shipping_free: 'free'
+        vat: 'of which VAT: {amount}'
+        total: 'Total (incl. VAT): {amount}'
+        demo_strong: 'Demo order.'
+        demo_text: 'Demo shop: no real payment has been made.'
+    shipped:
+        subject: 'Your order {reference} has been shipped'
+        heading: 'Good news, {name}: your order has been shipped!'
+        intro: 'Your order {reference} has just left our warehouse.'
+        demo_strong: 'Demo order.'
+        demo_text: 'Demo shop: no real parcel is being sent.'

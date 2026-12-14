@@ -260,3 +260,8 @@ h2 { font-size: clamp(1.5rem, 2.5vw, 2rem); margin: 1.5rem 0 0.75rem; }
 @media (prefers-reduced-motion: reduce) {
     .product-media img { transition: none; }
 }
+
+/* Sélecteur de langue (ADR 0006) */
+.user-nav .locale-switcher { display: inline-flex; align-items: center; gap: 0.25rem; }
+.user-nav .locale-switcher a { min-width: 44px; font-weight: 600; letter-spacing: 0.04em; }
+.user-nav .locale-switcher a[aria-current="true"] { color: var(--c-accent); text-decoration: underline; text-underline-offset: 4px; }

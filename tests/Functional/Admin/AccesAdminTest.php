@@ -72,7 +72,7 @@ final class AccesAdminTest extends WebTestCase
 
         $client->request($methode, $chemin);
 
-        $this->assertResponseRedirects('/connexion', null, \sprintf('%s %s doit rediriger l\'anonyme vers la connexion.', $methode, $modele));
+        $this->assertResponseRedirects('/fr/connexion', null, \sprintf('%s %s doit rediriger l\'anonyme vers la connexion.', $methode, $modele));
     }
 
     #[DataProvider('pagesAdmin')]
@@ -116,7 +116,7 @@ final class AccesAdminTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::new()->admin()->create());
 
-        $client->request('GET', '/');
+        $client->request('GET', '/fr');
 
         $this->assertSelectorExists('a[href="/admin"]', 'L\'administrateur doit voir le lien Back-office.');
         $this->assertAnySelectorTextContains('a', 'Back-office');
@@ -127,7 +127,7 @@ final class AccesAdminTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/');
+        $client->request('GET', '/fr');
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorNotExists('a[href="/admin"]', 'Un client ne doit pas voir le lien Back-office.');
@@ -137,7 +137,7 @@ final class AccesAdminTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $client->request('GET', '/');
+        $client->request('GET', '/fr');
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorNotExists('a[href="/admin"]', 'Un anonyme ne doit pas voir le lien Back-office.');

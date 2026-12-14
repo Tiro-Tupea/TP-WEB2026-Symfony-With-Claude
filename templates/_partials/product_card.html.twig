@@ -14,5 +14,5 @@
             <span class="product-open">{{ ui.icon('up-right') }}</span>
         </div>
     </a>
-    {% if product.stock == 0 %}<p class="stock stock-out">Rupture de stock</p>{% endif %}
+    {% if product.stock == 0 %}<p class="stock stock-out">{{ 'common.out_of_stock'|trans }}</p>{% endif %}
 </article>

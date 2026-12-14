@@ -1,0 +1,33 @@
+# Domain "validators" (English): constraint messages, classic format (not ICU: {{ limit }}, {{ value }}).
+# Strict parity with the "fr" file.
+email:
+    required: 'Email is required.'
+    invalid: 'This email is not valid.'
+    taken: 'This email is already in use.'
+first_name:
+    required: 'First name is required.'
+last_name:
+    required: 'Last name is required.'
+recipient_name:
+    required: 'Recipient name is required.'
+address:
+    required: 'Address is required.'
+postal_code:
+    required: 'Postal code is required.'
+    invalid: 'A Belgian postal code must have 4 digits (1000 to 9999).'
+city:
+    required: 'City is required.'
+phone:
+    invalid: 'Invalid phone number.'
+password:
+    required: 'Password is required.'
+    too_short: 'The password must be at least {{ limit }} characters long.'
+    too_weak: 'This password is too weak.'
+    mismatch: 'The two passwords must match.'
+input:
+    name: 'This field may only contain letters, spaces, apostrophes, hyphens and dots.'
+    address: 'This field may not contain links, email addresses or tags (letters, digits, spaces and / , . - '' only).'
+stock:
+    delta_required: 'The change is required.'
+    delta_range: 'The change must be between {{ min }} and {{ max }}.'
+    delta_zero: 'The change cannot be zero.'

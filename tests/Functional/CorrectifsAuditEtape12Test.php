@@ -49,12 +49,12 @@ final class CorrectifsAuditEtape12Test extends WebTestCase
             'plainPassword' => ['first' => 'Vent-Anche-2026-xq!', 'second' => 'Vent-Anche-2026-xq!'],
             '_token' => $this->jetonCsrfValide($client),
         ], $surcharge);
-        $client->request('POST', '/inscription', ['registration_form' => $champs]);
+        $client->request('POST', '/fr/inscription', ['registration_form' => $champs]);
     }
 
     private function tenterConnexion(KernelBrowser $client, string $email, string $mdp, string $ip): void
     {
-        $client->request('POST', '/connexion', [
+        $client->request('POST', '/fr/connexion', [
             '_username' => $email,
             '_password' => $mdp,
             '_csrf_token' => $this->jetonCsrfValide($client, 'authenticate'),
@@ -122,7 +122,7 @@ final class CorrectifsAuditEtape12Test extends WebTestCase
             'city' => 'Bruxelles', 'phone' => '+32 2 123 45 67', 'firstName' => 'Jeanne', 'lastName' => 'Martin',
             'email' => 'jeanne@example.com', '_token' => $this->jetonCsrfValide($client),
         ], $surcharge);
-        $client->request('POST', '/commander', ['checkout_form' => $champs]);
+        $client->request('POST', '/fr/commander', ['checkout_form' => $champs]);
     }
 
     // --- B2 -----------------------------------------------------------------------------------
@@ -133,7 +133,7 @@ final class CorrectifsAuditEtape12Test extends WebTestCase
         $commande = OrderFactory::new()->avecLignes([[ProductFactory::createOne(['stock' => 5]), 1]])->soumise()->create();
         $client->loginUser(UserFactory::new()->admin()->create());
 
-        $client->request('GET', '/commande/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/commande/'.$commande->getId()->toRfc4122());
 
         $this->assertResponseIsSuccessful();
     }
@@ -145,7 +145,7 @@ final class CorrectifsAuditEtape12Test extends WebTestCase
         $commande = OrderFactory::new()->avecLignes([[ProductFactory::createOne(['stock' => 5]), 1]])->soumise()->create();
         $this->assertSame(OrderStatus::PendingPayment, $commande->getStatus());
 
-        $client->request('POST', '/connexion', [
+        $client->request('POST', '/fr/connexion', [
             '_username' => 'admin@example.com',
             '_password' => UserFactory::MOT_DE_PASSE_DEMO,
             '_csrf_token' => $this->jetonCsrfValide($client, 'authenticate'),
@@ -157,7 +157,7 @@ final class CorrectifsAuditEtape12Test extends WebTestCase
             $client->getCookieJar()->expire($nom);
         }
 
-        $client->request('GET', '/commande/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/commande/'.$commande->getId()->toRfc4122());
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -189,7 +189,7 @@ final class CorrectifsAuditEtape12Test extends WebTestCase
         $client = static::createClient();
         ProductFactory::createOne(['imageFilename' => 'demo/cors.png', 'stock' => 3]);
 
-        $client->request('GET', '/');
+        $client->request('GET', '/fr');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('img[src*="/media/cache/"][src*="demo/cors.png"]');
     }

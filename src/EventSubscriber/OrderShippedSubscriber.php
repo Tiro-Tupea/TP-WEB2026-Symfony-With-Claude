@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\EventSubscriber;
 
 use App\Entity\Order;
+use App\Mail\OrderEmailSnapshot;
 use App\Service\Checkout\OrderTrackingUrlGenerator;
 use Psr\Log\LoggerInterface;
 use Symfony\Bridge\Twig\Mime\TemplatedEmail;
@@ -17,6 +18,7 @@ use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Workflow\Event\CompletedEvent;
 use Symfony\Contracts\Service\ResetInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Après la transition `ship` : prévient le client que sa commande est expédiée.
@@ -36,6 +38,7 @@ final class OrderShippedSubscriber implements ResetInterface
         private readonly OrderTrackingUrlGenerator $trackingUrls,
         private readonly LoggerInterface $logger,
         private readonly RequestStack $requestStack,
+        private readonly TranslatorInterface $translator,
         #[Autowire('%app.mailer.from%')]
         private readonly string $from,
     ) {
@@ -83,16 +86,27 @@ final class OrderShippedSubscriber implements ResetInterface
 
     private function send(Order $order): void
     {
+        // Langue du client inconnue (déclenché depuis /admin, sans migration) : message bilingue FR + EN,
+        // liens de suivi signés avec la même expiration pour les deux langues.
+        $expiresAt = new \DateTimeImmutable('+7 days');
+        $guest = $order->isGuest();
+        $subject = \sprintf(
+            '%s / %s',
+            $this->translator->trans('email.shipped.subject', ['reference' => $order->getReference()], 'emails', 'fr'),
+            $this->translator->trans('email.shipped.subject', ['reference' => $order->getReference()], 'emails', 'en'),
+        );
+
         $this->mailer->send(
             (new TemplatedEmail())
                 ->from(new Address($this->from, 'Souffle & Anche'))
                 ->to(new Address($order->getCustomerEmail(), trim($order->getCustomerFirstName().' '.$order->getCustomerLastName())))
-                ->subject(\sprintf('Votre commande %s a été expédiée', $order->getReference()))
+                ->subject($subject)
                 ->htmlTemplate('emails/order_shipped.html.twig')
                 ->textTemplate('emails/order_shipped.txt.twig')
                 ->context([
-                    'order' => $order,
-                    'trackingUrl' => $order->isGuest() ? $this->trackingUrls->generate($order) : null,
+                    'order' => OrderEmailSnapshot::fromOrder($order),
+                    'trackingUrlFr' => $guest ? $this->trackingUrls->generate($order, 'fr', $expiresAt) : null,
+                    'trackingUrlEn' => $guest ? $this->trackingUrls->generate($order, 'en', $expiresAt) : null,
                 ]),
         );
     }

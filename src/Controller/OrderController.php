@@ -17,12 +17,14 @@ use Symfony\Component\HttpKernel\Attribute\IsSignatureValid;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class OrderController extends AbstractController
 {
     public function __construct(
         private readonly OrderTrackingUrlGenerator $trackingUrls,
         private readonly PaymentGatewayInterface $paymentGateway,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -43,8 +45,8 @@ final class OrderController extends AbstractController
     {
         if (!$this->isGranted(OrderVoter::PAY, $order)) {
             $this->addFlash('warning', OrderStatus::PendingPayment === $order->getStatus()
-                ? 'Vous ne pouvez pas payer cette commande.'
-                : 'Cette commande n\'est pas en attente de paiement.');
+                ? $this->translator->trans('flash.cannot_pay')
+                : $this->translator->trans('flash.not_pending'));
 
             return $this->redirectToRoute('app_order_show', ['id' => $order->getId()->toRfc4122()]);
         }

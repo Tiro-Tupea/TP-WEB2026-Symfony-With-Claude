@@ -27,18 +27,18 @@ final class CheckoutFormType extends AbstractType implements DataMapperInterface
     {
         if ($options['include_contact']) {
             $builder
-                ->add('firstName', TextType::class, ['label' => 'Prénom', 'attr' => ['autocomplete' => 'given-name']])
-                ->add('lastName', TextType::class, ['label' => 'Nom', 'attr' => ['autocomplete' => 'family-name']])
-                ->add('email', EmailType::class, ['label' => 'Adresse email', 'attr' => ['autocomplete' => 'email']]);
+                ->add('firstName', TextType::class, ['label' => 'form.first_name', 'attr' => ['autocomplete' => 'given-name']])
+                ->add('lastName', TextType::class, ['label' => 'form.last_name', 'attr' => ['autocomplete' => 'family-name']])
+                ->add('email', EmailType::class, ['label' => 'form.email', 'attr' => ['autocomplete' => 'email']]);
         }
 
         $builder
-            ->add('recipientName', TextType::class, ['label' => 'Nom du destinataire', 'attr' => ['autocomplete' => 'name']])
-            ->add('line1', TextType::class, ['label' => 'Adresse (rue et numéro)', 'attr' => ['autocomplete' => 'address-line1']])
-            ->add('line2', TextType::class, ['label' => 'Complément d\'adresse', 'required' => false, 'attr' => ['autocomplete' => 'address-line2']])
-            ->add('postalCode', TextType::class, ['label' => 'Code postal', 'attr' => ['autocomplete' => 'postal-code', 'inputmode' => 'numeric', 'maxlength' => 4]])
-            ->add('city', TextType::class, ['label' => 'Ville', 'attr' => ['autocomplete' => 'address-level2']])
-            ->add('phone', TelType::class, ['label' => 'Téléphone (facultatif)', 'required' => false, 'attr' => ['autocomplete' => 'tel']])
+            ->add('recipientName', TextType::class, ['label' => 'form.recipient_name', 'attr' => ['autocomplete' => 'name']])
+            ->add('line1', TextType::class, ['label' => 'form.line1', 'attr' => ['autocomplete' => 'address-line1']])
+            ->add('line2', TextType::class, ['label' => 'form.line2', 'required' => false, 'attr' => ['autocomplete' => 'address-line2']])
+            ->add('postalCode', TextType::class, ['label' => 'form.postal_code', 'attr' => ['autocomplete' => 'postal-code', 'inputmode' => 'numeric', 'maxlength' => 4]])
+            ->add('city', TextType::class, ['label' => 'form.city', 'attr' => ['autocomplete' => 'address-level2']])
+            ->add('phone', TelType::class, ['label' => 'form.phone', 'required' => false, 'attr' => ['autocomplete' => 'tel']])
             ->setDataMapper($this);
     }
 

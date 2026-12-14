@@ -19,6 +19,8 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatableInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class CheckoutController extends AbstractController
 {
@@ -27,6 +29,7 @@ final class CheckoutController extends AbstractController
         private readonly OrderPlacer $placer,
         private readonly GuestOrderAccess $guestAccess,
         private readonly PaymentGatewayInterface $paymentGateway,
+        private readonly TranslatorInterface $translator,
         #[Autowire(service: 'limiter.checkout')]
         private readonly RateLimiterFactoryInterface $checkoutLimiter,
         #[Autowire(service: 'limiter.checkout_email')]
@@ -39,7 +42,7 @@ final class CheckoutController extends AbstractController
     {
         $summary = $this->cart->getSummary();
         if ($summary->isEmpty()) {
-            $this->addFlash('warning', 'Votre panier est vide.');
+            $this->addFlash('warning', $this->translator->trans('cart.empty'));
             $this->flashNotices($summary->notices);
 
             return $this->redirectToRoute('app_cart');
@@ -67,7 +70,7 @@ final class CheckoutController extends AbstractController
             // Limiteur par IP puis par email de la commande (clé normalisée en minuscules).
             if (!$this->checkoutLimiter->create($request->getClientIp())->consume()->isAccepted()
                 || !$this->checkoutEmailLimiter->create($email)->consume()->isAccepted()) {
-                $this->addFlash('error', 'Trop de commandes en peu de temps. Veuillez réessayer plus tard.');
+                $this->addFlash('error', $this->translator->trans('flash.checkout_rate_limited'));
 
                 return $this->render('checkout/index.html.twig', ['form' => $form, 'summary' => $summary], new Response(status: Response::HTTP_TOO_MANY_REQUESTS));
             }
@@ -75,19 +78,19 @@ final class CheckoutController extends AbstractController
             try {
                 $order = $this->placer->place($data, $customer);
             } catch (CartChangedException $e) {
-                foreach ($e->getMessages() as $message) {
-                    $this->addFlash('warning', $message);
+                foreach ($e->getTranslatableMessages() as $message) {
+                    $this->addFlash('warning', $message->trans($this->translator));
                 }
 
                 return $this->redirectToRoute('app_cart');
             } catch (EmptyCartException $e) {
-                $this->addFlash('warning', $e->getMessage());
+                $this->addFlash('warning', $e->trans($this->translator));
 
                 return $this->redirectToRoute('app_cart');
             }
 
             $this->guestAccess->grant($order);
-            $this->addFlash('success', \sprintf('Commande %s enregistrée.', $order->getReference()));
+            $this->addFlash('success', $this->translator->trans('flash.checkout_placed', ['reference' => $order->getReference()]));
 
             return $this->redirect($this->paymentGateway->startPayment($order), Response::HTTP_SEE_OTHER);
         }
@@ -98,11 +101,11 @@ final class CheckoutController extends AbstractController
         ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
-    /** @param list<string> $notices */
+    /** @param list<TranslatableInterface> $notices */
     private function flashNotices(array $notices): void
     {
         foreach ($notices as $notice) {
-            $this->addFlash('warning', $notice);
+            $this->addFlash('warning', $notice->trans($this->translator));
         }
     }
 }

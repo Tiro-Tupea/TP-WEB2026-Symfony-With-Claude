@@ -1,0 +1,6 @@
+{# Sélecteur de langue : liens simples, rechargement complet (data-turbo="false"), aucun JS. #}
+<nav class="locale-switcher" aria-label="{{ 'locale_switcher.label'|trans }}">
+    {% for locale, url in locale_alternates() %}
+        <a href="{{ url }}" lang="{{ locale }}" aria-label="{{ ('locale_switcher.' ~ locale)|trans }}" hreflang="{{ locale }}" data-turbo="false"{% if locale == app.request.locale %} aria-current="true"{% endif %}>{{ locale|upper }}</a>
+    {% endfor %}
+</nav>

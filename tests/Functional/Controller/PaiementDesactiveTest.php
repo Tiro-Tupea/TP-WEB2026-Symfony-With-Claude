@@ -34,10 +34,10 @@ final class PaiementDesactiveTest extends WebTestCase
         $commande = OrderFactory::new()->pour($proprietaire)->avecLignes([[ProductFactory::createOne(['stock' => 10]), 1]])->soumise()->create();
         $client->loginUser($proprietaire);
 
-        $client->request('GET', '/paiement/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/paiement/'.$commande->getId()->toRfc4122());
         $this->assertResponseStatusCodeSame(404);
 
-        $client->request('POST', '/paiement/'.$commande->getId()->toRfc4122().'/succes');
+        $client->request('POST', '/fr/paiement/'.$commande->getId()->toRfc4122().'/succes');
         $this->assertResponseStatusCodeSame(404);
     }
 
@@ -48,7 +48,7 @@ final class PaiementDesactiveTest extends WebTestCase
         $commande = OrderFactory::new()->pour($proprietaire)->avecLignes([[ProductFactory::createOne(['stock' => 10]), 1]])->soumise()->create();
         $client->loginUser($proprietaire);
 
-        $client->request('GET', '/paiement/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/paiement/'.$commande->getId()->toRfc4122());
 
         $this->assertResponseIsSuccessful();
         $this->assertTrue(static::getContainer()->getParameter('app.fake_payment_enabled'));

@@ -1,0 +1,242 @@
+# Domain "messages" (English): templates, forms, flashes, displayed exceptions, enums.
+# ICU format: a displayed apostrophe is written '''' in single-quoted YAML, named parameters {name}. Strict parity with the "fr" file.
+format:
+    date: 'd/m/Y'
+    datetime: 'd/m/Y \a\t H:i'
+
+enum:
+    order_status:
+        cart: 'Cart'
+        pending_payment: 'Awaiting payment'
+        paid: 'Paid'
+        shipped: 'Shipped'
+        cancelled: 'Cancelled'
+        refunded: 'Refunded'
+    catalogue_sort:
+        nom: 'Name (A to Z)'
+        prix-croissant: 'Price: low to high'
+        prix-decroissant: 'Price: high to low'
+        nouveautes: 'Newest'
+    vat_rate:
+        '2100': '21%'
+        '1200': '12%'
+        '600': '6%'
+        '0': '0%'
+
+common:
+    free: 'free'
+    country_be: 'Belgium'
+    out_of_stock: 'Out of stock'
+    quantity: 'Quantity'
+    total: 'Total'
+    total_incl_vat: 'Total incl. VAT'
+    shipping: 'Shipping'
+    reference: 'Reference'
+    product: 'Product'
+    browse_catalogue: 'Browse the catalogue'
+    no_image: 'No image'
+
+meta:
+    description: 'Souffle & Anche: wind instruments for enthusiasts, woodwind and brass, delivered across Belgium, VAT included.'
+    home_description: 'A carefully chosen selection of flutes, clarinets, saxophones and brass. Delivery throughout Belgium, VAT included.'
+
+layout:
+    title_default: 'Home'
+    skip_link: 'Skip to content'
+    nav_main: 'Main navigation'
+    nav_account: 'Account'
+    home: 'Home'
+    catalogue: 'Catalogue'
+    search_instrument: 'Search for an instrument'
+    cart: 'Cart'
+    backoffice: 'Back office'
+    my_account: 'My account'
+    logout: 'Log out'
+    login: 'Log in'
+    register: 'Sign up'
+    footer: 'Souffle & Anche, wind instruments for enthusiasts. Demo shop: no real payment is made. Delivery in Belgium, prices include VAT.'
+    to_top: 'Back to top'
+
+locale_switcher:
+    label: 'Language'
+    fr: 'Français'
+    en: 'English'
+
+home:
+    title: 'Wind instruments'
+    eyebrow: 'The wind instrument shop'
+    heading_line1: 'The art of'
+    heading_emphasis: 'breath.'
+    intro: 'A carefully chosen selection of woodwind and brass, for the way you play. Delivery throughout Belgium.'
+    cta: 'Browse the catalogue'
+    featured: 'In the spotlight · The saxophone'
+    catalogue_eyebrow: 'The catalogue'
+    categories_title: 'Our categories'
+    categories_note: 'From the clear voice of the flute to the depth of low brass.'
+    latest_eyebrow: 'Latest arrivals'
+    latest_title: 'New in'
+    no_product: 'No products at the moment.'
+
+catalogue:
+    title: 'Catalogue'
+    eyebrow: 'The catalogue'
+    search_label: 'Search'
+    search_placeholder: 'Flute, Yamaha, saxophone…'
+    sort_label: 'Sort by'
+    apply: 'Apply'
+    filter_by_category: 'Filter by category'
+    all: 'Full catalogue'
+    empty: 'No products to display.'
+    result_count: '{count, plural, one {# product} other {# products}}'
+    result_for: 'for “{term}”'
+    pagination: 'Pagination'
+    previous: 'Previous'
+    next: 'Next'
+    page_of: 'Page {page} of {total}'
+
+product:
+    brand: 'Brand: {brand}'
+    vat_note: 'Incl. VAT at {rate}'
+    stock_low: 'Last few pieces available'
+    stock_in: 'In stock'
+    description: 'Description'
+
+cart:
+    title: 'Cart'
+    heading: 'Your cart'
+    empty: 'Your cart is empty.'
+    price: 'Price'
+    actions: 'Actions'
+    decrease: 'Decrease quantity'
+    increase: 'Increase quantity'
+    remove: 'Remove'
+    subtotal: 'Subtotal ({count, plural, one {# item} other {# items}})'
+    shipping_be: 'Shipping (Belgium)'
+    remaining_for_free: '({amount} more for free shipping)'
+    clear: 'Empty cart'
+    checkout: 'Check out'
+    badge_label: '{count, plural, one {# item in your cart} other {# items in your cart}}'
+    add_quantity: 'Quantity'
+    add: 'Add to cart'
+    view_cart: 'View cart'
+
+checkout:
+    title: 'Checkout'
+    heading: 'Complete my order'
+    contact: 'Your details'
+    ordering_as: 'Order placed under the name of {name} ({email}).'
+    shipping_address: 'Delivery address'
+    country: 'Country: Belgium'
+    confirm: 'Confirm order'
+    summary: 'Summary'
+    subtotal: 'Subtotal'
+    edit_cart: 'Edit my cart'
+
+order:
+    title: 'Order {reference}'
+    heading: 'Order {reference}'
+    placed_on: 'Placed on {date}'
+    status: 'Status:'
+    awaiting_payment: 'Awaiting payment.'
+    pay: 'Pay {amount}'
+    tracking: 'Keep this link to track your order (valid for 7 days):'
+    unit_price: 'Unit price'
+    subtotal_incl_vat: 'Subtotal incl. VAT'
+    total_excl_vat: 'Total excl. VAT'
+    vat: 'VAT'
+    shipping_address: 'Delivery address'
+    confirmation_sent: 'Confirmation sent to {email}.'
+
+payment:
+    title: 'Payment for order {reference}'
+    demo_mode: 'Demo mode'
+    demo_notice: 'simulated payment, no real charge.'
+    awaiting: 'Awaiting payment: bank gateway (simulation).'
+    imitation: 'This imitates a bank gateway: no real payment is made.'
+    amount_due: 'Amount due (incl. VAT)'
+    success: 'Simulate success'
+    failure: 'Simulate failure / insufficient funds'
+    abandon: 'Simulate abandonment'
+    back_to_order: 'Back to the order'
+
+account:
+    title: 'My account'
+    first_name: 'First name'
+    last_name: 'Last name'
+    email: 'Email'
+    created_on: 'Account created on'
+    my_orders: 'My orders'
+    no_orders: 'You have not placed any orders yet.'
+    reference: 'Reference'
+    date: 'Date'
+    status: 'Status'
+
+security:
+    login:
+        title: 'Log in'
+        email: 'Email address'
+        password: 'Password'
+        remember_me: 'Remember me'
+        submit: 'Log in'
+        no_account: 'No account yet?'
+        create_account: 'Create an account'
+    register:
+        title: 'Sign up'
+        heading: 'Create an account'
+        submit: 'Create my account'
+        already: 'Already registered?'
+        login: 'Log in'
+
+# Batch 4: flashes, displayed exceptions, cart notices and feedback, form labels.
+flash:
+    checkout_rate_limited: 'Too many orders in a short time. Please try again later.'
+    checkout_placed: 'Order {reference} placed.'
+    register_rate_limited: 'Too many sign-up attempts. Please try again later.'
+    welcome: 'Welcome, {name}! Your account has been created.'
+    payment_csrf: 'Invalid security token, please try again.'
+    payment_success: 'Payment accepted: order {reference} is paid. A confirmation email has been sent to you.'
+    payment_failure: 'Payment declined: insufficient funds. You can try again.'
+    payment_abandoned: 'Payment abandoned: order {reference} has been cancelled.'
+    cannot_pay_reference: 'You cannot pay for order {reference}.'
+    cannot_pay: 'You cannot pay for this order.'
+    not_pending: 'This order is not awaiting payment.'
+
+error:
+    cart:
+        quantity_min: 'The quantity must be at least 1.'
+        full: 'Your cart is full (maximum {max} different items).'
+        unknown_product: 'Unknown product.'
+        not_in_cart: 'This product is not in your cart.'
+        no_longer_available: 'This product is no longer available.'
+        unavailable: '"{name}" is currently unavailable.'
+        quantity_capped: 'Quantity limited to {max} (available stock).'
+    checkout:
+        product_gone: 'A product in your cart is no longer available.'
+        insufficient_stock: 'Insufficient stock for "{name}" ({stock} available).'
+    payment:
+        insufficient_stock: 'Insufficient stock for "{name}": the payment was not processed.'
+        not_pending: 'Order {reference} is not awaiting payment (status: {status}).'
+
+notice:
+    cart:
+        removed_named: '"{name}" is no longer available and has been removed from your cart.'
+        removed: 'A product is no longer available and has been removed from your cart.'
+        reduced: 'The quantity of "{name}" has been reduced to {max} (available stock).'
+
+feedback:
+    cart:
+        added: 'Added to cart.'
+        added_capped: 'Added to cart. Quantity limited to {max} (available stock).'
+
+form:
+    first_name: 'First name'
+    last_name: 'Last name'
+    email: 'Email address'
+    recipient_name: 'Recipient name'
+    line1: 'Address (street and number)'
+    line2: 'Address line 2'
+    postal_code: 'Postal code'
+    city: 'City'
+    phone: 'Phone (optional)'
+    password: 'Password (12 characters minimum)'
+    password_confirm: 'Confirm password'

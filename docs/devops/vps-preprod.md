@@ -206,7 +206,7 @@ Le certificat réel est obtenu en quelques secondes ; suivre `dcp logs -f caddy`
 
 Le dépôt ne fournit aucun administrateur en préproduction. Recommandé (sans données de démo) :
 
-1. S'inscrire normalement sur `https://preprod.exemple.org/inscription`.
+1. S'inscrire normalement sur `https://preprod.exemple.org/fr/inscription`.
 2. Donner le rôle administrateur à ce compte :
 
 ```bash
@@ -287,7 +287,7 @@ dcp logs -f --tail=100 worker            # emails
 
 Niveau des journaux : en prod, Monolog n'écrit que sur erreur (tampon `fingers_crossed`) et, à ce moment-là, vide le tampon au niveau `info` (et non `debug`). Choix : le niveau `debug` emporterait les requêtes SQL avec leurs paramètres (emails, hachages) ; `info` garde les événements de sécurité (échecs de connexion) utiles à l'audit, ce qu'une exclusion du canal `security` aurait supprimé.
 
-**URL signées et journaux d'accès.** Le lien de suivi d'une commande invitée (`/commande/{id}/suivi?...&_hash=...`) est une URL signée : quiconque la lit tant qu'elle est valide accède à la commande. Pour qu'elle ne traîne pas dans les journaux, nginx journalise sans query string (`$uri`) et Caddy efface le paramètre `_hash`. Par prudence, la **rotation des journaux est obligatoire** (ci-dessous : 5 fichiers de 10 Mo par conteneur) et leur durée de vie doit rester inférieure à la validité du lien (7 jours). Un changement de `APP_SECRET` invalide d'un coup tous les liens signés déjà émis.
+**URL signées et journaux d'accès.** Le lien de suivi d'une commande invitée (`/fr/commande/{id}/suivi?...&_hash=...`, ou `/en/…`) est une URL signée : quiconque la lit tant qu'elle est valide accède à la commande. Pour qu'elle ne traîne pas dans les journaux, nginx journalise sans query string (`$uri`) et Caddy efface le paramètre `_hash`. Par prudence, la **rotation des journaux est obligatoire** (ci-dessous : 5 fichiers de 10 Mo par conteneur) et leur durée de vie doit rester inférieure à la validité du lien (7 jours). Un changement de `APP_SECRET` invalide d'un coup tous les liens signés déjà émis.
 
 Les journaux de l'application vont sur `stderr` au format JSON (Monolog) : ils sont lus par `docker compose logs`. Configurer la rotation du pilote de log Docker (`/etc/docker/daemon.json` : `{"log-driver":"json-file","log-opts":{"max-size":"10m","max-file":"5"}}`, puis `sudo systemctl restart docker`).
 
@@ -349,7 +349,7 @@ Son activation est **explicite** : sans `APP_FAKE_PAYMENT_ENABLED`, elle est dé
 - [ ] `/_profiler`, `/_wdt/x`, `/_error/404` : réponse **404** (`curl -s -o /dev/null -w '%{http_code}\n' https://preprod.exemple.org/_profiler`). Le script de déploiement vérifie `/_profiler`.
 - [ ] HTTPS valide avec le **vrai** certificat (autorité de test retirée) ; `http://preprod.exemple.org` redirige vers `https://`.
 - [ ] HSTS présent : `curl -sI https://preprod.exemple.org/ | grep -i strict-transport`. Démarré à `max-age=300` ; une fois tout validé, passer `HSTS_MAX_AGE=31536000` dans `.env.prod.local` puis `dcp up -d caddy`. (Un HSTS long est difficile à annuler : ne l'activer qu'une fois certain du domaine.)
-- [ ] Cookies `Secure` : `curl -sI -X POST -d 'x=1' https://preprod.exemple.org/connexion | grep -i set-cookie` montre `secure; httponly; samesite=lax`.
+- [ ] Cookies `Secure` : `curl -sI -X POST -d 'x=1' https://preprod.exemple.org/fr/connexion | grep -i set-cookie` montre `secure; httponly; samesite=lax`.
 - [ ] **Aucun enregistrement AAAA (IPv6)** pour le domaine (`dig +short AAAA preprod.exemple.org` vide) : sinon tous les clients IPv6 partageraient la même IP et les limiteurs par IP (§ 3).
 - [ ] Ports ouverts : seuls 22, 80 et 443 répondent depuis Internet (`nmap IP_DU_VPS` depuis un autre poste) ; `dcp ps` ne montre aucun port publié pour `database`, `php`, `nginx`, `worker`.
 - [ ] Un hôte inconnu est refusé : `curl -s -o /dev/null -w '%{http_code}\n' -H 'Host: autre.exemple' http://IP_DU_VPS/` ne renvoie pas de page (réponse vide, connexion coupée par Caddy, code `000`).

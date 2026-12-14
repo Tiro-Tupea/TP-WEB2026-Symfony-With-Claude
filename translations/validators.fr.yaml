@@ -1,0 +1,33 @@
+# Domaine « validators » (français) : messages des contraintes, format classique (pas ICU : {{ limit }}, {{ value }}).
+# Parité stricte avec le fichier « en ». Texte identique aux messages historiques.
+email:
+    required: 'L''email est obligatoire.'
+    invalid: 'Cet email n''est pas valide.'
+    taken: 'Cet email est déjà utilisé.'
+first_name:
+    required: 'Le prénom est obligatoire.'
+last_name:
+    required: 'Le nom est obligatoire.'
+recipient_name:
+    required: 'Le nom du destinataire est obligatoire.'
+address:
+    required: 'L''adresse est obligatoire.'
+postal_code:
+    required: 'Le code postal est obligatoire.'
+    invalid: 'Le code postal belge doit comporter 4 chiffres (1000 à 9999).'
+city:
+    required: 'La ville est obligatoire.'
+phone:
+    invalid: 'Numéro de téléphone invalide.'
+password:
+    required: 'Le mot de passe est obligatoire.'
+    too_short: 'Le mot de passe doit contenir au moins {{ limit }} caractères.'
+    too_weak: 'Ce mot de passe est trop faible.'
+    mismatch: 'Les deux mots de passe doivent être identiques.'
+input:
+    name: 'Ce champ ne peut contenir que des lettres, espaces, apostrophes, traits d''union et points.'
+    address: 'Ce champ ne peut contenir ni lien, ni adresse email, ni balise (lettres, chiffres, espaces et / , . - '' uniquement).'
+stock:
+    delta_required: 'La variation est obligatoire.'
+    delta_range: 'La variation doit être comprise entre {{ min }} et {{ max }}.'
+    delta_zero: 'La variation ne peut pas être nulle.'

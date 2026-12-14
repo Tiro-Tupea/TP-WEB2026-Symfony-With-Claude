@@ -9,29 +9,29 @@
             {% if product.imageFilename %}
                 <img src="{{ product.imageFilename|imagine_filter('product_detail') }}" alt="{{ product.name }}">
             {% else %}
-                <div class="no-image" role="img" aria-label="Pas d'image">Pas d'image</div>
+                <div class="no-image" role="img" aria-label="{{ 'common.no_image'|trans }}">{{ 'common.no_image'|trans }}</div>
             {% endif %}
         </div>
         <div class="product-detail-info">
             <h1>{{ product.name }}</h1>
             <p class="product-meta">
-                {{ product.category.name }}{% if product.brand %} · Marque : {{ product.brand.name }}{% endif %}
+                {{ product.category.name }}{% if product.brand %} · {{ 'product.brand'|trans({brand: product.brand.name}) }}{% endif %}
             </p>
             <p class="product-price product-price-large">{{ product.priceInCents|price }}</p>
-            <p class="vat-note">TTC, dont TVA {{ product.vatRate.label }}</p>
+            <p class="vat-note">{{ 'product.vat_note'|trans({rate: product.vatRate|trans}) }}</p>
 
             {% if product.stock == 0 %}
-                <p class="stock stock-out">Rupture de stock</p>
+                <p class="stock stock-out">{{ 'common.out_of_stock'|trans }}</p>
             {% elseif product.stock <= 3 %}
-                <p class="stock stock-low">Dernières pièces disponibles</p>
+                <p class="stock stock-low">{{ 'product.stock_low'|trans }}</p>
             {% else %}
-                <p class="stock stock-in">En stock</p>
+                <p class="stock stock-in">{{ 'product.stock_in'|trans }}</p>
             {% endif %}
 
             <twig:AddToCartButtonComponent :product="product" />
 
             {% if product.description %}
-                <h2>Description</h2>
+                <h2>{{ 'product.description'|trans }}</h2>
                 <p>{{ product.description|nl2br }}</p>
             {% endif %}
         </div>

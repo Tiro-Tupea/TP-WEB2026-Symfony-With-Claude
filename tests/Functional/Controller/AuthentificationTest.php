@@ -42,12 +42,12 @@ final class AuthentificationTest extends WebTestCase
             'plainPassword' => ['first' => self::MDP_VALIDE, 'second' => self::MDP_VALIDE],
             '_token' => $jeton,
         ], $surcharge);
-        $client->request('POST', '/inscription', ['registration_form' => $champs]);
+        $client->request('POST', '/fr/inscription', ['registration_form' => $champs]);
     }
 
     private function connecter(KernelBrowser $client, string $email, string $mdp, ?string $jeton = null): void
     {
-        $client->request('POST', '/connexion', [
+        $client->request('POST', '/fr/connexion', [
             '_username' => $email,
             '_password' => $mdp,
             '_csrf_token' => $jeton ?? $this->jetonCsrfValide($client, 'authenticate'),
@@ -57,7 +57,7 @@ final class AuthentificationTest extends WebTestCase
     public function testPageConnexionRepondEn200(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/connexion');
+        $client->request('GET', '/fr/connexion');
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('input[name="_username"]');
@@ -67,7 +67,7 @@ final class AuthentificationTest extends WebTestCase
     public function testPageInscriptionRepondEn200(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/inscription');
+        $client->request('GET', '/fr/inscription');
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('form input[type="email"]');
@@ -78,7 +78,7 @@ final class AuthentificationTest extends WebTestCase
         $client = static::createClient();
         $this->inscrire($client, ['email' => '  Jean@Example.com ']);
 
-        $this->assertResponseRedirects('/');
+        $this->assertResponseRedirects('/fr');
         $utilisateur = static::getContainer()->get(UserRepository::class)->findOneBy(['email' => 'jean@example.com']);
         $this->assertNotNull($utilisateur, 'L\'utilisateur doit être créé avec un email normalisé.');
         $this->assertNotSame(self::MDP_VALIDE, $utilisateur->getPassword());
@@ -87,7 +87,7 @@ final class AuthentificationTest extends WebTestCase
         $this->assertSelectorTextContains('.flash-success', 'Bienvenue, Jean');
         $this->assertSelectorTextContains('.user-nav', 'Mon compte', 'Le nouvel inscrit doit être connecté.');
 
-        $client->request('GET', '/compte');
+        $client->request('GET', '/fr/compte');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('.account-details', 'jean@example.com');
     }
@@ -127,7 +127,7 @@ final class AuthentificationTest extends WebTestCase
     public function testInscriptionSansJetonCsrfEstRefusee(): void
     {
         $client = static::createClient();
-        $client->request('POST', '/inscription', ['registration_form' => [
+        $client->request('POST', '/fr/inscription', ['registration_form' => [
             'firstName' => 'Jean', 'lastName' => 'Dupont', 'email' => 'jean@example.com',
             'plainPassword' => ['first' => self::MDP_VALIDE, 'second' => self::MDP_VALIDE],
         ]]);
@@ -153,7 +153,7 @@ final class AuthentificationTest extends WebTestCase
         $this->connecter($client, 'marie@example.com', UserFactory::MOT_DE_PASSE_DEMO);
 
         $this->assertResponseRedirects();
-        $client->request('GET', '/compte');
+        $client->request('GET', '/fr/compte');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('.account-details', 'marie@example.com');
     }
@@ -167,8 +167,8 @@ final class AuthentificationTest extends WebTestCase
         $client->followRedirect();
 
         $this->assertSelectorTextContains('.flash-error', 'Identifiants invalides.');
-        $client->request('GET', '/compte');
-        $this->assertResponseRedirects('/connexion', null, 'Aucune session ne doit avoir été ouverte.');
+        $client->request('GET', '/fr/compte');
+        $this->assertResponseRedirects('/fr/connexion', null, 'Aucune session ne doit avoir été ouverte.');
     }
 
     public function testConnexionSansJetonCsrfEstRefusee(): void
@@ -176,12 +176,12 @@ final class AuthentificationTest extends WebTestCase
         $client = static::createClient();
         UserFactory::createOne(['email' => 'marie@example.com']);
 
-        $client->request('POST', '/connexion', ['_username' => 'marie@example.com', '_password' => UserFactory::MOT_DE_PASSE_DEMO]);
+        $client->request('POST', '/fr/connexion', ['_username' => 'marie@example.com', '_password' => UserFactory::MOT_DE_PASSE_DEMO]);
         $client->followRedirect();
 
         $this->assertSelectorExists('.flash-error', 'Le jeton CSRF absent doit produire une erreur.');
-        $client->request('GET', '/compte');
-        $this->assertResponseRedirects('/connexion');
+        $client->request('GET', '/fr/compte');
+        $this->assertResponseRedirects('/fr/connexion');
     }
 
     public function testConnexionAvecJetonCsrfInvalideEstRefusee(): void
@@ -193,8 +193,8 @@ final class AuthentificationTest extends WebTestCase
         $client->followRedirect();
 
         $this->assertSelectorExists('.flash-error');
-        $client->request('GET', '/compte');
-        $this->assertResponseRedirects('/connexion');
+        $client->request('GET', '/fr/compte');
+        $this->assertResponseRedirects('/fr/connexion');
     }
 
     public function testDeconnexionAvecJetonInvalideNeDeconnectePas(): void
@@ -202,9 +202,9 @@ final class AuthentificationTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('POST', '/deconnexion', ['_csrf_token' => $this->jetonCsrfInvalide()]);
+        $client->request('POST', '/fr/deconnexion', ['_csrf_token' => $this->jetonCsrfInvalide()]);
 
-        $client->request('GET', '/compte');
+        $client->request('GET', '/fr/compte');
         $this->assertResponseIsSuccessful('Une déconnexion sans jeton valide doit être ignorée ou refusée.');
     }
 
@@ -213,17 +213,17 @@ final class AuthentificationTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('POST', '/deconnexion', ['_csrf_token' => $this->jetonCsrfValide($client, 'logout')]);
+        $client->request('POST', '/fr/deconnexion', ['_csrf_token' => $this->jetonCsrfValide($client, 'logout')]);
 
-        $this->assertResponseRedirects('/');
-        $client->request('GET', '/compte');
-        $this->assertResponseRedirects('/connexion');
+        $this->assertResponseRedirects('/fr');
+        $client->request('GET', '/fr/compte');
+        $this->assertResponseRedirects('/fr/connexion');
     }
 
     public function testDeconnexionEnGetEstRefusee(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/deconnexion');
+        $client->request('GET', '/fr/deconnexion');
 
         $this->assertResponseStatusCodeSame(405);
     }
@@ -231,9 +231,9 @@ final class AuthentificationTest extends WebTestCase
     public function testCompteAnonymeRedirigeVersConnexion(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/compte');
+        $client->request('GET', '/fr/compte');
 
-        $this->assertResponseRedirects('/connexion');
+        $this->assertResponseRedirects('/fr/connexion');
     }
 
     public function testUtilisateurConnecteRedirigeDepuisConnexionEtInscription(): void
@@ -241,11 +241,11 @@ final class AuthentificationTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
 
-        $client->request('GET', '/connexion');
-        $this->assertResponseRedirects('/compte');
+        $client->request('GET', '/fr/connexion');
+        $this->assertResponseRedirects('/fr/compte');
 
-        $client->request('GET', '/inscription');
-        $this->assertResponseRedirects('/compte');
+        $client->request('GET', '/fr/inscription');
+        $this->assertResponseRedirects('/fr/compte');
     }
 
     public function testAdminAnonymeEstRedirigeVersConnexion(): void
@@ -253,7 +253,7 @@ final class AuthentificationTest extends WebTestCase
         $client = static::createClient();
         $client->request('GET', '/admin');
 
-        $this->assertResponseRedirects('/connexion', null, 'L\'access_control s\'applique avant le routage.');
+        $this->assertResponseRedirects('/fr/connexion', null, 'L\'access_control s\'applique avant le routage.');
     }
 
     public function testAdminInterditAuRoleUser(): void
@@ -271,7 +271,7 @@ final class AuthentificationTest extends WebTestCase
         $client = static::createClient();
         $client->loginUser(UserFactory::new()->admin()->create(['email' => 'admin@example.com']));
 
-        $client->request('GET', '/compte');
+        $client->request('GET', '/fr/compte');
 
         $this->assertResponseIsSuccessful('ROLE_ADMIN doit hériter de ROLE_USER.');
         $this->assertSelectorTextContains('.account-details', 'admin@example.com');
@@ -280,7 +280,7 @@ final class AuthentificationTest extends WebTestCase
     public function testNavigationAnonymeAfficheConnexionEtInscription(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/');
+        $client->request('GET', '/fr');
 
         $this->assertSelectorTextContains('.user-nav', 'Connexion');
         $this->assertSelectorTextContains('.user-nav', 'Inscription');
@@ -292,7 +292,7 @@ final class AuthentificationTest extends WebTestCase
     {
         $client = static::createClient();
         $client->loginUser(UserFactory::createOne());
-        $client->request('GET', '/');
+        $client->request('GET', '/fr');
 
         $this->assertSelectorTextContains('.user-nav', 'Mon compte');
         $this->assertSelectorTextContains('.user-nav .logout-form', 'Déconnexion');
@@ -313,8 +313,8 @@ final class AuthentificationTest extends WebTestCase
         $client->followRedirect();
 
         $this->assertSelectorExists('.flash-error', 'La connexion doit être refusée après 5 échecs.');
-        $client->request('GET', '/compte');
-        $this->assertResponseRedirects('/connexion');
+        $client->request('GET', '/fr/compte');
+        $this->assertResponseRedirects('/fr/connexion');
 
         static::getContainer()->get('cache.rate_limiter')->clear();
     }
@@ -357,12 +357,12 @@ final class AuthentificationTest extends WebTestCase
         $client = static::createClient();
 
         for ($i = 0; $i < 10; ++$i) {
-            $client->request('GET', '/inscription');
+            $client->request('GET', '/fr/inscription');
             $this->assertResponseStatusCodeSame(200);
         }
 
         $this->inscrire($client);
-        $this->assertResponseRedirects('/', null, 'Le premier POST doit passer après 10 GET.');
+        $this->assertResponseRedirects('/fr', null, 'Le premier POST doit passer après 10 GET.');
     }
 
     public function testConnexionAvecEmailEnMajusculesEtEspacesReussit(): void
@@ -372,7 +372,7 @@ final class AuthentificationTest extends WebTestCase
 
         $this->connecter($client, '  CLIENT@Example.COM ', UserFactory::MOT_DE_PASSE_DEMO);
 
-        $client->request('GET', '/compte');
+        $client->request('GET', '/fr/compte');
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('.account-details', 'client@example.com');
     }
@@ -380,10 +380,10 @@ final class AuthentificationTest extends WebTestCase
     public function testCompteAnonymeResteRedirigeAvecIsGranted(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/compte');
+        $client->request('GET', '/fr/compte');
 
-        $this->assertResponseRedirects('/connexion');
-        $this->assertStringEndsWith('/connexion', (string) $client->getResponse()->headers->get('Location'));
+        $this->assertResponseRedirects('/fr/connexion');
+        $this->assertStringEndsWith('/fr/connexion', (string) $client->getResponse()->headers->get('Location'));
     }
 
     public function testAdminRefuseSiAuthentifieUniquementParCookieRememberMe(): void
@@ -392,7 +392,7 @@ final class AuthentificationTest extends WebTestCase
         $admin = UserFactory::new()->admin()->create(['email' => 'admin@example.com']);
 
         // Connexion réelle avec « se souvenir de moi », puis on jette la session : seul le cookie REMEMBERME reste.
-        $client->request('POST', '/connexion', [
+        $client->request('POST', '/fr/connexion', [
             '_username' => 'admin@example.com',
             '_password' => UserFactory::MOT_DE_PASSE_DEMO,
             '_csrf_token' => $this->jetonCsrfValide($client, 'authenticate'),
