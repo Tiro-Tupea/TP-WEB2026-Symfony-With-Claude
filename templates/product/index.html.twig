@@ -1,13 +1,13 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ category ? category.name : 'Catalogue' }}{% endblock %}
+{% block title %}{{ category ? category.name : 'catalogue.title'|trans }}{% endblock %}
 
 {% block body %}
     {% set params = {}|merge(category ? {categorie: category.slug} : {})|merge(query.searchTerm ? {q: query.searchTerm} : {})|merge('nom' != query.tri.value ? {tri: query.tri.value} : {}) %}
     <div class="section-head">
         <div>
-            <p class="eyebrow">Le catalogue</p>
-            <h1>{{ category ? category.name : 'Catalogue' }}</h1>
+            <p class="eyebrow">{{ 'catalogue.eyebrow'|trans }}</p>
+            <h1>{{ category ? category.name : 'catalogue.title'|trans }}</h1>
         </div>
         {% if category and category.description %}<p class="section-note">{{ category.description }}</p>{% endif %}
     </div>
@@ -15,32 +15,32 @@
     <form id="recherche" class="catalogue-filters" method="get" action="{{ path('app_product_index') }}" role="search">
         {% if category %}<input type="hidden" name="categorie" value="{{ category.slug }}">{% endif %}
         <div class="filter-field">
-            <label for="champ-recherche">Rechercher</label>
-            <input id="champ-recherche" type="search" name="q" value="{{ query.q }}" maxlength="100" placeholder="Flûte, Yamaha, saxophone…">
+            <label for="champ-recherche">{{ 'catalogue.search_label'|trans }}</label>
+            <input id="champ-recherche" type="search" name="q" value="{{ query.q }}" maxlength="100" placeholder="{{ 'catalogue.search_placeholder'|trans }}">
         </div>
         <div class="filter-field">
-            <label for="champ-tri">Trier par</label>
+            <label for="champ-tri">{{ 'catalogue.sort_label'|trans }}</label>
             <select id="champ-tri" name="tri">
                 {% for sort in sorts %}
-                    <option value="{{ sort.value }}"{{ sort == query.tri ? ' selected' }}>{{ sort.label }}</option>
+                    <option value="{{ sort.value }}"{{ sort == query.tri ? ' selected' }}>{{ sort|trans }}</option>
                 {% endfor %}
             </select>
         </div>
-        <button type="submit" class="button">Appliquer</button>
+        <button type="submit" class="button">{{ 'catalogue.apply'|trans }}</button>
     </form>
 
-    <nav class="chips" aria-label="Filtrer par catégorie">
+    <nav class="chips" aria-label="{{ 'catalogue.filter_by_category'|trans }}">
         {% set chipParams = {}|merge(query.searchTerm ? {q: query.searchTerm} : {})|merge('nom' != query.tri.value ? {tri: query.tri.value} : {}) %}
-        <a href="{{ path('app_product_index', chipParams) }}"{% if not category %} aria-current="page"{% endif %}>Tout le catalogue</a>
+        <a href="{{ path('app_product_index', chipParams) }}"{% if not category %} aria-current="page"{% endif %}>{{ 'catalogue.all'|trans }}</a>
         {% for c in categories %}
             <a href="{{ path('app_product_index', chipParams|merge({categorie: c.slug})) }}"{% if category and category.id == c.id %} aria-current="page"{% endif %}>{{ c.name }}</a>
         {% endfor %}
     </nav>
 
     {% if page.items is empty %}
-        <p>Aucun produit à afficher.</p>
+        <p>{{ 'catalogue.empty'|trans }}</p>
     {% else %}
-        <p class="result-count" role="status">{{ page.total }} produit{{ page.total > 1 ? 's' : '' }}{% if query.searchTerm %} pour « {{ query.searchTerm }} »{% endif %}</p>
+        <p class="result-count" role="status">{{ 'catalogue.result_count'|trans({count: page.total}) }}{% if query.searchTerm %} {{ 'catalogue.result_for'|trans({term: query.searchTerm}) }}{% endif %}</p>
         <div class="product-grid">
             {% for product in page.items %}
                 {{ include('_partials/product_card.html.twig') }}
@@ -49,13 +49,13 @@
     {% endif %}
 
     {% if page.pageCount > 1 %}
-        <nav class="pagination" aria-label="Pagination">
+        <nav class="pagination" aria-label="{{ 'catalogue.pagination'|trans }}">
             {% if page.hasPrevious %}
-                <a href="{{ path('app_product_index', params|merge({page: page.page - 1})) }}" rel="prev">&laquo; Précédente</a>
+                <a href="{{ path('app_product_index', params|merge({page: page.page - 1})) }}" rel="prev">&laquo; {{ 'catalogue.previous'|trans }}</a>
             {% endif %}
-            <span>Page {{ page.page }} sur {{ page.pageCount }}</span>
+            <span>{{ 'catalogue.page_of'|trans({page: page.page, total: page.pageCount}) }}</span>
             {% if page.hasNext %}
-                <a href="{{ path('app_product_index', params|merge({page: page.page + 1})) }}" rel="next">Suivante &raquo;</a>
+                <a href="{{ path('app_product_index', params|merge({page: page.page + 1})) }}" rel="next">{{ 'catalogue.next'|trans }} &raquo;</a>
             {% endif %}
         </nav>
     {% endif %}

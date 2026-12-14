@@ -18,6 +18,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * Fausse passerelle bancaire (mode simulation) : trois boutons pour choisir l'issue du paiement.
@@ -29,6 +30,7 @@ final class FakePaymentController extends AbstractController
 
     public function __construct(
         private readonly PaymentProcessor $processor,
+        private readonly TranslatorInterface $translator,
         #[Autowire('%app.fake_payment_enabled%')]
         private readonly bool $enabled,
     ) {
@@ -60,7 +62,7 @@ final class FakePaymentController extends AbstractController
         }
 
         if (!$this->isCsrfTokenValid(self::CSRF_TOKEN_ID, (string) $request->request->get('_csrf_token'))) {
-            $this->addFlash('error', 'Jeton de sécurité invalide, veuillez réessayer.');
+            $this->addFlash('error', $this->translator->trans('flash.payment_csrf'));
 
             return $this->redirectToRoute('app_payment_fake', ['id' => $order->getId()->toRfc4122()], Response::HTTP_SEE_OTHER);
         }
@@ -74,20 +76,20 @@ final class FakePaymentController extends AbstractController
         try {
             $this->processor->process($order, $issue);
         } catch (PaymentException $e) {
-            $this->addFlash('error', $e->getMessage());
+            $this->addFlash('error', $e->trans($this->translator));
 
             return $this->redirectToRoute('app_order_show', ['id' => $order->getId()->toRfc4122()], Response::HTTP_SEE_OTHER);
         }
 
         switch ($issue) {
             case PaymentResult::Success:
-                $this->addFlash('success', \sprintf('Paiement accepté : la commande %s est payée. Un email de confirmation vous a été envoyé.', $order->getReference()));
+                $this->addFlash('success', $this->translator->trans('flash.payment_success', ['reference' => $order->getReference()]));
                 break;
             case PaymentResult::Failure:
-                $this->addFlash('error', 'Paiement refusé : fonds insuffisants. Vous pouvez réessayer.');
+                $this->addFlash('error', $this->translator->trans('flash.payment_failure'));
                 break;
             case PaymentResult::Abandoned:
-                $this->addFlash('warning', \sprintf('Paiement abandonné : la commande %s a été annulée.', $order->getReference()));
+                $this->addFlash('warning', $this->translator->trans('flash.payment_abandoned', ['reference' => $order->getReference()]));
                 break;
         }
 
@@ -105,8 +107,8 @@ final class FakePaymentController extends AbstractController
     private function notPayable(Order $order): Response
     {
         $this->addFlash('warning', OrderStatus::PendingPayment === $order->getStatus()
-            ? \sprintf('Vous ne pouvez pas payer la commande %s.', $order->getReference())
-            : \sprintf('La commande %s n\'est pas en attente de paiement (statut : %s).', $order->getReference(), $order->getStatus()->label()));
+            ? $this->translator->trans('flash.cannot_pay_reference', ['reference' => $order->getReference()])
+            : $this->translator->trans('error.payment.not_pending', ['reference' => $order->getReference(), 'status' => $order->getStatus()->trans($this->translator)]));
 
         return $this->redirectToRoute('app_order_show', ['id' => $order->getId()->toRfc4122()], Response::HTTP_SEE_OTHER);
     }

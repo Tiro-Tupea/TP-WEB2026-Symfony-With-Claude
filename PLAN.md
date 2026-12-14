@@ -144,9 +144,9 @@ Ces choix bloquent la suite du projet (modèle de données, fixtures, textes) : 
 
 ## Plus tard
 
-- [ ] Traduction (Symfony Translation) dans les langues choisies à l'étape 0.
+- [x] Traduction (Symfony Translation) dans les langues choisies à l'étape 0 : anglais, interface publique, préfixe `/fr` `/en` (ADR 0006, 2026-12-14).
 - [ ] Passerelle Stripe en mode test (composant `Webhook`), derrière `PaymentGatewayInterface`.
-- [ ] Expédition simulée (transition `shipped`) et remboursements (`refunded`).
+- [x] Expédition simulée (transition `shipped`) et remboursements (`refunded`) : transitions `ship` et `refund` depuis le back-office, email d'expédition (étape 11, ADR 0004).
 - [ ] Production.
 
 ---

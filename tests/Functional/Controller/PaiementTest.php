@@ -54,7 +54,7 @@ final class PaiementTest extends WebTestCase
         $bouton->call('add');
         $client->catchExceptions(true);
 
-        $client->request('POST', '/commander', ['checkout_form' => [
+        $client->request('POST', '/fr/commander', ['checkout_form' => [
             'recipientName' => 'Jeanne Martin', 'line1' => 'Rue de la Loi 16', 'line2' => '', 'postalCode' => '1000',
             'city' => 'Bruxelles', 'phone' => '+32 2 123 45 67', 'firstName' => 'Jeanne', 'lastName' => 'Martin',
             'email' => 'jeanne@example.com', '_token' => $this->jetonCsrfValide($client),
@@ -72,7 +72,7 @@ final class PaiementTest extends WebTestCase
      */
     private function envoyer(KernelBrowser $client, string $id, string $resultat, array $serveur = [], ?string $jeton = null): void
     {
-        $client->request('POST', \sprintf('/paiement/%s/%s', $id, $resultat), ['_csrf_token' => $jeton ?? $this->jetonCsrfValide($client)], [], $serveur);
+        $client->request('POST', \sprintf('/fr/paiement/%s/%s', $id, $resultat), ['_csrf_token' => $jeton ?? $this->jetonCsrfValide($client)], [], $serveur);
     }
 
     private function stock(Product $produit): int
@@ -94,7 +94,7 @@ final class PaiementTest extends WebTestCase
         $client = static::createClient();
         [, $id] = $this->commanderEnInvite($client);
 
-        $client->request('GET', '/paiement/'.$id);
+        $client->request('GET', '/fr/paiement/'.$id);
 
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Referrer-Policy', 'no-referrer');
@@ -111,7 +111,7 @@ final class PaiementTest extends WebTestCase
 
         $this->envoyer($client, $id, 'succes');
 
-        $this->assertResponseRedirects('/commande/'.$id);
+        $this->assertResponseRedirects('/fr/commande/'.$id);
         $this->assertEmailCount(1, message: 'L\'email est capturé pendant la requête POST (avant la redirection suivie).');
         $client->followRedirect();
         $this->assertSelectorTextContains('body', 'Payée');
@@ -127,10 +127,10 @@ final class PaiementTest extends WebTestCase
 
         $this->envoyer($client, $id, 'echec');
 
-        $this->assertResponseRedirects('/commande/'.$id);
+        $this->assertResponseRedirects('/fr/commande/'.$id);
         $client->followRedirect();
         $this->assertSelectorTextContains('.flash-error', 'Paiement refusé');
-        $this->assertSelectorExists('a[href="/commande/'.$id.'/payer"]', 'Le bouton Payer doit rester disponible.');
+        $this->assertSelectorExists('a[href="/fr/commande/'.$id.'/payer"]', 'Le bouton Payer doit rester disponible.');
         $this->assertSelectorTextContains('body', 'En attente de paiement');
         $this->assertSame(OrderStatus::PendingPayment, $this->statut($id));
         $this->assertSame(10, $this->stock($produit));
@@ -144,7 +144,7 @@ final class PaiementTest extends WebTestCase
 
         $this->envoyer($client, $id, 'abandon');
 
-        $this->assertResponseRedirects('/commande/'.$id);
+        $this->assertResponseRedirects('/fr/commande/'.$id);
         $client->followRedirect();
         $this->assertSelectorTextContains('body', 'Annulée');
         $this->assertSelectorTextContains('.flash-warning', 'abandonné');
@@ -160,7 +160,7 @@ final class PaiementTest extends WebTestCase
         [$produit, $id] = $this->commanderEnInvite($client);
 
         $client->restart();
-        $client->request('GET', '/paiement/'.$id);
+        $client->request('GET', '/fr/paiement/'.$id);
         $this->assertResponseStatusCodeSame(404, 'GET : un autre visiteur ne doit pas voir la passerelle.');
 
         $this->envoyer($client, $id, 'succes');
@@ -179,14 +179,14 @@ final class PaiementTest extends WebTestCase
         $id = $commande->getId()->toRfc4122();
         $client->loginUser($proprietaire);
 
-        $client->request('GET', '/paiement/'.$id);
+        $client->request('GET', '/fr/paiement/'.$id);
 
-        $this->assertResponseRedirects('/commande/'.$id);
+        $this->assertResponseRedirects('/fr/commande/'.$id);
         $client->followRedirect();
         $this->assertSelectorTextContains('.flash-warning', 'pas en attente de paiement');
 
         $this->envoyer($client, $id, 'succes');
-        $this->assertResponseRedirects('/commande/'.$id);
+        $this->assertResponseRedirects('/fr/commande/'.$id);
         $this->assertSame(8, $this->stock($produit), 'Un second succès ne doit pas décrémenter le stock.');
     }
 
@@ -197,7 +197,7 @@ final class PaiementTest extends WebTestCase
 
         $this->envoyer($client, $id, 'succes', ['HTTP_REFERER' => 'https://evil.example/', 'HTTP_SEC_FETCH_SITE' => 'cross-site'], $this->jetonCsrfInvalide());
 
-        $this->assertResponseRedirects('/paiement/'.$id, 303);
+        $this->assertResponseRedirects('/fr/paiement/'.$id, 303);
         $client->followRedirect();
         $this->assertSelectorTextContains('.flash-error', 'Jeton de sécurité invalide');
         $this->assertSame(OrderStatus::PendingPayment, $this->statut($id));
@@ -221,7 +221,7 @@ final class PaiementTest extends WebTestCase
         $client = static::createClient();
         [$produit, $id] = $this->commanderEnInvite($client);
 
-        foreach (['/paiement/'.$id, '/commande/'.$id.'/payer', '/commande/'.$id, '/paiement/'.$id.'/succes'] as $url) {
+        foreach (['/fr/paiement/'.$id, '/fr/commande/'.$id.'/payer', '/fr/commande/'.$id, '/fr/paiement/'.$id.'/succes'] as $url) {
             $client->request('GET', $url);
             $this->assertNotSame(OrderStatus::Paid, $this->statut($id), \sprintf('GET %s ne doit pas payer la commande.', $url));
         }
@@ -235,9 +235,9 @@ final class PaiementTest extends WebTestCase
         $client = static::createClient();
         [, $id] = $this->commanderEnInvite($client);
 
-        $client->request('GET', '/commande/'.$id.'/payer');
+        $client->request('GET', '/fr/commande/'.$id.'/payer');
 
-        $this->assertResponseRedirects('/paiement/'.$id);
+        $this->assertResponseRedirects('/fr/paiement/'.$id);
     }
 
     public function testPayerSurCommandePayeeRedirigeVersLaCommandeAvecUnAvertissement(): void
@@ -248,9 +248,9 @@ final class PaiementTest extends WebTestCase
         $id = $commande->getId()->toRfc4122();
         $client->loginUser($proprietaire);
 
-        $client->request('GET', '/commande/'.$id.'/payer');
+        $client->request('GET', '/fr/commande/'.$id.'/payer');
 
-        $this->assertResponseRedirects('/commande/'.$id);
+        $this->assertResponseRedirects('/fr/commande/'.$id);
         $client->followRedirect();
         $this->assertSelectorTextContains('.flash-warning', 'pas en attente de paiement');
     }
@@ -262,16 +262,16 @@ final class PaiementTest extends WebTestCase
         $id = $commande->getId()->toRfc4122();
         $client->loginUser(UserFactory::new()->admin()->create());
 
-        $client->request('GET', '/commande/'.$id);
+        $client->request('GET', '/fr/commande/'.$id);
         $this->assertResponseIsSuccessful('L\'admin peut consulter la commande.');
         $this->assertSelectorNotExists('a[href*="/payer"]', 'Pas de bouton Payer pour l\'admin.');
 
-        $client->request('GET', '/commande/'.$id.'/payer');
-        $this->assertResponseRedirects('/commande/'.$id);
+        $client->request('GET', '/fr/commande/'.$id.'/payer');
+        $this->assertResponseRedirects('/fr/commande/'.$id);
 
         foreach (['succes', 'abandon'] as $resultat) {
             $this->envoyer($client, $id, $resultat);
-            $this->assertResponseRedirects('/commande/'.$id);
+            $this->assertResponseRedirects('/fr/commande/'.$id);
             $client->followRedirect();
             $this->assertSelectorTextContains('.flash-warning', 'Vous ne pouvez pas payer');
         }
@@ -288,8 +288,8 @@ final class PaiementTest extends WebTestCase
         $id = $commande->getId()->toRfc4122();
         $client->loginUser($proprietaire);
 
-        $client->request('GET', '/commande/'.$id);
-        $this->assertSelectorExists('a[href="/commande/'.$id.'/payer"]');
+        $client->request('GET', '/fr/commande/'.$id);
+        $this->assertSelectorExists('a[href="/fr/commande/'.$id.'/payer"]');
 
         $this->envoyer($client, $id, 'succes');
         $this->assertSame(OrderStatus::Paid, $this->statut($id));
@@ -299,20 +299,20 @@ final class PaiementTest extends WebTestCase
     {
         $client = static::createClient();
         [, $id] = $this->commanderEnInvite($client);
-        $client->request('GET', '/commande/'.$id);
+        $client->request('GET', '/fr/commande/'.$id);
         $this->assertResponseIsSuccessful('Témoin : le visiteur voit sa commande avant la connexion.');
         UserFactory::createOne(['email' => 'autre@example.com']);
 
-        $client->request('POST', '/connexion', [
+        $client->request('POST', '/fr/connexion', [
             '_username' => 'autre@example.com',
             '_password' => UserFactory::MOT_DE_PASSE_DEMO,
             '_csrf_token' => $this->jetonCsrfValide($client, 'authenticate'),
         ]);
         $this->assertResponseRedirects();
 
-        $client->request('GET', '/commande/'.$id);
+        $client->request('GET', '/fr/commande/'.$id);
         $this->assertResponseStatusCodeSame(404, 'Un autre compte ne doit pas hériter de l\'accès invité.');
-        $client->request('POST', \sprintf('/paiement/%s/succes', $id), ['_csrf_token' => $this->jetonCsrfValide($client)]);
+        $client->request('POST', \sprintf('/fr/paiement/%s/succes', $id), ['_csrf_token' => $this->jetonCsrfValide($client)]);
         $this->assertResponseStatusCodeSame(404);
         $this->assertSame(OrderStatus::PendingPayment, $this->statut($id));
     }
@@ -322,7 +322,7 @@ final class PaiementTest extends WebTestCase
         $client = static::createClient();
         [, $id] = $this->commanderEnInvite($client);
 
-        $client->request('GET', '/paiement/'.$id);
+        $client->request('GET', '/fr/paiement/'.$id);
 
         $this->assertSelectorTextContains('[role="note"]', 'Mode démonstration');
         $this->assertSelectorTextContains('[role="note"]', 'aucun débit réel');
@@ -333,7 +333,7 @@ final class PaiementTest extends WebTestCase
         $client = static::createClient();
         $commande = OrderFactory::new()->avecLignes([[ProductFactory::createOne(['stock' => 10]), 1]])->soumise()->create();
 
-        $client->request('GET', '/commande/'.$commande->getId()->toRfc4122().'/payer');
+        $client->request('GET', '/fr/commande/'.$commande->getId()->toRfc4122().'/payer');
 
         $this->assertResponseStatusCodeSame(404);
     }

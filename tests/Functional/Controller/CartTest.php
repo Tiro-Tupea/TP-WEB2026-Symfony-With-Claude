@@ -44,11 +44,11 @@ final class CartTest extends WebTestCase
     public function testPanierVideAfficheUnMessageSansLienCommander(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('body', 'Votre panier est vide.');
-        $this->assertSelectorNotExists('a[href="/commander"]');
+        $this->assertSelectorNotExists('a[href="/fr/commander"]');
     }
 
     public function testPageDuCatalogueSansPanierNePosePasDeCookieDeSession(): void
@@ -56,7 +56,7 @@ final class CartTest extends WebTestCase
         $client = static::createClient();
         ProductFactory::createOne();
 
-        foreach (['/', '/catalogue', '/panier'] as $url) {
+        foreach (['/fr', '/fr/catalogue', '/fr/panier'] as $url) {
             $client->request('GET', $url);
             $this->assertResponseIsSuccessful();
             $this->assertCount(0, $client->getResponse()->headers->getCookies(), \sprintf('« %s » ne doit poser aucun cookie à un visiteur sans panier.', $url));
@@ -71,12 +71,12 @@ final class CartTest extends WebTestCase
         $html = $this->ajouter($client, $produit, 2);
 
         $this->assertStringContainsString('Ajouté au panier.', $html);
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
         $this->assertSelectorTextContains('.cart-table', 'Clarinette Sib');
         $this->assertSelectorTextContains('.cart-totals', "39,98\u{00A0}€");
         $this->assertSelectorTextContains('.cart-totals', "9,90\u{00A0}€");
         $this->assertSelectorTextContains('.cart-total-value', "49,88\u{00A0}€");
-        $this->assertSelectorExists('a[href="/commander"]');
+        $this->assertSelectorExists('a[href="/fr/commander"]');
     }
 
     public function testAjoutAuDelaDuStockEstPlafonneAvecMessage(): void
@@ -87,7 +87,7 @@ final class CartTest extends WebTestCase
         $html = $this->ajouter($client, $produit, 8);
 
         $this->assertStringContainsString('Quantité limitée à 3', $html);
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
         $this->assertSelectorTextContains('.cart-qty', '3');
     }
 
@@ -112,7 +112,7 @@ final class CartTest extends WebTestCase
         $html = (string) $bouton->call('add')->response()->getContent();
 
         $this->assertStringContainsString('pas disponible', $html);
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
         $this->assertSelectorTextContains('body', 'Votre panier est vide.');
     }
 
@@ -204,7 +204,7 @@ final class CartTest extends WebTestCase
         $this->ajouter($client, $produit);
         $this->desactiver($produit);
 
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
 
         $this->assertSelectorTextContains('.flash-warning', 'retiré de votre panier');
         $this->assertSelectorTextContains('body', 'Votre panier est vide.');
@@ -231,7 +231,7 @@ final class CartTest extends WebTestCase
         $produit = ProductFactory::createOne(['stock' => 10]);
         $this->ajouter($client, $produit, 2);
 
-        $client->request('GET', '/catalogue');
+        $client->request('GET', '/fr/catalogue');
 
         $this->assertSelectorTextContains('.user-nav .cart-badge', '2');
     }

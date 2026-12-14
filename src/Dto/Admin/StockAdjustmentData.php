@@ -12,9 +12,9 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class StockAdjustmentData
 {
     public function __construct(
-        #[Assert\NotNull(message: 'La variation est obligatoire.')]
-        #[Assert\Range(min: -10000, max: 10000, notInRangeMessage: 'La variation doit être comprise entre {{ min }} et {{ max }}.')]
-        #[Assert\NotEqualTo(value: 0, message: 'La variation ne peut pas être nulle.')]
+        #[Assert\NotNull(message: 'stock.delta_required')]
+        #[Assert\Range(min: -10000, max: 10000, notInRangeMessage: 'stock.delta_range')]
+        #[Assert\NotEqualTo(value: 0, message: 'stock.delta_zero')]
         public ?int $delta = null,
     ) {
     }

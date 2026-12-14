@@ -38,7 +38,9 @@ Adresses de développement :
 
 | Interface | URL |
 |---|---|
-| Site (via Nginx) | http://localhost:8000 |
+| Site (via Nginx), français | http://localhost:8000/fr |
+| Site (via Nginx), anglais | http://localhost:8000/en |
+| Racine | http://localhost:8000 redirige vers `/fr` ou `/en` selon `Accept-Language` (repli `fr`) |
 | phpMyAdmin | http://localhost:8080 (formulaire : `app` / `app`, ou `root` / `root` pour les droits d'administration) |
 | Mailpit (emails) | http://localhost:8025 |
 

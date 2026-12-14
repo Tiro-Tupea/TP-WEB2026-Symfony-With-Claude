@@ -13,38 +13,38 @@ use Symfony\Component\Validator\Constraints as Assert;
 final readonly class CheckoutData
 {
     public function __construct(
-        #[Assert\NotBlank(message: 'L\'email est obligatoire.', groups: ['guest'])]
-        #[Assert\Email(message: 'Cet email n\'est pas valide.', groups: ['guest'])]
+        #[Assert\NotBlank(message: 'email.required', groups: ['guest'])]
+        #[Assert\Email(message: 'email.invalid', groups: ['guest'])]
         #[Assert\Length(max: 180, groups: ['guest'])]
         public string $email = '',
-        #[Assert\NotBlank(message: 'Le prénom est obligatoire.', groups: ['guest'])]
+        #[Assert\NotBlank(message: 'first_name.required', groups: ['guest'])]
         #[Assert\Length(max: 100, groups: ['guest'])]
         #[Assert\Regex(InputRules::NAME_PATTERN, message: InputRules::NAME_MESSAGE, groups: ['guest'])]
         public string $firstName = '',
-        #[Assert\NotBlank(message: 'Le nom est obligatoire.', groups: ['guest'])]
+        #[Assert\NotBlank(message: 'last_name.required', groups: ['guest'])]
         #[Assert\Length(max: 100, groups: ['guest'])]
         #[Assert\Regex(InputRules::NAME_PATTERN, message: InputRules::NAME_MESSAGE, groups: ['guest'])]
         public string $lastName = '',
-        #[Assert\NotBlank(message: 'Le nom du destinataire est obligatoire.')]
+        #[Assert\NotBlank(message: 'recipient_name.required')]
         #[Assert\Length(max: 150)]
         #[Assert\Regex(InputRules::NAME_PATTERN, message: InputRules::NAME_MESSAGE)]
         public string $recipientName = '',
-        #[Assert\NotBlank(message: 'L\'adresse est obligatoire.')]
+        #[Assert\NotBlank(message: 'address.required')]
         #[Assert\Length(max: 255)]
         #[Assert\Regex(InputRules::ADDRESS_PATTERN, message: InputRules::ADDRESS_MESSAGE)]
         public string $line1 = '',
         #[Assert\Length(max: 255)]
         #[Assert\Regex(InputRules::ADDRESS_PATTERN, message: InputRules::ADDRESS_MESSAGE)]
         public ?string $line2 = null,
-        #[Assert\NotBlank(message: 'Le code postal est obligatoire.')]
-        #[Assert\Regex('/^[1-9]\d{3}$/D', message: 'Le code postal belge doit comporter 4 chiffres (1000 à 9999).')]
+        #[Assert\NotBlank(message: 'postal_code.required')]
+        #[Assert\Regex('/^[1-9]\d{3}$/D', message: 'postal_code.invalid')]
         public string $postalCode = '',
-        #[Assert\NotBlank(message: 'La ville est obligatoire.')]
+        #[Assert\NotBlank(message: 'city.required')]
         #[Assert\Length(max: 100)]
         #[Assert\Regex(InputRules::ADDRESS_PATTERN, message: InputRules::ADDRESS_MESSAGE)]
         public string $city = '',
         #[Assert\Length(max: 30)]
-        #[Assert\Regex('/^\+?[0-9 .\/-]{6,30}$/D', message: 'Numéro de téléphone invalide.')]
+        #[Assert\Regex('/^\+?[0-9 .\/-]{6,30}$/D', message: 'phone.invalid')]
         public ?string $phone = null,
     ) {
     }

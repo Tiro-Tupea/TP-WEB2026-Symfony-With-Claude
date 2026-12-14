@@ -7,5 +7,16 @@
 # To list all registered routes, run the following command:
 #   bin/console debug:router
 
+# Racine « / » : négociation Accept-Language puis redirection vers /fr ou /en (ADR 0006).
+app_root:
+    path: /
+    methods: [GET]
+    controller: App\Controller\LocaleRedirectController
+
+# Front public préfixé par la locale. Pas de défaut `_locale` : « / » ne doit pas équivaloir à « /{_locale} ».
 controllers:
     resource: routing.controllers
+    prefix: '/{_locale}'
+    requirements:
+        _locale: '%app.locale_requirement%'
+    trailing_slash_on_root: false

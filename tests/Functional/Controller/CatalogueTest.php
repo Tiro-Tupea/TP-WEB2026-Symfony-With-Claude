@@ -18,7 +18,7 @@ final class CatalogueTest extends WebTestCase
     public function testAccueilRepondEn200(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/');
+        $client->request('GET', '/fr');
 
         $this->assertResponseIsSuccessful('L\'accueil doit répondre 200.');
     }
@@ -30,7 +30,7 @@ final class CatalogueTest extends WebTestCase
         ProductFactory::createOne(['category' => $categorie, 'name' => 'Trompette Active', 'isActive' => true]);
         ProductFactory::createOne(['category' => $categorie, 'name' => 'Trompette Cachee', 'isActive' => false]);
 
-        $client->request('GET', '/catalogue');
+        $client->request('GET', '/fr/catalogue');
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('.product-grid', 'Trompette Active');
@@ -43,12 +43,12 @@ final class CatalogueTest extends WebTestCase
         $categorie = CategoryFactory::createOne(['slug' => 'bois']);
         ProductFactory::createMany(13, ['category' => $categorie]);
 
-        $crawler = $client->request('GET', '/catalogue?page=2');
+        $crawler = $client->request('GET', '/fr/catalogue?page=2');
 
         $this->assertResponseIsSuccessful();
         $this->assertCount(1, $crawler->filter('.product-card'), 'La page 2 de 13 produits (12 par page) contient 1 produit.');
 
-        $crawler = $client->request('GET', '/catalogue');
+        $crawler = $client->request('GET', '/fr/catalogue');
         $this->assertCount(12, $crawler->filter('.product-card'), 'La page 1 contient 12 produits.');
     }
 
@@ -60,7 +60,7 @@ final class CatalogueTest extends WebTestCase
         ProductFactory::createOne(['category' => $cuivres, 'name' => 'Trombone Test']);
         ProductFactory::createOne(['category' => $bois, 'name' => 'Clarinette Test']);
 
-        $client->request('GET', '/catalogue?categorie=cuivres');
+        $client->request('GET', '/fr/catalogue?categorie=cuivres');
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('.product-grid', 'Trombone Test');
@@ -70,7 +70,7 @@ final class CatalogueTest extends WebTestCase
     public function testSlugDeCategorieInconnuRepondEn404(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/catalogue?categorie=inexistante');
+        $client->request('GET', '/fr/catalogue?categorie=inexistante');
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -78,7 +78,7 @@ final class CatalogueTest extends WebTestCase
     public function testPageZeroRepondEn404(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/catalogue?page=0');
+        $client->request('GET', '/fr/catalogue?page=0');
 
         $this->assertResponseStatusCodeSame(404, 'page=0 est invalide.');
     }
@@ -88,7 +88,7 @@ final class CatalogueTest extends WebTestCase
         $client = static::createClient();
         $produit = ProductFactory::createOne(['name' => 'Saxophone Alto', 'priceInCents' => 123456, 'isActive' => true]);
 
-        $client->request('GET', '/catalogue/'.$produit->getId()->toRfc4122());
+        $client->request('GET', '/fr/catalogue/'.$produit->getId()->toRfc4122());
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorTextContains('h1', 'Saxophone Alto');
@@ -100,7 +100,7 @@ final class CatalogueTest extends WebTestCase
         $client = static::createClient();
         $produit = ProductFactory::createOne(['isActive' => false]);
 
-        $client->request('GET', '/catalogue/'.$produit->getId()->toRfc4122());
+        $client->request('GET', '/fr/catalogue/'.$produit->getId()->toRfc4122());
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -108,7 +108,7 @@ final class CatalogueTest extends WebTestCase
     public function testDetailUuidInexistantRepondEn404(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/catalogue/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b');
+        $client->request('GET', '/fr/catalogue/0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b');
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -116,7 +116,7 @@ final class CatalogueTest extends WebTestCase
     public function testDetailIdentifiantNonUuidRepondEn404(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/catalogue/pas-un-uuid');
+        $client->request('GET', '/fr/catalogue/pas-un-uuid');
 
         $this->assertResponseStatusCodeSame(404);
     }

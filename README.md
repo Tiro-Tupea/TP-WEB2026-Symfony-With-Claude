@@ -7,7 +7,7 @@ Plateforme e-commerce factice, sur le thème des **instruments à vent**, réali
 - **Public cible** : passionnés d'instruments à vent.
 - **Famille d'instruments** : instruments à vent.
 - **Pays de référence** : Belgique (prix TTC, TVA belge, livraison en Belgique).
-- **Langue** : français (anglais prévu pour une traduction ultérieure).
+- **Langues** : français (défaut) et anglais, pour l'interface publique. Le back-office et le contenu des produits restent en français. Préfixe d'URL `/fr` ou `/en`.
 
 ## Stack
 
@@ -33,7 +33,8 @@ Ensuite :
 
 | Interface | URL |
 |---|---|
-| Site | http://localhost:8000 |
+| Site (français) | http://localhost:8000/fr |
+| Site (anglais) | http://localhost:8000/en |
 | Back-office | http://localhost:8000/admin |
 | phpMyAdmin | http://localhost:8080 |
 | Mailpit (emails) | http://localhost:8025 |
@@ -51,7 +52,8 @@ L'objectif est de produire un code de qualité production (architecture propre, 
 |---|---|
 | [docs/architecture/overview.md](docs/architecture/overview.md) | Architecture, couches, parcours, workflow de commande, sécurité |
 | [docs/architecture/database-schema.md](docs/architecture/database-schema.md) | Tables, colonnes, relations, règles de calcul |
-| [docs/architecture/decisions/](docs/architecture/decisions/) | Décisions d'architecture (ADR 0001 à 0004) |
+| [docs/architecture/traduction.md](docs/architecture/traduction.md) | Traduction : où mettre un texte, parité fr/en, ajouter une langue |
+| [docs/architecture/decisions/](docs/architecture/decisions/) | Décisions d'architecture (ADR 0001 à 0006) |
 | [docs/devops/docker-setup.md](docs/devops/docker-setup.md) | Services Docker, commandes, base de test, dépannage |
 | [PLAN.md](PLAN.md) | Feuille de route du projet |
 | [RESUME.md](RESUME.md) | Résumé des commandes Claude Code du cours |

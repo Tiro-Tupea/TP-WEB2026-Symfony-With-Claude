@@ -15,12 +15,14 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 final class RegistrationController extends AbstractController
 {
     public function __construct(
         private readonly UserRegistrar $registrar,
         private readonly Security $security,
+        private readonly TranslatorInterface $translator,
         #[Autowire(service: 'limiter.registration')]
         private readonly RateLimiterFactoryInterface $registrationLimiter,
     ) {
@@ -34,7 +36,7 @@ final class RegistrationController extends AbstractController
         }
 
         if ($request->isMethod('POST') && !$this->registrationLimiter->create($request->getClientIp())->consume()->isAccepted()) {
-            $this->addFlash('error', 'Trop de demandes d\'inscription. Veuillez réessayer plus tard.');
+            $this->addFlash('error', $this->translator->trans('flash.register_rate_limited'));
 
             return $this->render('security/register.html.twig', ['form' => $this->createForm(RegistrationFormType::class)], new Response(status: Response::HTTP_TOO_MANY_REQUESTS));
         }
@@ -47,13 +49,13 @@ final class RegistrationController extends AbstractController
             try {
                 $user = $this->registrar->register($data);
             } catch (EmailAlreadyUsedException $e) {
-                $form->get('email')->addError(new FormError($e->getMessage()));
+                $form->get('email')->addError(new FormError($this->translator->trans('email.taken', [], 'validators')));
 
                 return $this->render('security/register.html.twig', ['form' => $form], new Response(status: Response::HTTP_UNPROCESSABLE_ENTITY));
             }
 
             $this->security->login($user, 'form_login', 'main');
-            $this->addFlash('success', \sprintf('Bienvenue, %s ! Votre compte a bien été créé.', $user->getFirstName()));
+            $this->addFlash('success', $this->translator->trans('flash.welcome', ['name' => $user->getFirstName()]));
 
             return $this->redirectToRoute('app_home');
         }

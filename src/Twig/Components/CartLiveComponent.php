@@ -7,6 +7,7 @@ namespace App\Twig\Components;
 use App\Dto\Cart\CartSummary;
 use App\Service\CartException;
 use App\Service\CartService;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Symfony\UX\LiveComponent\Attribute\AsLiveComponent;
 use Symfony\UX\LiveComponent\Attribute\LiveAction;
 use Symfony\UX\LiveComponent\Attribute\LiveArg;
@@ -23,7 +24,7 @@ final class CartLiveComponent
 
     private ?CartSummary $summary = null;
 
-    public function __construct(private readonly CartService $cart)
+    public function __construct(private readonly CartService $cart, private readonly TranslatorInterface $translator)
     {
     }
 
@@ -66,10 +67,10 @@ final class CartLiveComponent
         try {
             $effective = $this->cart->setQuantity($productId, $current + $delta);
             if ($delta > 0 && $effective <= $current) {
-                $this->error = \sprintf('Quantité limitée à %d (stock disponible).', $effective);
+                $this->error = $this->translator->trans('error.cart.quantity_capped', ['max' => $effective]);
             }
         } catch (CartException $e) {
-            $this->error = $e->getMessage();
+            $this->error = $e->trans($this->translator);
         }
 
         $this->done();

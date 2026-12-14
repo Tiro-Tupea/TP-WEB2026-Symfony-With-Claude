@@ -1,10 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Inscription{% endblock %}
+{% block title %}{{ 'security.register.title'|trans }}{% endblock %}
 
 {% block body %}
     <section class="auth-card">
-        <h1>Créer un compte</h1>
+        <h1>{{ 'security.register.heading'|trans }}</h1>
 
         {{ form_start(form, {attr: {class: 'form-stack', novalidate: 'novalidate'}}) }}
             {{ form_row(form.firstName) }}
@@ -13,9 +13,9 @@
             {{ form_row(form.plainPassword.first) }}
             {{ form_row(form.plainPassword.second) }}
             {{ form_rest(form) }}
-            <button type="submit" class="button">Créer mon compte</button>
+            <button type="submit" class="button">{{ 'security.register.submit'|trans }}</button>
         {{ form_end(form) }}
 
-        <p>Déjà inscrit ? <a href="{{ path('app_login') }}">Se connecter</a></p>
+        <p>{{ 'security.register.already'|trans }} <a href="{{ path('app_login') }}">{{ 'security.register.login'|trans }}</a></p>
     </section>
 {% endblock %}

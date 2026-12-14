@@ -11,6 +11,7 @@ use App\Entity\Product;
 use App\Repository\ProductRepository;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Uid\Uuid;
 
 /**
@@ -38,14 +39,14 @@ final class CartService
     public function add(Product $product, int $quantity = 1): int
     {
         if ($quantity < 1) {
-            throw new CartException('La quantité doit être d\'au moins 1.');
+            throw new CartException('La quantité doit être d\'au moins 1.', 'error.cart.quantity_min');
         }
         $this->assertAvailable($product);
 
         $key = $product->getId()->toRfc4122();
         $quantities = $this->read();
         if (!isset($quantities[$key]) && \count($quantities) >= self::MAX_LINES) {
-            throw new CartException(\sprintf('Votre panier est plein (%d articles différents au maximum).', self::MAX_LINES));
+            throw new CartException(\sprintf('Votre panier est plein (%d articles différents au maximum).', self::MAX_LINES), 'error.cart.full', ['max' => self::MAX_LINES]);
         }
 
         $effective = min(($quantities[$key] ?? 0) + $quantity, $this->maxFor($product));
@@ -63,7 +64,7 @@ final class CartService
     public function setQuantity(string $productId, int $quantity): int
     {
         if (!Uuid::isValid($productId)) {
-            throw new CartException('Produit inconnu.');
+            throw new CartException('Produit inconnu.', 'error.cart.unknown_product');
         }
         $key = Uuid::fromString($productId)->toRfc4122();
 
@@ -75,13 +76,13 @@ final class CartService
 
         $quantities = $this->read();
         if (!isset($quantities[$key])) {
-            throw new CartException('Ce produit n\'est pas dans votre panier.');
+            throw new CartException('Ce produit n\'est pas dans votre panier.', 'error.cart.not_in_cart');
         }
 
         $product = $this->products->findActiveByIds([Uuid::fromString($key)])[$key] ?? null;
         if (null === $product) {
             $this->remove($key);
-            throw new CartException('Ce produit n\'est plus disponible.');
+            throw new CartException('Ce produit n\'est plus disponible.', 'error.cart.no_longer_available');
         }
         $this->assertAvailable($product);
 
@@ -151,6 +152,7 @@ final class CartService
         }
 
         $lines = [];
+        /** @var list<TranslatableMessage> $notices */
         $notices = [];
         $normalized = [];
         $itemCount = 0;
@@ -161,14 +163,14 @@ final class CartService
             if (null === $product || $product->getStock() < 1) {
                 $nom = ($product ?? $inactifs[$key] ?? null)?->getName();
                 $notices[] = null !== $nom
-                    ? \sprintf('« %s » n\'est plus disponible et a été retiré de votre panier.', $nom)
-                    : 'Un produit n\'est plus disponible et a été retiré de votre panier.';
+                    ? new TranslatableMessage('notice.cart.removed_named', ['name' => $nom], 'messages')
+                    : new TranslatableMessage('notice.cart.removed', [], 'messages');
                 continue;
             }
 
             $max = $this->maxFor($product);
             if ($quantity > $max) {
-                $notices[] = \sprintf('La quantité de « %s » a été ramenée à %d (stock disponible).', $product->getName(), $max);
+                $notices[] = new TranslatableMessage('notice.cart.reduced', ['name' => $product->getName(), 'max' => $max], 'messages');
                 $quantity = $max;
             }
 
@@ -195,7 +197,7 @@ final class CartService
     private function assertAvailable(Product $product): void
     {
         if (!$product->isActive() || $product->getStock() < 1) {
-            throw new CartException(\sprintf('« %s » n\'est pas disponible actuellement.', $product->getName()));
+            throw new CartException(\sprintf('« %s » n\'est pas disponible actuellement.', $product->getName()), 'error.cart.unavailable', ['name' => $product->getName()]);
         }
     }
 

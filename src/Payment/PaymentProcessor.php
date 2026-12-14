@@ -55,7 +55,7 @@ final class PaymentProcessor
                 }
                 $locked = $products[$product->getId()->toRfc4122()] ?? $product;
                 if ($item->getQuantity() > $locked->getStock()) {
-                    throw new PaymentException(\sprintf('Stock insuffisant pour « %s » : le paiement n\'a pas été effectué.', $item->getProductName()));
+                    throw new PaymentException(\sprintf('Stock insuffisant pour « %s » : le paiement n\'a pas été effectué.', $item->getProductName()), 'error.payment.insufficient_stock', ['name' => $item->getProductName()]);
                 }
             }
 
@@ -75,7 +75,7 @@ final class PaymentProcessor
     private function assertPayable(Order $order): void
     {
         if (OrderStatus::PendingPayment !== $order->getStatus()) {
-            throw new PaymentException(\sprintf('La commande %s n\'est pas en attente de paiement (statut : %s).', $order->getReference(), $order->getStatus()->label()));
+            throw new PaymentException(\sprintf('La commande %s n\'est pas en attente de paiement (statut : %s).', $order->getReference(), $order->getStatus()->label()), 'error.payment.not_pending', ['reference' => $order->getReference(), 'status' => $order->getStatus()]);
         }
     }
 

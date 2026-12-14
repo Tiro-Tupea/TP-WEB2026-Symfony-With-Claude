@@ -1,24 +1,25 @@
-Merci pour votre commande, {{ order.customerFirstName }} !
+{% trans_default_domain 'emails' %}
+{{ 'email.confirmation.heading'|trans({name: order.customerFirstName}) }}
 
-Votre paiement pour la commande {{ order.reference }} a bien été reçu.
+{{ 'email.confirmation.intro'|trans({reference: order.reference}) }}
 
 {% for item in order.items -%}
 - {{ item.productName }} : {{ item.quantity }} x {{ item.unitPriceInCents|price }} = {{ item.lineTotalInCents|price }}
 {% endfor %}
-Sous-total TTC : {{ order.subtotalInCents|price }}
-Livraison : {{ order.shippingInCents == 0 ? 'offerte' : order.shippingInCents|price }}
-dont TVA : {{ order.totalTaxInCents|price }}
-Total TTC : {{ order.totalInCents|price }}
+{{ 'email.confirmation.subtotal'|trans({amount: order.subtotalInCents|price}) }}
+{{ 'email.confirmation.shipping'|trans({amount: order.shippingInCents == 0 ? 'email.confirmation.shipping_free'|trans : order.shippingInCents|price}) }}
+{{ 'email.confirmation.vat'|trans({amount: order.totalTaxInCents|price}) }}
+{{ 'email.confirmation.total'|trans({amount: order.totalInCents|price}) }}
 
 {% set address = order.shippingAddress -%}
-Livraison à :
+{{ 'email.common.ship_to'|trans }}
 {{ address.recipientName }}
 {{ address.line1 }}
 {% if address.line2 %}{{ address.line2 }}
 {% endif -%}
 {{ address.postalCode }} {{ address.city }}
-Belgique
+{{ 'email.common.country'|trans }}
 {% if trackingUrl %}
-Suivre votre commande (lien valable 7 jours) : {{ trackingUrl }}
+{{ 'email.common.tracking'|trans }} {{ trackingUrl }}
 {% endif %}
-Commande de démonstration. Boutique de démonstration : aucun paiement réel n'a eu lieu.
+{{ 'email.confirmation.demo_strong'|trans }} {{ 'email.confirmation.demo_text'|trans }}

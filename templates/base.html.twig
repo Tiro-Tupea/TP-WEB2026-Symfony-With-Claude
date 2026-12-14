@@ -1,9 +1,14 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app.request.locale }}">
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>{% block title %}Accueil{% endblock %} · Souffle &amp; Anche</title>
+        <title>{% block title %}{{ 'layout.title_default'|trans }}{% endblock %} · Souffle &amp; Anche</title>
+        <meta name="description" content="{% block meta_description %}{{ 'meta.description'|trans }}{% endblock %}">
+        {% for locale, url in locale_alternates() %}
+            <link rel="alternate" hreflang="{{ locale }}" href="{{ absolute_url(url) }}">
+        {% endfor %}
+        <link rel="alternate" hreflang="x-default" href="{{ absolute_url(locale_alternates()['fr']) }}">
         <link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
         {% block stylesheets %}
         {% endblock %}
@@ -14,27 +19,28 @@
     </head>
     <body>
         {% import '_partials/icons.html.twig' as ui %}
-        <a class="skip-link" href="#contenu">Aller au contenu</a>
+        <a class="skip-link" href="#contenu">{{ 'layout.skip_link'|trans }}</a>
         <header class="site-header">
             <div class="container header-inner">
                 <a class="brand" href="{{ path('app_home') }}">{{ ui.icon('mark') }} <span>Souffle <span class="brand-light">&amp; Anche</span></span></a>
-                <nav class="main-nav" aria-label="Navigation principale">
-                    <a href="{{ path('app_home') }}">Accueil</a>
-                    <a href="{{ path('app_product_index') }}">Catalogue</a>
+                <nav class="main-nav" aria-label="{{ 'layout.nav_main'|trans }}">
+                    <a href="{{ path('app_home') }}">{{ 'layout.home'|trans }}</a>
+                    <a href="{{ path('app_product_index') }}">{{ 'layout.catalogue'|trans }}</a>
                 </nav>
-                <nav class="user-nav" aria-label="Compte">
-                    <a class="search-link" href="{{ path('app_product_index') }}#recherche" aria-label="Rechercher un instrument">{{ ui.icon('search') }}</a>
-                    <a class="cart-link" href="{{ path('app_cart') }}">{{ ui.icon('bag') }} <span class="cart-link-label">Panier</span> <twig:CartBadgeComponent /></a>
+                <nav class="user-nav" aria-label="{{ 'layout.nav_account'|trans }}">
+                    {{ include('_partials/locale_switcher.html.twig') }}
+                    <a class="search-link" href="{{ path('app_product_index') }}#recherche" aria-label="{{ 'layout.search_instrument'|trans }}">{{ ui.icon('search') }}</a>
+                    <a class="cart-link" href="{{ path('app_cart') }}">{{ ui.icon('bag') }} <span class="cart-link-label">{{ 'layout.cart'|trans }}</span> <twig:CartBadgeComponent /></a>
                     {% if is_granted('IS_AUTHENTICATED') %}
-                        {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('admin') }}">Back-office</a>{% endif %}
-                        <a href="{{ path('app_account') }}">Mon compte</a>
+                        {% if is_granted('ROLE_ADMIN') %}<a href="{{ path('admin') }}">{{ 'layout.backoffice'|trans }}</a>{% endif %}
+                        <a href="{{ path('app_account') }}">{{ 'layout.my_account'|trans }}</a>
                         <form method="post" action="{{ path('app_logout') }}" class="logout-form">
                             <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('logout') }}">
-                            <button type="submit" class="link-button">Déconnexion</button>
+                            <button type="submit" class="link-button">{{ 'layout.logout'|trans }}</button>
                         </form>
                     {% else %}
-                        <a href="{{ path('app_login') }}">Connexion</a>
-                        <a href="{{ path('app_register') }}">Inscription</a>
+                        <a href="{{ path('app_login') }}">{{ 'layout.login'|trans }}</a>
+                        <a href="{{ path('app_register') }}">{{ 'layout.register'|trans }}</a>
                     {% endif %}
                 </nav>
             </div>
@@ -59,8 +65,8 @@
 
         <footer class="site-footer">
             <div class="container footer-inner">
-                <p>Souffle &amp; Anche, instruments à vent pour passionnés. Boutique de démonstration : aucun paiement réel. Livraison en Belgique, prix TTC.</p>
-                <a class="to-top" href="#contenu">Haut de page {{ ui.icon('up-right') }}</a>
+                <p>{{ 'layout.footer'|trans }}</p>
+                <a class="to-top" href="#contenu">{{ 'layout.to_top'|trans }} {{ ui.icon('up-right') }}</a>
             </div>
         </footer>
     </body>

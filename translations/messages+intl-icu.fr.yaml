@@ -1,0 +1,242 @@
+# Domaine « messages » (français) : gabarits, formulaires, flashs, exceptions affichées, enums.
+# Format ICU : apostrophe affichée = '''' en YAML entre guillemets simples, paramètres nommés {nom}. Parité stricte avec le fichier « en ».
+format:
+    date: 'd/m/Y'
+    datetime: 'd/m/Y à H:i'
+
+enum:
+    order_status:
+        cart: 'Panier'
+        pending_payment: 'En attente de paiement'
+        paid: 'Payée'
+        shipped: 'Expédiée'
+        cancelled: 'Annulée'
+        refunded: 'Remboursée'
+    catalogue_sort:
+        nom: 'Nom (A à Z)'
+        prix-croissant: 'Prix croissant'
+        prix-decroissant: 'Prix décroissant'
+        nouveautes: 'Nouveautés'
+    vat_rate:
+        '2100': '21 %'
+        '1200': '12 %'
+        '600': '6 %'
+        '0': '0 %'
+
+common:
+    free: 'offerte'
+    country_be: 'Belgique'
+    out_of_stock: 'Rupture de stock'
+    quantity: 'Quantité'
+    total: 'Total'
+    total_incl_vat: 'Total TTC'
+    shipping: 'Livraison'
+    reference: 'Référence'
+    product: 'Produit'
+    browse_catalogue: 'Parcourir le catalogue'
+    no_image: 'Pas d''''image'
+
+meta:
+    description: 'Souffle & Anche : instruments à vent pour passionnés, bois et cuivres, livraison en Belgique, prix TTC.'
+    home_description: 'Une sélection soignée de flûtes, clarinettes, saxophones et cuivres. Livraison partout en Belgique, prix TTC.'
+
+layout:
+    title_default: 'Accueil'
+    skip_link: 'Aller au contenu'
+    nav_main: 'Navigation principale'
+    nav_account: 'Compte'
+    home: 'Accueil'
+    catalogue: 'Catalogue'
+    search_instrument: 'Rechercher un instrument'
+    cart: 'Panier'
+    backoffice: 'Back-office'
+    my_account: 'Mon compte'
+    logout: 'Déconnexion'
+    login: 'Connexion'
+    register: 'Inscription'
+    footer: 'Souffle & Anche, instruments à vent pour passionnés. Boutique de démonstration : aucun paiement réel. Livraison en Belgique, prix TTC.'
+    to_top: 'Haut de page'
+
+locale_switcher:
+    label: 'Langue'
+    fr: 'Français'
+    en: 'English'
+
+home:
+    title: 'Instruments à vent'
+    eyebrow: 'La boutique des instruments à vent'
+    heading_line1: 'L''''art du'
+    heading_emphasis: 'souffle.'
+    intro: 'Une sélection soignée de bois et de cuivres, pour la façon dont vous jouez. Livraison partout en Belgique.'
+    cta: 'Parcourir le catalogue'
+    featured: 'À l''''honneur · Le saxophone'
+    catalogue_eyebrow: 'Le catalogue'
+    categories_title: 'Nos catégories'
+    categories_note: 'De la voix claire de la flûte à la profondeur des cuivres graves.'
+    latest_eyebrow: 'Dernières arrivées'
+    latest_title: 'Nouveautés'
+    no_product: 'Aucun produit pour le moment.'
+
+catalogue:
+    title: 'Catalogue'
+    eyebrow: 'Le catalogue'
+    search_label: 'Rechercher'
+    search_placeholder: 'Flûte, Yamaha, saxophone…'
+    sort_label: 'Trier par'
+    apply: 'Appliquer'
+    filter_by_category: 'Filtrer par catégorie'
+    all: 'Tout le catalogue'
+    empty: 'Aucun produit à afficher.'
+    result_count: '{count, plural, one {# produit} other {# produits}}'
+    result_for: 'pour « {term} »'
+    pagination: 'Pagination'
+    previous: 'Précédente'
+    next: 'Suivante'
+    page_of: 'Page {page} sur {total}'
+
+product:
+    brand: 'Marque : {brand}'
+    vat_note: 'TTC, dont TVA {rate}'
+    stock_low: 'Dernières pièces disponibles'
+    stock_in: 'En stock'
+    description: 'Description'
+
+cart:
+    title: 'Panier'
+    heading: 'Votre panier'
+    empty: 'Votre panier est vide.'
+    price: 'Prix'
+    actions: 'Actions'
+    decrease: 'Diminuer la quantité'
+    increase: 'Augmenter la quantité'
+    remove: 'Retirer'
+    subtotal: 'Sous-total ({count, plural, one {# article} other {# articles}})'
+    shipping_be: 'Livraison (Belgique)'
+    remaining_for_free: '(plus que {amount} pour la livraison offerte)'
+    clear: 'Vider le panier'
+    checkout: 'Commander'
+    badge_label: '{count} article(s) dans le panier'
+    add_quantity: 'Quantité'
+    add: 'Ajouter au panier'
+    view_cart: 'Voir le panier'
+
+checkout:
+    title: 'Validation de la commande'
+    heading: 'Valider ma commande'
+    contact: 'Vos coordonnées'
+    ordering_as: 'Commande au nom de {name} ({email}).'
+    shipping_address: 'Adresse de livraison'
+    country: 'Pays : Belgique'
+    confirm: 'Confirmer la commande'
+    summary: 'Récapitulatif'
+    subtotal: 'Sous-total'
+    edit_cart: 'Modifier mon panier'
+
+order:
+    title: 'Commande {reference}'
+    heading: 'Commande {reference}'
+    placed_on: 'Passée le {date}'
+    status: 'Statut :'
+    awaiting_payment: 'En attente de paiement.'
+    pay: 'Payer {amount}'
+    tracking: 'Conservez ce lien pour suivre votre commande (valable 7 jours) :'
+    unit_price: 'Prix unitaire'
+    subtotal_incl_vat: 'Sous-total TTC'
+    total_excl_vat: 'Total HT'
+    vat: 'TVA'
+    shipping_address: 'Adresse de livraison'
+    confirmation_sent: 'Confirmation envoyée à {email}.'
+
+payment:
+    title: 'Paiement de la commande {reference}'
+    demo_mode: 'Mode démonstration'
+    demo_notice: 'paiement simulé, aucun débit réel.'
+    awaiting: 'En attente de paiement : passerelle bancaire (simulation).'
+    imitation: 'Ceci imite une passerelle bancaire : aucun vrai paiement n''''est effectué.'
+    amount_due: 'Montant à payer (TTC)'
+    success: 'Simuler Succès'
+    failure: 'Simuler Échec / Fonds insuffisants'
+    abandon: 'Simuler Abandon'
+    back_to_order: 'Retour à la commande'
+
+account:
+    title: 'Mon compte'
+    first_name: 'Prénom'
+    last_name: 'Nom'
+    email: 'Email'
+    created_on: 'Compte créé le'
+    my_orders: 'Mes commandes'
+    no_orders: 'Vous n''''avez pas encore passé de commande.'
+    reference: 'Référence'
+    date: 'Date'
+    status: 'Statut'
+
+security:
+    login:
+        title: 'Connexion'
+        email: 'Adresse email'
+        password: 'Mot de passe'
+        remember_me: 'Se souvenir de moi'
+        submit: 'Se connecter'
+        no_account: 'Pas encore de compte ?'
+        create_account: 'Créer un compte'
+    register:
+        title: 'Inscription'
+        heading: 'Créer un compte'
+        submit: 'Créer mon compte'
+        already: 'Déjà inscrit ?'
+        login: 'Se connecter'
+
+# Lot 4 : flashs, exceptions affichées, notices et retours du panier, libellés de formulaires.
+flash:
+    checkout_rate_limited: 'Trop de commandes en peu de temps. Veuillez réessayer plus tard.'
+    checkout_placed: 'Commande {reference} enregistrée.'
+    register_rate_limited: 'Trop de demandes d''''inscription. Veuillez réessayer plus tard.'
+    welcome: 'Bienvenue, {name} ! Votre compte a bien été créé.'
+    payment_csrf: 'Jeton de sécurité invalide, veuillez réessayer.'
+    payment_success: 'Paiement accepté : la commande {reference} est payée. Un email de confirmation vous a été envoyé.'
+    payment_failure: 'Paiement refusé : fonds insuffisants. Vous pouvez réessayer.'
+    payment_abandoned: 'Paiement abandonné : la commande {reference} a été annulée.'
+    cannot_pay_reference: 'Vous ne pouvez pas payer la commande {reference}.'
+    cannot_pay: 'Vous ne pouvez pas payer cette commande.'
+    not_pending: 'Cette commande n''''est pas en attente de paiement.'
+
+error:
+    cart:
+        quantity_min: 'La quantité doit être d''''au moins 1.'
+        full: 'Votre panier est plein ({max} articles différents au maximum).'
+        unknown_product: 'Produit inconnu.'
+        not_in_cart: 'Ce produit n''''est pas dans votre panier.'
+        no_longer_available: 'Ce produit n''''est plus disponible.'
+        unavailable: '« {name} » n''''est pas disponible actuellement.'
+        quantity_capped: 'Quantité limitée à {max} (stock disponible).'
+    checkout:
+        product_gone: 'Un produit de votre panier n''''est plus disponible.'
+        insufficient_stock: 'Stock insuffisant pour « {name} » ({stock} disponible).'
+    payment:
+        insufficient_stock: 'Stock insuffisant pour « {name} » : le paiement n''''a pas été effectué.'
+        not_pending: 'La commande {reference} n''''est pas en attente de paiement (statut : {status}).'
+
+notice:
+    cart:
+        removed_named: '« {name} » n''''est plus disponible et a été retiré de votre panier.'
+        removed: 'Un produit n''''est plus disponible et a été retiré de votre panier.'
+        reduced: 'La quantité de « {name} » a été ramenée à {max} (stock disponible).'
+
+feedback:
+    cart:
+        added: 'Ajouté au panier.'
+        added_capped: 'Ajouté au panier. Quantité limitée à {max} (stock disponible).'
+
+form:
+    first_name: 'Prénom'
+    last_name: 'Nom'
+    email: 'Adresse email'
+    recipient_name: 'Nom du destinataire'
+    line1: 'Adresse (rue et numéro)'
+    line2: 'Complément d''''adresse'
+    postal_code: 'Code postal'
+    city: 'Ville'
+    phone: 'Téléphone (facultatif)'
+    password: 'Mot de passe (12 caractères minimum)'
+    password_confirm: 'Confirmer le mot de passe'

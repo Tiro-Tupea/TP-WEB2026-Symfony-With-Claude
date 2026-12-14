@@ -71,7 +71,7 @@ final class CheckoutTest extends WebTestCase
         if ($invite) {
             $champs += ['firstName' => 'Jeanne', 'lastName' => 'Martin', 'email' => 'jeanne@example.com'];
         }
-        $client->request('POST', '/commander', ['checkout_form' => array_replace($champs, $surcharge)], [], $serveur);
+        $client->request('POST', '/fr/commander', ['checkout_form' => array_replace($champs, $surcharge)], [], $serveur);
     }
 
     private function uuidDepuisRedirection(KernelBrowser $client): string
@@ -109,9 +109,9 @@ final class CheckoutTest extends WebTestCase
     public function testPanierVideRedirigeVersLePanier(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/commander');
+        $client->request('GET', '/fr/commander');
 
-        $this->assertResponseRedirects('/panier');
+        $this->assertResponseRedirects('/fr/panier');
         $client->followRedirect();
         $this->assertSelectorTextContains('.flash-warning', 'Votre panier est vide.');
     }
@@ -121,7 +121,7 @@ final class CheckoutTest extends WebTestCase
         $client = static::createClient();
         $this->ajouterAuPanier($client, ProductFactory::createOne(['name' => 'Cor anglais', 'priceInCents' => 2000, 'stock' => 5]), 2);
 
-        $client->request('GET', '/commander');
+        $client->request('GET', '/fr/commander');
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorExists('input[name="checkout_form[email]"]');
@@ -182,7 +182,7 @@ final class CheckoutTest extends WebTestCase
         $this->assertSelectorTextContains('body', 'En attente de paiement');
         $this->assertSelectorTextContains('.cart-totals', "69,87\u{00A0}€");
 
-        $client->request('GET', '/panier');
+        $client->request('GET', '/fr/panier');
         $this->assertSelectorTextContains('body', 'Votre panier est vide.', 'Le panier est vidé après la commande.');
     }
 
@@ -206,12 +206,12 @@ final class CheckoutTest extends WebTestCase
         $this->soumettre($client);
         $id = $this->uuidDepuisRedirection($client);
 
-        $client->request('GET', '/commande/'.$id);
+        $client->request('GET', '/fr/commande/'.$id);
         $this->assertResponseIsSuccessful();
         $this->assertResponseHeaderSame('Referrer-Policy', 'no-referrer');
 
         $client->restart();
-        $client->request('GET', '/commande/'.$id);
+        $client->request('GET', '/fr/commande/'.$id);
         $this->assertResponseStatusCodeSame(404, 'Un autre visiteur ne doit pas voir la commande (404, pas 403).');
     }
 
@@ -221,7 +221,7 @@ final class CheckoutTest extends WebTestCase
         $this->ajouterAuPanier($client, ProductFactory::createOne(['stock' => 5]));
         $this->soumettre($client);
         $id = $this->uuidDepuisRedirection($client);
-        $client->request('GET', '/commande/'.$id);
+        $client->request('GET', '/fr/commande/'.$id);
         $lien = $client->getCrawler()->filter('a[href*="/suivi"]');
         $this->assertCount(1, $lien, 'La page de confirmation doit proposer le lien de suivi.');
         $url = (string) $lien->attr('href');
@@ -240,7 +240,7 @@ final class CheckoutTest extends WebTestCase
         $this->ajouterAuPanier($client, ProductFactory::createOne(['stock' => 5]));
         $this->soumettre($client);
         $id = $this->uuidDepuisRedirection($client);
-        $client->request('GET', '/commande/'.$id);
+        $client->request('GET', '/fr/commande/'.$id);
         $url = (string) $client->getCrawler()->filter('a[href*="/suivi"]')->attr('href');
 
         $visiteur = $client;
@@ -248,8 +248,8 @@ final class CheckoutTest extends WebTestCase
         $visiteur->catchExceptions(true);
         foreach ([
             'hash modifié' => preg_replace('/(_hash=)./', '${1}0', $url),
-            'sans signature' => '/commande/'.$id.'/suivi',
-            'identifiant d\'une autre commande' => preg_replace('#/commande/[0-9a-f-]{36}/#', '/commande/'.\Symfony\Component\Uid\Uuid::v7()->toRfc4122().'/', $url),
+            'sans signature' => '/fr/commande/'.$id.'/suivi',
+            'identifiant d\'une autre commande' => preg_replace('#/fr/commande/[0-9a-f-]{36}/#', '/fr/commande/'.\Symfony\Component\Uid\Uuid::v7()->toRfc4122().'/', $url),
         ] as $cas => $urlAlteree) {
             $visiteur->request('GET', (string) $urlAlteree);
             $this->assertContains($visiteur->getResponse()->getStatusCode(), [403, 404], \sprintf('Cas « %s » : l\'accès doit être refusé.', $cas));
@@ -261,7 +261,7 @@ final class CheckoutTest extends WebTestCase
         $client = static::createClient();
         $commande = $this->commandeSoumise();
         $signeur = static::getContainer()->get(UriSigner::class);
-        $base = 'http://localhost/commande/'.$commande->getId()->toRfc4122().'/suivi';
+        $base = 'http://localhost/fr/commande/'.$commande->getId()->toRfc4122().'/suivi';
 
         $client->request('GET', $signeur->sign($base, new \DateTimeImmutable('+1 hour')));
         $this->assertResponseIsSuccessful('Témoin : le même lien non expiré doit fonctionner.');
@@ -278,7 +278,7 @@ final class CheckoutTest extends WebTestCase
         $client->loginUser($utilisateur);
         $this->ajouterAuPanier($client, ProductFactory::createOne(['stock' => 5]));
 
-        $crawler = $client->request('GET', '/commander');
+        $crawler = $client->request('GET', '/fr/commander');
 
         $this->assertResponseIsSuccessful();
         $this->assertSelectorNotExists('input[name="checkout_form[email]"]');
@@ -303,7 +303,7 @@ final class CheckoutTest extends WebTestCase
         $proprietaire = UserFactory::createOne();
         $intrus = UserFactory::createOne();
         $commande = $this->commandeSoumise($proprietaire);
-        $url = '/commande/'.$commande->getId()->toRfc4122();
+        $url = '/fr/commande/'.$commande->getId()->toRfc4122();
 
         $client->loginUser($proprietaire);
         $client->request('GET', $url);
@@ -323,7 +323,7 @@ final class CheckoutTest extends WebTestCase
         $commande = $this->commandeSoumise(UserFactory::createOne());
 
         $client->loginUser($admin);
-        $client->request('GET', '/commande/'.$commande->getId()->toRfc4122());
+        $client->request('GET', '/fr/commande/'.$commande->getId()->toRfc4122());
 
         $this->assertResponseIsSuccessful();
     }
@@ -331,7 +331,7 @@ final class CheckoutTest extends WebTestCase
     public function testCommandeInexistanteRepondEn404(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/commande/'.\Symfony\Component\Uid\Uuid::v7()->toRfc4122());
+        $client->request('GET', '/fr/commande/'.\Symfony\Component\Uid\Uuid::v7()->toRfc4122());
 
         $this->assertResponseStatusCodeSame(404);
     }
@@ -345,7 +345,7 @@ final class CheckoutTest extends WebTestCase
 
         $this->soumettre($client);
 
-        $this->assertResponseRedirects('/panier');
+        $this->assertResponseRedirects('/fr/panier');
         $client->followRedirect();
         $this->assertSelectorTextContains('.flash-warning', 'Votre panier est vide.');
         $this->assertSame(0, static::getContainer()->get(OrderRepository::class)->count([]));
@@ -360,7 +360,7 @@ final class CheckoutTest extends WebTestCase
 
         $this->soumettre($client);
 
-        $this->assertResponseRedirects('/panier');
+        $this->assertResponseRedirects('/fr/panier');
         $client->followRedirect();
         $this->assertSelectorTextContains('.flash-warning', 'ramenée à 1');
         $this->assertSame(0, static::getContainer()->get(OrderRepository::class)->count([]));
@@ -421,7 +421,7 @@ final class CheckoutTest extends WebTestCase
         $this->ajouterAuPanier($client, ProductFactory::createOne(['stock' => 5]));
         $this->soumettre($client);
         $id = $this->uuidDepuisRedirection($client);
-        $client->request('GET', '/commande/'.$id);
+        $client->request('GET', '/fr/commande/'.$id);
         $url = (string) $client->getCrawler()->filter('a[href*="/suivi"]')->attr('href');
 
         parse_str((string) parse_url($url, \PHP_URL_QUERY), $requete);
@@ -435,7 +435,7 @@ final class CheckoutTest extends WebTestCase
         $client = static::createClient();
         $client->catchExceptions(true);
 
-        $client->request('GET', '/', [], [], ['HTTP_HOST' => 'evil.example']);
+        $client->request('GET', '/fr', [], [], ['HTTP_HOST' => 'evil.example']);
 
         $this->assertResponseStatusCodeSame(400, 'Un Host hors de TRUSTED_HOSTS doit être rejeté.');
     }
@@ -449,12 +449,12 @@ final class CheckoutTest extends WebTestCase
         $etrangere = $this->commandeSoumise($autre);
 
         $client->loginUser($moi);
-        $client->request('GET', '/compte');
+        $client->request('GET', '/fr/compte');
 
         $this->assertResponseIsSuccessful();
         foreach ($miennes as $commande) {
             $this->assertSelectorTextContains('.cart-table', $commande->getReference());
-            $this->assertSelectorExists('a[href="/commande/'.$commande->getId()->toRfc4122().'"]');
+            $this->assertSelectorExists('a[href="/fr/commande/'.$commande->getId()->toRfc4122().'"]');
         }
         $this->assertSelectorTextNotContains('body', $etrangere->getReference());
         $this->assertSelectorTextContains('.cart-table', 'En attente de paiement');
@@ -465,7 +465,7 @@ final class CheckoutTest extends WebTestCase
         $client = static::createClient();
         $moi = UserFactory::createOne();
         $client->loginUser($moi);
-        $client->request('GET', '/compte');
+        $client->request('GET', '/fr/compte');
 
         $this->assertSelectorTextContains('body', 'pas encore passé de commande');
     }
@@ -473,8 +473,8 @@ final class CheckoutTest extends WebTestCase
     public function testCompteExigeUneConnexion(): void
     {
         $client = static::createClient();
-        $client->request('GET', '/compte');
+        $client->request('GET', '/fr/compte');
 
-        $this->assertResponseRedirects('/connexion');
+        $this->assertResponseRedirects('/fr/connexion');
     }
 }

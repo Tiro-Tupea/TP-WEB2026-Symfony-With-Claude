@@ -1,0 +1,27 @@
+{% trans_default_domain 'emails' %}
+<div lang="{{ locale }}">
+<h1>{{ 'email.shipped.heading'|trans({name: order.customerFirstName}, 'emails', locale) }}</h1>
+<p>{{ 'email.shipped.intro'|trans({reference: '%ref%'}, 'emails', locale)|e|replace({'%ref%': '<strong>' ~ order.reference|e ~ '</strong>'})|raw }}</p>
+
+<ul>
+    {% for item in order.items %}
+        <li>{{ item.quantity }} x {{ item.productName }}{% if item.productBrand %} ({{ item.productBrand }}){% endif %}</li>
+    {% endfor %}
+</ul>
+
+{% set address = order.shippingAddress %}
+<p>
+    <strong>{{ 'email.common.ship_to'|trans({}, 'emails', locale) }}</strong><br>
+    {{ address.recipientName }}<br>
+    {{ address.line1 }}<br>
+    {% if address.line2 %}{{ address.line2 }}<br>{% endif %}
+    {{ address.postalCode }} {{ address.city }}<br>
+    {{ 'email.common.country'|trans({}, 'emails', locale) }}
+</p>
+
+{% if trackingUrl %}
+    <p>{{ 'email.common.tracking'|trans({}, 'emails', locale) }} <a href="{{ trackingUrl }}">{{ trackingUrl }}</a></p>
+{% endif %}
+
+<p><strong>{{ 'email.shipped.demo_strong'|trans({}, 'emails', locale) }}</strong> {{ 'email.shipped.demo_text'|trans({}, 'emails', locale) }}</p>
+</div>

@@ -12,6 +12,7 @@ use App\Service\CartService;
 use App\Service\ShippingCostCalculator;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\DependencyInjection\Attribute\Target;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Uid\Uuid;
 use Symfony\Component\Workflow\WorkflowInterface;
 
@@ -44,16 +45,19 @@ final class OrderPlacer
 
         $found = $this->products->findActiveByIds(array_map(Uuid::fromString(...), array_keys($quantities)));
         $problems = [];
+        $translatable = [];
         foreach ($quantities as $key => $quantity) {
             $product = $found[$key] ?? null;
             if (null === $product) {
                 $problems[] = 'Un produit de votre panier n\'est plus disponible.';
+                $translatable[] = new TranslatableMessage('error.checkout.product_gone', [], 'messages');
             } elseif ($product->getStock() < $quantity) {
                 $problems[] = \sprintf('Stock insuffisant pour « %s » (%d disponible).', $product->getName(), $product->getStock());
+                $translatable[] = new TranslatableMessage('error.checkout.insufficient_stock', ['name' => $product->getName(), 'stock' => $product->getStock()], 'messages');
             }
         }
         if ([] !== $problems) {
-            throw new CartChangedException($problems);
+            throw new CartChangedException($problems, $translatable);
         }
 
         $reference = $this->references->generate();

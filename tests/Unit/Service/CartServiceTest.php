@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Service;
 
+use App\Dto\Cart\CartSummary;
 use App\Entity\Product;
 use App\Repository\ProductRepository;
 use App\Service\CartException;
@@ -14,6 +15,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\Session;
 use Symfony\Component\HttpFoundation\Session\Storage\MockArraySessionStorage;
+use Symfony\Component\Translation\TranslatableMessage;
 use Symfony\Component\Uid\Uuid;
 
 final class CartServiceTest extends TestCase
@@ -322,8 +324,8 @@ final class CartServiceTest extends TestCase
 
         $this->assertCount(1, $resume->lines);
         $this->assertCount(1, $resume->notices);
-        $this->assertStringContainsString('retiré', $resume->notices[0]);
-        $this->assertStringContainsString('Hautbois', $resume->notices[0], 'La notice doit nommer le produit inactif.');
+        $this->assertSame('notice.cart.removed_named', $this->notice($resume)->getMessage());
+        $this->assertSame('Hautbois', $this->notice($resume)->getParameters()['name'], 'La notice doit nommer le produit inactif.');
         $this->assertSame([$reste->getId()->toRfc4122() => 1], $this->session->get('cart'), 'La session doit être réécrite sans la ligne obsolète.');
     }
 
@@ -338,7 +340,7 @@ final class CartServiceTest extends TestCase
 
         $this->assertTrue($resume->isEmpty());
         $this->assertCount(1, $resume->notices);
-        $this->assertStringContainsString('Un produit', $resume->notices[0], 'Produit disparu : notice anonyme.');
+        $this->assertSame('notice.cart.removed', $this->notice($resume)->getMessage(), 'Produit disparu : notice anonyme.');
         $this->assertTrue($panier->isEmpty());
         $this->assertSame(0, $resume->totalInCents);
     }
@@ -353,7 +355,7 @@ final class CartServiceTest extends TestCase
         $resume = $panier->getSummary();
 
         $this->assertTrue($resume->isEmpty());
-        $this->assertStringContainsString('retiré', $resume->notices[0]);
+        $this->assertSame('notice.cart.removed_named', $this->notice($resume)->getMessage());
     }
 
     public function testGetSummaryRamenesLaQuantiteAuStock(): void
@@ -368,7 +370,8 @@ final class CartServiceTest extends TestCase
         $this->assertSame(2, $resume->lines[0]->quantity);
         $this->assertSame(2000, $resume->subtotalInCents);
         $this->assertSame(2, $resume->lines[0]->maxQuantity);
-        $this->assertStringContainsString('ramenée à 2', $resume->notices[0]);
+        $this->assertSame('notice.cart.reduced', $this->notice($resume)->getMessage());
+        $this->assertSame(2, $this->notice($resume)->getParameters()['max']);
         $this->assertSame([$produit->getId()->toRfc4122() => 2], $this->session->get('cart'));
     }
 
@@ -418,5 +421,13 @@ final class CartServiceTest extends TestCase
 
         $this->assertTrue($this->session->isStarted());
         $this->assertSame(1, $panier->itemCount(), 'Après écriture, la session est démarrée et le panier est lisible.');
+    }
+
+    private function notice(CartSummary $resume): TranslatableMessage
+    {
+        $notice = $resume->notices[0];
+        $this->assertInstanceOf(TranslatableMessage::class, $notice);
+
+        return $notice;
     }
 }

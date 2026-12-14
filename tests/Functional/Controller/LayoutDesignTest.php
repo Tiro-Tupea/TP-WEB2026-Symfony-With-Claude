@@ -19,7 +19,7 @@ final class LayoutDesignTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $crawler = $client->request('GET', '/');
+        $crawler = $client->request('GET', '/fr');
 
         $this->assertResponseIsSuccessful();
         $this->assertCount(1, $crawler->filter('img[src*="hero"]'), 'Le héros est affiché.');
@@ -32,10 +32,10 @@ final class LayoutDesignTest extends WebTestCase
     {
         $client = static::createClient();
 
-        $crawler = $client->request('GET', '/catalogue');
+        $crawler = $client->request('GET', '/fr/catalogue');
 
         $this->assertCount(0, $crawler->filter('header form'), 'Anonyme : aucun formulaire dans l\'en-tête.');
-        $this->assertCount(1, $crawler->filter('header a.search-link[href$="/catalogue#recherche"]'), 'La loupe est un lien vers le formulaire du catalogue.');
+        $this->assertCount(1, $crawler->filter('header a.search-link[href$="/fr/catalogue#recherche"]'), 'La loupe est un lien vers le formulaire du catalogue.');
     }
 
     public function testEnTeteConnecteNeContientQueLeFormulaireDeDeconnexion(): void
@@ -44,7 +44,7 @@ final class LayoutDesignTest extends WebTestCase
         $utilisateur = \App\Factory\UserFactory::createOne();
         $client->loginUser($utilisateur);
 
-        $crawler = $client->request('GET', '/');
+        $crawler = $client->request('GET', '/fr');
 
         $this->assertCount(1, $crawler->filter('header form'));
         $this->assertCount(1, $crawler->filter('header form.logout-form'), 'Seul le formulaire de déconnexion est admis dans l\'en-tête.');
@@ -55,7 +55,7 @@ final class LayoutDesignTest extends WebTestCase
         $client = static::createClient();
         ProductFactory::createOne(['category' => CategoryFactory::createOne(), 'imageFilename' => 'demo/clarinettes.webp']);
 
-        $crawler = $client->request('GET', '/catalogue');
+        $crawler = $client->request('GET', '/fr/catalogue');
 
         $this->assertCount(1, $crawler->filter('.product-card img[src*="/media/cache/"][src*="product_card"][src*="demo/clarinettes.webp"]'));
     }

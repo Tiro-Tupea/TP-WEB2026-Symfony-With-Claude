@@ -334,7 +334,7 @@ final class CommandeAdminTest extends WebTestCase
 
         $email = $this->getMailerMessage();
         $this->assertInstanceOf(Email::class, $email);
-        $this->assertEmailTextBodyContains($email, '/commande/'.$commande->getId()->toRfc4122().'/suivi');
+        $this->assertEmailTextBodyContains($email, '/fr/commande/'.$commande->getId()->toRfc4122().'/suivi');
         $this->assertEmailTextBodyContains($email, '_hash=');
         $this->assertEmailHtmlBodyContains($email, '/suivi');
     }

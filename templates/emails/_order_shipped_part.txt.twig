@@ -1,0 +1,20 @@
+{% trans_default_domain 'emails' -%}
+{{ 'email.shipped.heading'|trans({name: order.customerFirstName}, 'emails', locale) }}
+
+{{ 'email.shipped.intro'|trans({reference: order.reference}, 'emails', locale) }}
+
+{% for item in order.items -%}
+- {{ item.quantity }} x {{ item.productName }}
+{% endfor %}
+{% set address = order.shippingAddress -%}
+{{ 'email.common.ship_to'|trans({}, 'emails', locale) }}
+{{ address.recipientName }}
+{{ address.line1 }}
+{% if address.line2 %}{{ address.line2 }}
+{% endif -%}
+{{ address.postalCode }} {{ address.city }}
+{{ 'email.common.country'|trans({}, 'emails', locale) }}
+{% if trackingUrl %}
+{{ 'email.common.tracking'|trans({}, 'emails', locale) }} {{ trackingUrl }}
+{% endif %}
+{{ 'email.shipped.demo_strong'|trans({}, 'emails', locale) }} {{ 'email.shipped.demo_text'|trans({}, 'emails', locale) }}

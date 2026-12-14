@@ -192,6 +192,6 @@ final class PaymentProcessorTest extends KernelTestCase
 
         // @phpstan-ignore method.alreadyNarrowedType (le service est déjà typé FakePaymentGateway par l'extension Symfony : on vérifie l'alias configuré)
         $this->assertInstanceOf(FakePaymentGateway::class, $passerelle);
-        $this->assertSame('/paiement/'.$commande->getId()->toRfc4122(), $passerelle->startPayment($commande));
+        $this->assertSame('/fr/paiement/'.$commande->getId()->toRfc4122(), $passerelle->startPayment($commande));
     }
 }
