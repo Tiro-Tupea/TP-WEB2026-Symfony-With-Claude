@@ -1,13 +1,16 @@
-# Stack Docker de dev. Identifiants non sensibles (dev uniquement).
-# DATABASE_URL correspondante :
-#   mysql://app:app@database:3306/app?serverVersion=11.4.x-MariaDB&charset=utf8mb4
+# Stack Docker de développement — 5 services.
+# Les secrets réels vont dans .env.local / variables d'environnement (jamais commités) ;
+# les valeurs par défaut ci-dessous ne servent qu'au développement local.
+name: ecommerce-sandbox
+
 services:
   nginx:
     image: nginx:1.28-alpine
     ports:
-      - "${NGINX_PORT:-8000}:80"
+      - "8000:80"
     volumes:
-      - .:/var/www/app:ro
+      # Racine du projet (le dossier public/ sera créé à l'étape 2 par Symfony)
+      - .:/var/www/html:ro
       - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
     depends_on:
       - php
@@ -16,10 +19,15 @@ services:
     build:
       context: ./docker/php
       args:
-        UID: "${UID:-1000}"
-        GID: "${GID:-1000}"
+        # Aligner sur l'utilisateur de l'hôte (id -u / id -g) pour éviter les problèmes de droits
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
     volumes:
-      - .:/var/www/app
+      - .:/var/www/html
+    environment:
+      # Utilisé plus tard par Symfony (étape 2) ; valeurs de dev uniquement
+      DATABASE_URL: mysql://${MARIADB_USER:-app}:${MARIADB_PASSWORD:-app}@database:3306/${MARIADB_DATABASE:-app}?serverVersion=11.4.0-MariaDB&charset=utf8mb4
+      MAILER_DSN: smtp://mailer:1025
     depends_on:
       database:
         condition: service_healthy
@@ -27,12 +35,12 @@ services:
   database:
     image: mariadb:11.4
     environment:
-      MARIADB_DATABASE: app
-      MARIADB_USER: app
-      MARIADB_PASSWORD: app
-      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: ${MARIADB_DATABASE:-app}
+      MARIADB_USER: ${MARIADB_USER:-app}
+      MARIADB_PASSWORD: ${MARIADB_PASSWORD:-app}
+      MARIADB_ROOT_PASSWORD: ${MARIADB_ROOT_PASSWORD:-root}
     ports:
-      - "127.0.0.1:${DB_PORT:-3306}:3306"
+      - "3306:3306"
     volumes:
       - database_data:/var/lib/mysql
       # Scripts d'init (base de test), exécutés uniquement sur un volume neuf
@@ -42,23 +50,29 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-      start_period: 20s
+      start_period: 30s
 
   phpmyadmin:
     image: phpmyadmin:5
     environment:
       PMA_HOST: database
-      # Pas d'auto-login : connexion par formulaire (app / app, ou root / root)
+      PMA_USER: root
+      PMA_PASSWORD: ${MARIADB_ROOT_PASSWORD:-root}
+      UPLOAD_LIMIT: 64M
     ports:
-      - "127.0.0.1:${PMA_PORT:-8080}:80"
+      - "8080:80"
     depends_on:
       database:
         condition: service_healthy
 
   mailer:
-    image: axllent/mailpit
+    image: axllent/mailpit:latest
+    environment:
+      MP_SMTP_AUTH_ACCEPT_ANY: "1"
+      MP_SMTP_AUTH_ALLOW_INSECURE: "1"
     ports:
-      - "127.0.0.1:${MAILPIT_PORT:-8025}:8025"   # interface web ; SMTP 1025 accessible en interne (mailer:1025)
+      - "8025:8025" # Interface web
+      - "1025:1025" # SMTP
 
 volumes:
   database_data:

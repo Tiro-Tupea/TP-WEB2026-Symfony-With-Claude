@@ -1,29 +1,36 @@
-# Image PHP-FPM de dev (Symfony 7.4, AssetMapper : aucun Node.js)
+# Image PHP-FPM de développement (exécute Composer, la console Symfony et PHPUnit).
+# Aucun Node.js : les assets sont gérés par AssetMapper.
 FROM php:8.5-fpm
 
-# Composer depuis l'image officielle
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
-
-# Outils système et bibliothèques nécessaires aux extensions
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        git unzip libicu-dev libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libwebp-dev \
-    && rm -rf /var/lib/apt/lists/*
-
-# Extensions PHP : intl, pdo_mysql, gd (Liip Imagine), zip ; opcache est intégré à PHP 8.5
-RUN docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" intl pdo_mysql gd zip
-
-# Réglages PHP de dev
-COPY php.ini /usr/local/etc/php/conf.d/zz-app.ini
-
-# UID/GID de l'hôte pour éviter des fichiers root dans le dépôt
 ARG UID=1000
 ARG GID=1000
-RUN (getent group "${GID}" >/dev/null || groupadd -g "${GID}" app) \
-    && useradd -m -u "${UID}" -g "${GID}" -s /bin/bash app \
-    && mkdir -p /var/www/app && chown "${UID}:${GID}" /var/www/app
 
-# Le conteneur (php-fpm, exec composer/console) tourne directement avec cet utilisateur
+# Bibliothèques système + outils (git/unzip pour Composer)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git unzip libicu-dev libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libwebp-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
+    # OPcache est intégré à PHP depuis la 8.5 : ne pas l'installer comme extension
+    && docker-php-ext-install -j"$(nproc)" intl pdo_mysql gd zip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Composer copié depuis l'image officielle
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+# Configuration PHP de dev
+COPY conf.d/ /usr/local/etc/php/conf.d/
+
+# Utilisateur non-root aligné sur l'hôte (UID/GID paramétrables)
+RUN (getent group "${GID}" >/dev/null || groupadd -g "${GID}" app) \
+    && useradd -m -u "${UID}" -g "${GID}" -s /bin/bash app
+
+# PHP-FPM tourne sous cet utilisateur (les fichiers créés appartiennent à l'hôte)
+RUN sed -i 's/^user = .*/user = app/; s/^group = .*/group = '"$(getent group "${GID}" | cut -d: -f1)"'/' /usr/local/etc/php-fpm.d/www.conf
+
+WORKDIR /var/www/html
+
+# Les commandes `docker compose exec php ...` (Composer, console) s'exécutent sous cet
+# utilisateur : les fichiers générés n'appartiennent pas à root sur l'hôte.
 USER app
-ENV COMPOSER_HOME=/home/app/.composer
-WORKDIR /var/www/app
+
+EXPOSE 9000
+CMD ["php-fpm"]
